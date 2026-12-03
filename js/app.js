@@ -30,6 +30,8 @@ window.MemoryApp = (function () {
     planSeg: 'overview', // overview | advantages | money | blueprint
     openAdvIdx: -1,
     stack: [],
+    courseStageKey: '',
+    courseSubjectKey: '',
     courseCategoryTitle: '',
     courseTrack: '',
     practiceTrack: 'k12',
@@ -163,7 +165,14 @@ window.MemoryApp = (function () {
       return;
     }
 
-    if (top.viewName === 'courseList') {
+    if (top.viewName === 'courseStage') {
+      const stage = (CoursesData.stages || []).find((s) => s.key === ui.courseStageKey);
+      setHeader(stage ? stage.title : '选择科目', true);
+      container.innerHTML = renderCourseStage();
+    } else if (top.viewName === 'courseCustom') {
+      setHeader('课程内容助记定制', true);
+      container.innerHTML = renderCourseCustom();
+    } else if (top.viewName === 'courseList') {
       setHeader(ui.courseCategoryTitle || '专栏列表', true);
       container.innerHTML = renderCourseList();
     } else if (top.viewName === 'courseDetail') {
@@ -361,57 +370,195 @@ window.MemoryApp = (function () {
     render();
   }
 
-  /* ==================== 1. 课程模块（苹果风功能色块入口） ==================== */
+  /* ==================== 1. 课程模块（按人生轨迹组织色块） ==================== */
   function renderCoursesHome() {
-    const cntMethod = CoursesData.courses.filter((c) => c.track === 'method').length;
-    const cntK12 = CoursesData.courses.filter((c) => c.track === 'k12').length;
-    const cntAdult = CoursesData.courses.filter((c) => c.track === 'adult').length;
+    const stages = CoursesData.stages || [];
+    const groups = [];
+    stages.forEach((s) => {
+      if (!groups.includes(s.group)) groups.push(s.group);
+    });
 
-    const tiles = [
-      { track: 'method', title: '基础心法', sub: `${cntMethod} 门入门课 · 免费`, tint: 'tint-blue', icon: ICONS.book },
-      { track: 'k12', title: '中小学专栏', sub: `${cntK12} 门学科拆解`, tint: 'tint-teal', icon: ICONS.grad },
-      { track: 'adult', title: '考研与考公', sub: cntAdult ? `${cntAdult} 门专栏` : '筹备中', tint: 'tint-indigo', icon: ICONS.target },
-      { track: 'medical', title: '中西医专题', sub: '执业医 · 方剂 · 药理', tint: 'tint-amber', icon: ICONS.leaf }
-    ];
+    const groupsHtml = groups
+      .map((g) => {
+        const items = stages.filter((s) => s.group === g);
+        const isSingleWide = items.length === 1 && items[0].fullWidth;
+        if (isSingleWide) {
+          const item = items[0];
+          const clickFn = item.isCustomEntry
+            ? `MemoryApp.openCourseCustom()`
+            : `MemoryApp.openCourseStage('${item.key}')`;
+          return `
+            <div class="group-label">${esc(g)}</div>
+            <div class="tile tint-blue" style="min-height:84px;flex-direction:row;align-items:center;gap:14px" onclick="${clickFn}">
+              <div class="tile-icon" style="margin-bottom:0;flex-shrink:0">${ICONS[item.icon] || ICONS.book}</div>
+              <div style="flex:1">
+                <div class="tile-title">${esc(item.title)}</div>
+                <div class="tile-sub">${esc(item.sub)}</div>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+            </div>
+          `;
+        }
+
+        const gridClass = items.length === 3 ? 'tile-grid-3' : 'tile-grid';
+        const tilesHtml = items
+          .map((item) => {
+            const cnt = CoursesData.courses.filter((c) => c.stageKey === item.key).length;
+            const badge = cnt > 0 ? ` · ${cnt}门已上` : '';
+            if (items.length === 3) {
+              return `
+                <div class="tile tint-blue" style="min-height:118px;padding:15px 12px" onclick="MemoryApp.openCourseStage('${item.key}')">
+                  <div class="tile-icon" style="width:34px;height:34px;margin-bottom:10px">${ICONS[item.icon] || ICONS.grad}</div>
+                  <div>
+                    <div class="tile-title" style="font-size:15px">${esc(item.title)}</div>
+                    <div class="tile-sub" style="font-size:11.5px">${esc(item.sub)}</div>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="tile tint-slate" onclick="MemoryApp.openCourseStage('${item.key}')">
+                <div class="tile-icon">${ICONS[item.icon] || ICONS.book}</div>
+                <div>
+                  <div class="tile-title">${esc(item.title)}</div>
+                  <div class="tile-sub">${esc(item.sub)}${badge}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        return `<div class="group-label">${esc(g)}</div><div class="${gridClass}">${tilesHtml}</div>`;
+      })
+      .join('');
 
     return `
-      <div class="page-lead">选择一个课程方向进入学习</div>
-      <div class="group-label">图文体系课</div>
-      <div class="tile-grid">
-        ${tiles
-          .map(
-            (t) => `
-            <div class="tile ${t.tint}" onclick="MemoryApp.openCourseTrack('${t.track}', '${esc(t.title)}')">
-              <div class="tile-icon">${t.icon}</div>
-              <div>
-                <div class="tile-title">${esc(t.title)}</div>
-                <div class="tile-sub">${esc(t.sub)}</div>
-              </div>
+      <div class="page-lead">按人生学习轨迹组织 · 点击对应阶段进入科目</div>
+      ${groupsHtml}
+    `;
+  }
+
+  function openCourseStage(stageKey) {
+    const stage = (CoursesData.stages || []).find((s) => s.key === stageKey);
+    if (!stage) return;
+    ui.courseStageKey = stageKey;
+    if (stage.subjects && stage.subjects.length === 1) {
+      ui.courseSubjectKey = stage.subjects[0].key;
+      ui.courseCategoryTitle = stage.title;
+      pushView('courseList');
+      return;
+    }
+    pushView('courseStage');
+  }
+
+  function renderCourseStage() {
+    const stage = (CoursesData.stages || []).find((s) => s.key === ui.courseStageKey);
+    if (!stage) return '<div class="card">阶段不存在</div>';
+
+    const tiles = (stage.subjects || [])
+      .map((sub) => {
+        const cnt = CoursesData.courses.filter((c) => c.subjectKey === sub.key).length;
+        const statusText = cnt > 0 ? `${cnt} 门已上架` : sub.sub;
+        return `
+          <div class="tile ${cnt > 0 ? 'tint-blue' : 'tint-slate'}" onclick="MemoryApp.openCourseSubject('${sub.key}', '${esc(stage.title)} · ${esc(sub.name)}')">
+            <div class="row" style="margin-bottom:10px">
+              <div class="tile-icon" style="margin-bottom:0;width:34px;height:34px">${ICONS[stage.icon] || ICONS.book}</div>
+              ${cnt > 0 ? '<span class="tag tag-green" style="margin-right:0">可学</span>' : ''}
             </div>
-          `
-          )
-          .join('')}
+            <div>
+              <div class="tile-title" style="font-size:15px">${esc(sub.name)}</div>
+              <div class="tile-sub">${esc(statusText)}</div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="page-lead">${esc(stage.sub)} · 选择要记忆的科目</div>
+      <div class="tile-grid">${tiles}</div>
+      <div class="card" style="margin-top:14px">
+        <div class="row">
+          <div>
+            <div style="font-weight:700;font-size:14.5px">没找到你想背的细分教材？</div>
+            <div class="muted">支持提交专属资料，定制记忆法拆解与题库</div>
+          </div>
+          <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="MemoryApp.openCourseCustom()">去定制</button>
+        </div>
       </div>
     `;
   }
 
-  function openCourseTrack(track, title) {
-    ui.courseTrack = track;
+  function openCourseSubject(subjectKey, title) {
+    ui.courseSubjectKey = subjectKey;
     ui.courseCategoryTitle = title;
     pushView('courseList');
+  }
+
+  function openCourseCustom() {
+    pushView('courseCustom');
+  }
+
+  function renderCourseCustom() {
+    return `
+      <div class="hero hero-dark">
+        <div class="tag" style="background:rgba(255,255,255,0.16);color:#fff;margin-bottom:8px">专属定制服务</div>
+        <div class="hero-title">课程内容助记定制</div>
+        <div class="hero-sub">把你难背的专业书、考纲、冷门证书或演讲稿交给我们，定制专属记忆法拆解图文 + 配套客观训练题库。</div>
+      </div>
+
+      <div class="group-label">定制三步流程</div>
+      <div class="card">
+        <div class="phase-row"><strong>01. 提交背诵范围</strong><div class="muted" style="margin-top:3px">告知科目、考证名称、教材版本或具体要背的文字量</div></div>
+        <div class="phase-row"><strong>02. 记忆法拆解与建库</strong><div class="muted" style="margin-top:3px">由实战老师定制图像/谐音/宫殿拆解方案，并导入客观检测题库</div></div>
+        <div class="phase-row" style="margin-bottom:0"><strong>03. 交付学习或真人带背</strong><div class="muted" style="margin-top:3px">交付专属资源包自主刷题复习，也可叠加社群真人带背与复习计划</div></div>
+      </div>
+
+      <div class="group-label">快速生成定制需求单</div>
+      <div class="card">
+        <div style="margin-bottom:10px">
+          <div class="muted" style="margin-bottom:4px">所在阶段 / 考试类型</div>
+          <input id="custom-stage" class="input" placeholder="如：初中历史 / 考研政治 / 中医方剂 / 某专业课" />
+        </div>
+        <div style="margin-bottom:10px">
+          <div class="muted" style="margin-bottom:4px">想定制助记的具体内容与数量</div>
+          <textarea id="custom-desc" class="textarea" placeholder="例如：需要背诵 80 首古诗或 150 个中药方剂，希望在 30 天内掌握"></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="MemoryApp.copyCustomRequest()">一键复制需求单（发微信对接）</button>
+      </div>
+    `;
+  }
+
+  function copyCustomRequest() {
+    const st = (document.getElementById('custom-stage') || {}).value || '';
+    const desc = (document.getElementById('custom-desc') || {}).value || '';
+    if (!st.trim() && !desc.trim()) {
+      toast('请先填写需要定制的科目或内容');
+      return;
+    }
+    const text = `【记忆法课程助记定制需求】\n阶段/考种：${st.trim() || '待定'}\n定制内容：${desc.trim() || '待沟通'}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => toast('需求单已复制，直接粘贴发微信即可'),
+        () => window.prompt('请长按复制下方需求单：', text)
+      );
+    } else {
+      window.prompt('请长按复制下方需求单：', text);
+    }
   }
 
   function renderCourseList() {
     const progress = Store.getProgress();
     const list = CoursesData.courses
-      .filter((c) => c.status === 'published' && c.track === ui.courseTrack)
+      .filter((c) => c.status === 'published' && c.subjectKey === ui.courseSubjectKey)
       .sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
 
     if (!list.length) {
       return `
         <div class="card" style="text-align:center;padding:34px 18px">
-          <div style="font-weight:700;font-size:16px;margin-bottom:6px">${esc(ui.courseCategoryTitle)}筹备中</div>
-          <div class="muted">后期在电脑端图文后台上架后，这里会自动展示全部专栏。</div>
+          <div style="font-weight:700;font-size:16px;margin-bottom:6px">${esc(ui.courseCategoryTitle)} · 内容筹备中</div>
+          <div class="muted" style="margin-bottom:18px">该科目资源包与图文拆解课正在陆续上架中；如果急需背诵，可直接预约专属助记定制。</div>
+          <button class="btn btn-primary" onclick="MemoryApp.openCourseCustom()">预约本科目助记定制</button>
         </div>
       `;
     }
@@ -1609,7 +1756,10 @@ window.MemoryApp = (function () {
     selectTheme,
     setPlanSeg,
     toggleAdv,
-    openCourseTrack,
+    openCourseStage,
+    openCourseSubject,
+    openCourseCustom,
+    copyCustomRequest,
     openCourse,
     selectLesson,
     answerLessonQuiz,

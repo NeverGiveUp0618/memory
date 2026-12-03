@@ -51,8 +51,9 @@ assert.strictEqual(Object.keys(codes.DEFAULT_CARD_CODES).length, 52, '扑克编�
 assert.strictEqual(codes.WMC_EVENTS.length, 10, 'WMC 竞技项目必须满 10 项');
 assert.strictEqual(codes.WMC_EVENTS.filter((e) => e.enabled).length, 4, 'V1 应开放 4 项竞技');
 
-// 2. 校验图文课程与随堂测验结构
+// 2. 校验人生轨迹课程结构与随堂测验
 const cData = sandbox.MEMORY_COURSES_DATA;
+assert.ok(Array.isArray(cData.stages) && cData.stages.length === 9, '人生轨迹阶段应有 9 块（含心法与助记定制）');
 assert.ok(cData.courses.length >= 3, '至少应有 3 个样板专栏');
 assert.ok(cData.lessons.length >= 6, '至少应有 6 节课时');
 cData.lessons.forEach((l) => {

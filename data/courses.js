@@ -1,8 +1,126 @@
-// 图文课程与课时数据（可通过电脑端 admin.html 编辑后一键导出覆盖）
+// 课程体系数据：按「人生轨迹」组织（底层心法 → 小学/初中/高中 → 大学 → 考研/考公 → 职业考证 → 助记定制）
 window.MEMORY_COURSES_DATA = {
+  stages: [
+    {
+      key: 'method',
+      group: '通用底座',
+      title: '记忆法底层心法',
+      sub: '所有阶段通用的图像、定桩与记忆宫殿核心原理',
+      icon: 'book',
+      fullWidth: true,
+      subjects: [
+        { key: 'method_core', name: '零基础入门心法', sub: '联想 · 编码 · 宫殿' }
+      ]
+    },
+    {
+      key: 'primary',
+      group: '学科成长 · 中小学',
+      title: '小学阶段',
+      sub: '古诗词 · 英语单词 · 道法',
+      icon: 'grad',
+      subjects: [
+        { key: 'p_chinese', name: '语文古诗词', sub: '小学必背古诗与日积月累' },
+        { key: 'p_english', name: '英语单词', sub: '小学核心分级词汇' },
+        { key: 'p_morality', name: '道德与法治', sub: '高频必背要点' }
+      ]
+    },
+    {
+      key: 'junior',
+      group: '学科成长 · 中小学',
+      title: '初中阶段',
+      sub: '语英 · 政史地生化',
+      icon: 'grad',
+      subjects: [
+        { key: 'j_chinese', name: '语文古诗词', sub: '必背古诗文与文言实词' },
+        { key: 'j_english', name: '英语单词', sub: '中考核心高频词汇' },
+        { key: 'j_politics', name: '政治（道法）', sub: '核心考点与大题模板' },
+        { key: 'j_history', name: '历史', sub: '时间轴与重大事件' },
+        { key: 'j_geography', name: '地理', sub: '区域特征与必背图谱' },
+        { key: 'j_biology', name: '生物', sub: '概念机制与实验要点' },
+        { key: 'j_chemistry', name: '化学', sub: '元素化合价与方程式' }
+      ]
+    },
+    {
+      key: 'senior',
+      group: '学科成长 · 中小学',
+      title: '高中阶段',
+      sub: '语英 · 政史地生化',
+      icon: 'grad',
+      subjects: [
+        { key: 's_chinese', name: '语文古诗词', sub: '高考必背篇目与实词' },
+        { key: 's_english', name: '英语单词', sub: '高考 3500 核心词' },
+        { key: 's_politics', name: '政治', sub: '必修选修核心原理' },
+        { key: 's_history', name: '历史', sub: '中外通史与阶段特征' },
+        { key: 's_geography', name: '地理', sub: '自然人文地理规律' },
+        { key: 's_biology', name: '生物', sub: '分子遗传与稳态调节' },
+        { key: 's_chemistry', name: '化学', sub: '有机无机反应规律' }
+      ]
+    },
+    {
+      key: 'college',
+      group: '大学与深造',
+      title: '大学阶段',
+      sub: '专业课 · 四六级 · 教资',
+      icon: 'globe',
+      subjects: [
+        { key: 'c_major', name: '大学专业课背记', sub: '期末突击与专业核心课' },
+        { key: 'c_cet', name: '四六级单词', sub: 'CET-4 / CET-6 高频词' },
+        { key: 'c_teacher', name: '教师资格证', sub: '科一科二简答与材料题' }
+      ]
+    },
+    {
+      key: 'kaoyan',
+      group: '大学与深造',
+      title: '考研深造',
+      sub: '考研词 · 政治 · 专业课',
+      icon: 'target',
+      subjects: [
+        { key: 'ky_english', name: '考研单词', sub: '考研 5500 核心词' },
+        { key: 'ky_politics', name: '考研政治', sub: '马原史纲思修与肖四肖八' },
+        { key: 'ky_major', name: '考研专业课', sub: '高分框架与名词解释' }
+      ]
+    },
+    {
+      key: 'kaogong',
+      group: '公考与职业考证',
+      title: '考公 / 事业编',
+      sub: '常识 · 公基 · 申论',
+      icon: 'clock',
+      subjects: [
+        { key: 'kg_common', name: '行测常识 / 公基', sub: '时政法律文史科技速记' },
+        { key: 'kg_law', name: '法律条文', sub: '宪法民法行政法高频考点' },
+        { key: 'kg_shenlun', name: '申论金句素材', sub: '万能案例与高分金句' }
+      ]
+    },
+    {
+      key: 'certs',
+      group: '公考与职业考证',
+      title: '各类职业考证',
+      sub: '中西医 · 财会 · 法考等',
+      icon: 'leaf',
+      subjects: [
+        { key: 'cert_tcm', name: '中医执业 / 师承', sub: '中药功效 · 方剂 · 经络' },
+        { key: 'cert_wm', name: '西医执业 / 护理', sub: '解剖 · 药理 · 病理机制' },
+        { key: 'cert_law_fin', name: '法考 / 财会金融', sub: '法条法理 · 准则公式' },
+        { key: 'cert_other', name: '建工 / 行业证书', sub: '一建二建及各类职业资格' }
+      ]
+    },
+    {
+      key: 'custom',
+      group: '专属服务',
+      title: '课程内容助记定制',
+      sub: '上传你的专业书、考纲或资料，定制专属记忆拆解方案与题库',
+      icon: 'plus',
+      fullWidth: true,
+      isCustomEntry: true,
+      subjects: []
+    }
+  ],
   courses: [
     {
       id: 'course_basic_01',
+      stageKey: 'method',
+      subjectKey: 'method_core',
       track: 'method',
       category: '入门心法',
       title: '记忆法零基础入门：从死记硬背到图像记忆',
@@ -14,22 +132,26 @@ window.MEMORY_COURSES_DATA = {
     },
     {
       id: 'course_k12_chinese',
+      stageKey: 'primary',
+      subjectKey: 'p_chinese',
       track: 'k12',
-      category: '中小学语文',
-      title: '中小学必背古诗文图像拆解专栏',
-      subtitle: '把难背的长篇古诗与文言实词转化为画面路线，告别背完就忘',
-      tags: ['中小学', '第1节试读'],
+      category: '小学语文古诗词',
+      title: '小学必背古诗文图像拆解专栏',
+      subtitle: '把难背的古诗转化为连续镜头画面，告别背完就忘',
+      tags: ['小学', '第1节试读'],
       priceYuan: 49,
       status: 'published',
       sortOrder: 2
     },
     {
       id: 'course_k12_english',
+      stageKey: 'junior',
+      subjectKey: 'j_english',
       track: 'k12',
-      category: '中小学英语',
-      title: '中小学核心单词记忆法实战课',
+      category: '初中英语单词',
+      title: '初中核心单词记忆法实战课',
       subtitle: '词根词缀 + 谐音画面 + 拼写锚点，一节课打通单词记忆底层逻辑',
-      tags: ['中小学', '第1节试读'],
+      tags: ['初中', '第1节试读'],
       priceYuan: 59,
       status: 'published',
       sortOrder: 3
@@ -83,7 +205,7 @@ window.MEMORY_COURSES_DATA = {
         },
         {
           type: 'tip',
-          content: '操作建议：先去「竞技 → 我的编码库」浏览默认编码，把不顺手的 10~20 个改成你自己第一反应想到的词，然后每天花 2 分钟做快速数字训练，3 天就能形成条件反射。'
+          content: '操作建议：先去「竞技 → 编码库」浏览默认编码，把不顺手的 10~20 个改成你自己第一反应想到的词，然后每天花 2 分钟做快速数字训练，3 天就能形成条件反射。'
         }
       ],
       quiz: [
@@ -207,7 +329,7 @@ window.MEMORY_COURSES_DATA = {
       id: 'lesson_k12_en_2',
       courseId: 'course_k12_english',
       order: 2,
-      title: '正课：小学到高中高频词根 30 组批量记忆法（专栏解锁）',
+      title: '正课：初中到高中高频词根 30 组批量记忆法（专栏解锁）',
       isFree: false,
       blocks: [
         {

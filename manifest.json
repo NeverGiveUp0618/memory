@@ -3,6 +3,6 @@
   "short_name": "记忆大师",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#E6EAF0",
-  "theme_color": "#E6EAF0"
+  "background_color": "#F5F8FA",
+  "theme_color": "#E2F5F0"
 }

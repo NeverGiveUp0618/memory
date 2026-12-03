@@ -6,6 +6,21 @@ window.MemoryApp = (function () {
   const CoursesData = window.MEMORY_COURSES_DATA;
   const PracticeData = window.MEMORY_PRACTICE_DATA;
 
+  // 彩色立体多层渐变自绘 SVG 图标库（对标商业 App 视觉，48x48）
+  const ART = {
+    heroBrain: '<svg viewBox="0 0 80 80" width="74" height="74" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#2BB673"/></linearGradient><linearGradient id="hb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.85"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="url(#hb1)" opacity="0.16"/><circle cx="40" cy="40" r="25" fill="url(#hb1)"/><path d="M31 37c0-5 4-9 9-9s9 4 9 9c0 3.5-2 6.5-4.5 8v4.5a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5V45C33 43.5 31 40.5 31 37z" fill="url(#hb2)"/><rect x="36" y="53" width="8" height="3" rx="1.5" fill="#FFFFFF" opacity="0.9"/><circle cx="62" cy="19" r="5" fill="#FBBF24"/><circle cx="18" cy="58" r="4" fill="#60A5FA"/></svg>',
+    calendar: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gcal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#2563EB"/></linearGradient></defs><rect x="6" y="10" width="36" height="32" rx="9" fill="#DBEAFE"/><rect x="6" y="10" width="36" height="12" rx="6" fill="url(#gcal)"/><rect x="14" y="6" width="4" height="8" rx="2" fill="#1D4ED8"/><rect x="30" y="6" width="4" height="8" rx="2" fill="#1D4ED8"/><rect x="13" y="27" width="6" height="6" rx="2" fill="#3B82F6"/><rect x="21" y="27" width="6" height="6" rx="2" fill="#93C5FD"/><rect x="29" y="27" width="6" height="6" rx="2" fill="#93C5FD"/></svg>',
+    clock: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gclk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="#16A34A"/></linearGradient></defs><circle cx="24" cy="25" r="18" fill="#DCFCE7"/><circle cx="24" cy="25" r="14" fill="url(#gclk)"/><path d="M24 17v8l5 3" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="20" y="5" width="8" height="3.5" rx="1.7" fill="#15803D"/></svg>',
+    bolt: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gblt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="12" fill="#FFEDD5"/><path d="M26 10L14 26h9l-2 12 13-17h-9l1-11z" fill="url(#gblt)"/></svg>',
+    book: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gbk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#6D28D9"/></linearGradient></defs><rect x="7" y="10" width="34" height="28" rx="8" fill="#EDE9FE"/><path d="M10 14c5-2 10-1 14 2 4-3 9-4 14-2v20c-5-2-10-1-14 2-4-3-9-4-14-2V14z" fill="url(#gbk)"/><path d="M24 16v20" stroke="#EDE9FE" stroke-width="2"/></svg>',
+    grad: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ggrd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0D9488"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="12" fill="#CCFBF1"/><path d="M24 13L9 20.5 24 28l15-7.5L24 13z" fill="url(#ggrd)"/><path d="M15 24v7c0 2.5 4 4.5 9 4.5s9-2 9-4.5v-7l-9 4.5L15 24z" fill="#0F766E" opacity="0.85"/></svg>',
+    palace: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gplc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#DB2777"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="12" fill="#FCE7F3"/><rect x="13" y="13" width="10" height="10" rx="3" fill="url(#gplc)"/><rect x="25" y="13" width="10" height="10" rx="3" fill="#F9A8D4"/><rect x="13" y="25" width="10" height="10" rx="3" fill="#F9A8D4"/><rect x="25" y="25" width="10" height="10" rx="3" fill="url(#gplc)"/></svg>',
+    bulb: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gblb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs><circle cx="24" cy="22" r="15" fill="#FEF9C3"/><path d="M16 21a8 8 0 1 1 13.4 5.9c-1.1 1.1-1.9 2.4-1.9 4.1h-7c0-1.7-.8-3-1.9-4.1A8 8 0 0 1 16 21z" fill="url(#gblb)"/><rect x="20" y="33" width="8" height="3.5" rx="1.7" fill="#D97706"/></svg>',
+    spark: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gspk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#4F46E5"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="12" fill="#E0E7FF"/><path d="M24 10l3.2 10.8L38 24l-10.8 3.2L24 38l-3.2-10.8L10 24l10.8-3.2L24 10z" fill="url(#gspk)"/></svg>',
+    cards: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gcrd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#E11D48"/></linearGradient></defs><rect x="9" y="8" width="24" height="32" rx="6" fill="#FFE4E6" transform="rotate(-6 21 24)"/><rect x="15" y="9" width="24" height="32" rx="6" fill="url(#gcrd)"/><path d="M27 19l5 6-5 6-5-6 5-6z" fill="#FFFFFF"/></svg>',
+    audio: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gaud" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="12" fill="#E0F2FE"/><path d="M14 20h6l8-6v20l-8-6h-6v-8z" fill="url(#gaud)"/><path d="M32 19a6 6 0 0 1 0 10" stroke="#0284C7" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>'
+  };
+
   const ICONS = {
     book: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
     grad: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
@@ -155,7 +170,16 @@ window.MemoryApp = (function () {
       return;
     }
 
-    if (top.viewName === 'courseStage') {
+    if (top.viewName === 'homePlan') {
+      setHeader('每日计划与看板', true);
+      container.innerHTML = renderHomePlanView();
+    } else if (top.viewName === 'homeReview') {
+      setHeader('艾宾浩斯复习提醒', true);
+      container.innerHTML = renderHomeReviewView();
+    } else if (top.viewName === 'homeFocus') {
+      setHeader('专注背诵计时', true);
+      container.innerHTML = renderHomeFocusView();
+    } else if (top.viewName === 'courseStage') {
       const stage = (CoursesData.stages || []).find((s) => s.key === ui.courseStageKey);
       setHeader(stage ? stage.title : '选择科目', true);
       container.innerHTML = renderCourseStage();
@@ -360,8 +384,72 @@ window.MemoryApp = (function () {
     render();
   }
 
-  /* ==================== 0.5 首页（计划 / 每日任务 / 复习提醒 / 数据看板 / 专注计时） ==================== */
+  /* ==================== 0.5 首页（商业 App 门面主卡 + 8 格大图标功能矩阵） ==================== */
   function renderHomeDashboard() {
+    const plan = Store.getStudyPlan();
+    const progress = Store.getProgress();
+    const todayKey = Store.todayStr();
+    const todayLog = (progress.dailyLog && progress.dailyLog[todayKey]) || { cards: 0, arena: 0, lessons: 0, total: 0 };
+    const streak = Store.getStreakDays(progress);
+    const srsMap = progress.srsMap || {};
+    const dueNow = PracticeData.filter((c) => !srsMap[c.id] || SRS.isDue(srsMap[c.id])).length;
+
+    const gridCards = [
+      { title: '每日计划', sub: `今日活跃 ${todayLog.total} 次 · 7天看板`, glow: 'glow-blue', art: ART.calendar, action: `MemoryApp.openHomeSub('homePlan')` },
+      { title: '复习提醒', sub: dueNow > 0 ? `${dueNow} 条到期待巩固` : '今日复习已清零', glow: 'glow-green', art: ART.clock, action: `MemoryApp.openHomeSub('homeReview')` },
+      { title: '竞技练内功', sub: '世界脑力 10 项训练', glow: 'glow-amber', art: ART.bolt, action: `MemoryApp.switchTab('arena')` },
+      { title: '实战背考点', sub: '中小学与考证刚需', glow: 'glow-purple', art: ART.book, action: `MemoryApp.switchTab('practice')` },
+      { title: '人生轨迹课', sub: '按阶段系统学方法', glow: 'glow-teal', art: ART.grad, action: `MemoryApp.switchTab('courses')` },
+      { title: '编码与宫殿', sub: '00-99 与个人地点桩', glow: 'glow-pink', art: ART.palace, action: `MemoryApp.openCodes()` },
+      { title: '专注背诵', sub: `${focusState.minutes} 分钟番茄倒计时`, glow: 'glow-yellow', art: ART.bulb, action: `MemoryApp.openHomeSub('homeFocus')` },
+      { title: '助记定制', sub: '专属资料定制拆解', glow: 'glow-indigo', art: ART.spark, action: `MemoryApp.openCourseCustom()` }
+    ];
+
+    return `
+      <div class="welcome-card">
+        <div class="welcome-top">
+          <div style="flex:1">
+            <div class="welcome-hi">hi，开始高效记忆吧！</div>
+            <div class="welcome-desc">竞技记忆练内功，实战记忆为刚需。<br/>当前目标：${esc(plan.goalName)}</div>
+          </div>
+          <div class="welcome-art">${ART.heroBrain}</div>
+        </div>
+        <div class="welcome-bar">
+          <div>
+            <div class="welcome-bar-title">今日待复习 ${dueNow} 条</div>
+            <div class="welcome-bar-sub">已连续学习 ${streak} 天 · 随时一键开练</div>
+          </div>
+          <button class="welcome-cta" onclick="MemoryApp.startAllDuePractice()">开始背诵</button>
+        </div>
+      </div>
+
+      <div class="section-bar">
+        <div class="section-bar-title">智学功能中心</div>
+      </div>
+
+      <div class="app-grid">
+        ${gridCards
+          .map(
+            (c) => `
+            <div class="app-card ${c.glow}" onclick="${c.action}">
+              <div class="app-card-text">
+                <div class="app-card-title">${esc(c.title)}</div>
+                <div class="app-card-sub">${esc(c.sub)}</div>
+              </div>
+              <div class="app-card-art">${c.art}</div>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  function openHomeSub(viewName) {
+    pushView(viewName);
+  }
+
+  function renderHomePlanView() {
     const plan = Store.getStudyPlan();
     const progress = Store.getProgress();
     const todayKey = Store.todayStr();
@@ -369,61 +457,13 @@ window.MemoryApp = (function () {
     const streak = Store.getStreakDays(progress);
     const last7 = Store.getLast7Days(progress);
     const maxBar = Math.max(1, ...last7.map((d) => d.total));
-
     const srsMap = progress.srsMap || {};
-    const now = Date.now();
-    let dueNow = 0;
-    let dueSoon = 0;
-    let mastered = 0;
-    let weakIds = [];
-    let earliestFuture = Infinity;
-
-    PracticeData.forEach((c) => {
-      const st = srsMap[c.id];
-      if (!st || SRS.isDue(st, now)) {
-        dueNow += 1;
-      } else {
-        if (st.nextReviewAt < earliestFuture) earliestFuture = st.nextReviewAt;
-        if (st.nextReviewAt - now <= 86400 * 1000) dueSoon += 1;
-        if (st.level >= 3) mastered += 1;
-      }
-      if (st && st.wrongCount > 0) weakIds.push(c.id);
-    });
-
-    const nextHint =
-      dueNow > 0
-        ? `现在有 ${dueNow} 条知识点到期，建议先花 3 分钟巩固`
-        : earliestFuture < Infinity
-        ? `当前已全部复习完，下一次复习：${SRS.formatNext(earliestFuture, now)}`
-        : '所有知识点已进入巩固周期';
-
     const pct = (done, goal) => Math.min(100, Math.round((done / Math.max(1, goal)) * 100));
 
     const tasks = [
-      {
-        title: '实战背诵与复习',
-        done: todayLog.cards,
-        goal: plan.dailyCards,
-        unit: '条',
-        btnText: '去背诵',
-        action: `MemoryApp.switchTab('practice')`
-      },
-      {
-        title: '竞技记忆练内功',
-        done: todayLog.arena,
-        goal: plan.dailyArena,
-        unit: '轮',
-        btnText: '去训练',
-        action: `MemoryApp.switchTab('arena')`
-      },
-      {
-        title: '记忆法 / 学科图文课',
-        done: todayLog.lessons,
-        goal: plan.dailyLessons,
-        unit: '讲',
-        btnText: '去学课',
-        action: `MemoryApp.switchTab('courses')`
-      }
+      { title: '实战背诵与复习', done: todayLog.cards, goal: plan.dailyCards, unit: '条', btnText: '去背诵', action: `MemoryApp.switchTab('practice')` },
+      { title: '竞技记忆练内功', done: todayLog.arena, goal: plan.dailyArena, unit: '轮', btnText: '去训练', action: `MemoryApp.switchTab('arena')` },
+      { title: '记忆法 / 学科图文课', done: todayLog.lessons, goal: plan.dailyLessons, unit: '讲', btnText: '去学课', action: `MemoryApp.switchTab('courses')` }
     ];
 
     const tasksHtml = tasks
@@ -460,9 +500,6 @@ window.MemoryApp = (function () {
       })
       .join('');
 
-    const fMin = String(Math.floor(focusState.remainingSec / 60)).padStart(2, '0');
-    const fSec = String(focusState.remainingSec % 60).padStart(2, '0');
-
     return `
       <div class="hero hero-dark">
         <div class="row" style="margin-bottom:8px">
@@ -481,75 +518,104 @@ window.MemoryApp = (function () {
       </div>
 
       <div class="dash-grid">
-        <div>
-          <div class="card">
-            <div class="row" style="margin-bottom:12px">
-              <div class="section-title" style="margin:0">今日学习任务</div>
-              <span class="muted">今日活跃 ${todayLog.total} 次</span>
-            </div>
-            ${tasksHtml}
+        <div class="card">
+          <div class="row" style="margin-bottom:12px">
+            <div class="section-title" style="margin:0">今日学习任务</div>
+            <span class="muted">今日活跃 ${todayLog.total} 次</span>
           </div>
+          ${tasksHtml}
+        </div>
+        <div class="card">
+          <div class="row" style="margin-bottom:4px">
+            <div class="section-title" style="margin:0">近 7 天学习活跃</div>
+            <span class="muted">按每日完成次数统计</span>
+          </div>
+          <div class="bar-chart">${barsHtml}</div>
+        </div>
+      </div>
+    `;
+  }
 
-          <div class="card">
-            <div class="row" style="margin-bottom:10px">
-              <div class="section-title" style="margin:0">专注背诵计时</div>
-              <div style="display:flex;gap:6px">
-                ${[5, 15, 25]
-                  .map(
-                    (m) =>
-                      `<button class="chip ${focusState.minutes === m ? 'active' : ''}" style="padding:4px 10px;font-size:12px" onclick="MemoryApp.setFocusMin(${m})">${m}分</button>`
-                  )
-                  .join('')}
-              </div>
-            </div>
-            <div class="row">
-              <div id="focus-clock" class="focus-display">${fMin}:${fSec}</div>
-              <div style="display:flex;gap:8px">
-                <button class="btn btn-primary btn-sm" onclick="MemoryApp.toggleFocusTimer()">${focusState.running ? '暂停' : '开始专注'}</button>
-                <button class="btn btn-outline btn-sm" onclick="MemoryApp.resetFocusTimer()">重置</button>
-              </div>
-            </div>
+  function renderHomeReviewView() {
+    const progress = Store.getProgress();
+    const srsMap = progress.srsMap || {};
+    const now = Date.now();
+    let dueNow = 0;
+    let dueSoon = 0;
+    let mastered = 0;
+    const weakIds = [];
+    let earliestFuture = Infinity;
+
+    PracticeData.forEach((c) => {
+      const st = srsMap[c.id];
+      if (!st || SRS.isDue(st, now)) {
+        dueNow += 1;
+      } else {
+        if (st.nextReviewAt < earliestFuture) earliestFuture = st.nextReviewAt;
+        if (st.nextReviewAt - now <= 86400 * 1000) dueSoon += 1;
+        if (st.level >= 3) mastered += 1;
+      }
+      if (st && st.wrongCount > 0) weakIds.push(c.id);
+    });
+
+    const nextHint =
+      dueNow > 0
+        ? `现在有 ${dueNow} 条知识点到期，建议立刻花 3 分钟巩固`
+        : earliestFuture < Infinity
+        ? `当前已全部复习完，下一次复习：${SRS.formatNext(earliestFuture, now)}`
+        : '所有知识点已进入巩固周期';
+
+    return `
+      <div class="card">
+        <div class="row" style="margin-bottom:12px">
+          <div class="section-title" style="margin:0">艾宾浩斯遗忘曲线提醒</div>
+          <span class="tag">${dueNow > 0 ? '有到期' : '已清零'}</span>
+        </div>
+        <div class="review-pill-row">
+          <div class="review-pill">
+            <div class="review-pill-val" style="color:${dueNow > 0 ? 'var(--primary)' : 'var(--ok)'}">${dueNow}</div>
+            <div class="muted">现在到期</div>
+          </div>
+          <div class="review-pill">
+            <div class="review-pill-val">${dueSoon}</div>
+            <div class="muted">24小时内</div>
+          </div>
+          <div class="review-pill">
+            <div class="review-pill-val" style="color:var(--ok)">${mastered}</div>
+            <div class="muted">长时稳固</div>
           </div>
         </div>
+        <div class="muted" style="margin-bottom:16px">${esc(nextHint)}</div>
+        <div class="row">
+          <button class="btn btn-primary" style="flex:1" onclick="MemoryApp.startAllDuePractice()">立刻复习到期</button>
+          ${
+            weakIds.length > 0
+              ? `<button class="btn btn-outline" style="flex:1" onclick="MemoryApp.startWeakPractice()">薄弱回炉（${weakIds.length}）</button>`
+              : ''
+          }
+        </div>
+      </div>
+    `;
+  }
 
-        <div>
-          <div class="card">
-            <div class="row" style="margin-bottom:12px">
-              <div class="section-title" style="margin:0">艾宾浩斯复习提醒</div>
-              <span class="tag">${dueNow > 0 ? '有到期' : '已清零'}</span>
-            </div>
-            <div class="review-pill-row">
-              <div class="review-pill">
-                <div class="review-pill-val" style="color:${dueNow > 0 ? 'var(--primary)' : 'var(--ok)'}">${dueNow}</div>
-                <div class="muted">现在到期</div>
-              </div>
-              <div class="review-pill">
-                <div class="review-pill-val">${dueSoon}</div>
-                <div class="muted">24小时内</div>
-              </div>
-              <div class="review-pill">
-                <div class="review-pill-val" style="color:var(--ok)">${mastered}</div>
-                <div class="muted">长时稳固</div>
-              </div>
-            </div>
-            <div class="muted" style="margin-bottom:12px">${esc(nextHint)}</div>
-            <div class="row">
-              <button class="btn btn-primary btn-sm" style="flex:1" onclick="MemoryApp.startAllDuePractice()">立刻复习到期</button>
-              ${
-                weakIds.length > 0
-                  ? `<button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.startWeakPractice()">薄弱回炉（${weakIds.length}）</button>`
-                  : ''
-              }
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="row" style="margin-bottom:4px">
-              <div class="section-title" style="margin:0">近 7 天学习活跃</div>
-              <span class="muted">按每日完成次数统计</span>
-            </div>
-            <div class="bar-chart">${barsHtml}</div>
-          </div>
+  function renderHomeFocusView() {
+    const fMin = String(Math.floor(focusState.remainingSec / 60)).padStart(2, '0');
+    const fSec = String(focusState.remainingSec % 60).padStart(2, '0');
+    return `
+      <div class="card" style="text-align:center;padding:32px 20px">
+        <div class="muted" style="margin-bottom:14px">选择专注时长，一鼓作气完成本轮背诵</div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-bottom:24px">
+          ${[5, 15, 25]
+            .map(
+              (m) =>
+                `<button class="chip ${focusState.minutes === m ? 'active' : ''}" onclick="MemoryApp.setFocusMin(${m})">${m} 分钟</button>`
+            )
+            .join('')}
+        </div>
+        <div id="focus-clock" class="focus-display" style="font-size:52px;margin-bottom:26px">${fMin}:${fSec}</div>
+        <div class="row" style="max-width:300px;margin:0 auto">
+          <button class="btn btn-primary" style="flex:1" onclick="MemoryApp.toggleFocusTimer()">${focusState.running ? '暂停' : '开始专注'}</button>
+          <button class="btn btn-outline" style="flex:1" onclick="MemoryApp.resetFocusTimer()">重置</button>
         </div>
       </div>
     `;
@@ -638,7 +704,7 @@ window.MemoryApp = (function () {
     setFocusMin(focusState.minutes);
   }
 
-  /* ==================== 1. 课程模块（按人生轨迹组织色块） ==================== */
+  /* ==================== 1. 课程模块（按人生轨迹 · 商业 App 彩色图标卡） ==================== */
   function renderCoursesHome() {
     const stages = CoursesData.stages || [];
     const groups = [];
@@ -646,52 +712,56 @@ window.MemoryApp = (function () {
       if (!groups.includes(s.group)) groups.push(s.group);
     });
 
+    const stageVisual = {
+      method: { glow: 'glow-blue', art: ART.book },
+      primary: { glow: 'glow-green', art: ART.grad },
+      junior: { glow: 'glow-teal', art: ART.grad },
+      senior: { glow: 'glow-blue', art: ART.grad },
+      college: { glow: 'glow-purple', art: ART.calendar },
+      kaoyan: { glow: 'glow-amber', art: ART.bolt },
+      kaogong: { glow: 'glow-pink', art: ART.clock },
+      certs: { glow: 'glow-indigo', art: ART.bulb },
+      custom: { glow: 'glow-yellow', art: ART.spark }
+    };
+
     const groupsHtml = groups
       .map((g) => {
         const items = stages.filter((s) => s.group === g);
         const isSingleWide = items.length === 1 && items[0].fullWidth;
         if (isSingleWide) {
           const item = items[0];
+          const vis = stageVisual[item.key] || { glow: 'glow-blue', art: ART.book };
           const clickFn = item.isCustomEntry
             ? `MemoryApp.openCourseCustom()`
             : `MemoryApp.openCourseStage('${item.key}')`;
           return `
             <div class="group-label">${esc(g)}</div>
-            <div class="tile tint-blue" style="min-height:84px;flex-direction:row;align-items:center;gap:14px" onclick="${clickFn}">
-              <div class="tile-icon" style="margin-bottom:0;flex-shrink:0">${ICONS[item.icon] || ICONS.book}</div>
-              <div style="flex:1">
-                <div class="tile-title">${esc(item.title)}</div>
-                <div class="tile-sub">${esc(item.sub)}</div>
+            <div class="app-card ${vis.glow}" style="min-height:84px;padding:16px 18px" onclick="${clickFn}">
+              <div class="app-card-text">
+                <div class="app-card-title">${esc(item.title)}</div>
+                <div class="app-card-sub">${esc(item.sub)}</div>
               </div>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+              <div class="app-card-art">${vis.art}</div>
             </div>
           `;
         }
 
         const gridClass =
-          items.length === 3 ? 'tile-grid-3' : items.length === 2 ? 'tile-grid tile-grid-2-desk' : 'tile-grid';
+          items.length === 3
+            ? 'app-grid app-grid-3-desk'
+            : items.length === 2
+            ? 'app-grid app-grid-2-desk'
+            : 'app-grid';
         const tilesHtml = items
           .map((item) => {
-            const cnt = CoursesData.courses.filter((c) => c.stageKey === item.key).length;
-            const badge = cnt > 0 ? ` · ${cnt}门已上` : '';
-            if (items.length === 3) {
-              return `
-                <div class="tile tint-blue" style="min-height:118px;padding:15px 12px" onclick="MemoryApp.openCourseStage('${item.key}')">
-                  <div class="tile-icon" style="width:34px;height:34px;margin-bottom:10px">${ICONS[item.icon] || ICONS.grad}</div>
-                  <div>
-                    <div class="tile-title" style="font-size:15px">${esc(item.title)}</div>
-                    <div class="tile-sub" style="font-size:11.5px">${esc(item.sub)}</div>
-                  </div>
-                </div>
-              `;
-            }
+            const vis = stageVisual[item.key] || { glow: 'glow-blue', art: ART.book };
             return `
-              <div class="tile tint-slate" onclick="MemoryApp.openCourseStage('${item.key}')">
-                <div class="tile-icon">${ICONS[item.icon] || ICONS.book}</div>
-                <div>
-                  <div class="tile-title">${esc(item.title)}</div>
-                  <div class="tile-sub">${esc(item.sub)}${badge}</div>
+              <div class="app-card ${vis.glow}" onclick="MemoryApp.openCourseStage('${item.key}')">
+                <div class="app-card-text">
+                  <div class="app-card-title">${esc(item.title)}</div>
+                  <div class="app-card-sub">${esc(item.sub)}</div>
                 </div>
+                <div class="app-card-art">${vis.art}</div>
               </div>
             `;
           })
@@ -989,7 +1059,7 @@ window.MemoryApp = (function () {
     render();
   }
 
-  /* ==================== 2. 竞技模块（苹果风功能色块入口） ==================== */
+  /* ==================== 2. 竞技模块（商业 App 彩色图标卡） ==================== */
   function renderArenaHome() {
     const progress = Store.getProgress();
     const bestMap = {};
@@ -1001,10 +1071,10 @@ window.MemoryApp = (function () {
     });
 
     const coreMeta = {
-      speed_numbers: { tint: 'tint-blue', icon: ICONS.hash, short: '5分钟数字速记' },
-      speed_cards: { tint: 'tint-rose', icon: ICONS.card, short: '扑克花色顺序' },
-      random_words: { tint: 'tint-teal', icon: ICONS.words, short: '随机词汇串联' },
-      spoken_numbers: { tint: 'tint-amber', icon: ICONS.audio, short: '1秒/个听觉记忆' }
+      speed_numbers: { glow: 'glow-blue', art: ART.bolt, short: '5分钟数字速记' },
+      speed_cards: { glow: 'glow-pink', art: ART.cards, short: '扑克花色顺序' },
+      random_words: { glow: 'glow-teal', art: ART.book, short: '随机词汇串联' },
+      spoken_numbers: { glow: 'glow-amber', art: ART.audio, short: '1秒/个听觉记忆' }
     };
 
     const enabled = Codes.WMC_EVENTS.filter((e) => e.enabled);
@@ -1020,37 +1090,37 @@ window.MemoryApp = (function () {
       </div>
 
       <div class="group-label">个人记忆工具</div>
-      <div class="tile-grid tile-grid-2-desk">
-        <div class="tile tint-slate" onclick="MemoryApp.openCodes()">
-          <div class="tile-icon">${ICONS.grid}</div>
-          <div>
-            <div class="tile-title">编码库</div>
-            <div class="tile-sub">00–99 数字 · 52 扑克</div>
+      <div class="app-grid app-grid-2-desk">
+        <div class="app-card glow-indigo" onclick="MemoryApp.openCodes()">
+          <div class="app-card-text">
+            <div class="app-card-title">编码库</div>
+            <div class="app-card-sub">00–99 数字 · 52 扑克</div>
           </div>
+          <div class="app-card-art">${ART.palace}</div>
         </div>
-        <div class="tile tint-indigo" onclick="MemoryApp.openPalace()">
-          <div class="tile-icon">${ICONS.home}</div>
-          <div>
-            <div class="tile-title">记忆宫殿</div>
-            <div class="tile-sub">自定义地点桩路线</div>
+        <div class="app-card glow-green" onclick="MemoryApp.openPalace()">
+          <div class="app-card-text">
+            <div class="app-card-title">记忆宫殿</div>
+            <div class="app-card-sub">自定义地点桩路线</div>
           </div>
+          <div class="app-card-art">${ART.grad}</div>
         </div>
       </div>
 
       <div class="group-label">核心竞技（V1 开放 4 项）</div>
-      <div class="tile-grid">
+      <div class="app-grid">
         ${enabled
           .map((e) => {
-            const m = coreMeta[e.key] || { tint: 'tint-blue', icon: ICONS.hash, short: '' };
+            const m = coreMeta[e.key] || { glow: 'glow-blue', art: ART.bolt, short: '' };
             const best = bestMap[e.key];
             const sub = best ? `最佳 ${best.score}/${best.total} · ${best.durationSec}秒` : m.short;
             return `
-              <div class="tile ${m.tint}" onclick="MemoryApp.startArena('${e.key}')">
-                <div class="tile-icon">${m.icon}</div>
-                <div>
-                  <div class="tile-title">${esc(e.name)}</div>
-                  <div class="tile-sub">${esc(sub)}</div>
+              <div class="app-card ${m.glow}" onclick="MemoryApp.startArena('${e.key}')">
+                <div class="app-card-text">
+                  <div class="app-card-title">${esc(e.name)}</div>
+                  <div class="app-card-sub">${esc(sub)}</div>
                 </div>
+                <div class="app-card-art">${m.art}</div>
               </div>
             `;
           })
@@ -1599,7 +1669,7 @@ window.MemoryApp = (function () {
     render();
   }
 
-  /* ==================== 3. 实战背诵模块（苹果风学科色块入口） ==================== */
+  /* ==================== 3. 实战背诵模块（商业 App 学科彩色图标卡） ==================== */
   function renderPracticeHome() {
     const progress = Store.getProgress();
     const srsMap = progress.srsMap || {};
@@ -1609,17 +1679,17 @@ window.MemoryApp = (function () {
       PracticeData.filter((c) => c.track === track && c.subject === subject).length;
 
     const k12Tiles = [
-      { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 古诗文实词`, tint: 'tint-rose', icon: ICONS.book },
-      { subject: '英语', sub: `${countBy('k12', '英语')} 条 · 核心单词`, tint: 'tint-blue', icon: ICONS.globe },
-      { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 年代事件`, tint: 'tint-amber', icon: ICONS.clock },
-      { subject: '政地生', sub: '筹备中', tint: 'tint-green', icon: ICONS.leaf }
+      { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 古诗文实词`, glow: 'glow-pink', art: ART.book },
+      { subject: '英语', sub: `${countBy('k12', '英语')} 条 · 核心单词`, glow: 'glow-blue', art: ART.calendar },
+      { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 年代事件`, glow: 'glow-amber', art: ART.clock },
+      { subject: '政地生', sub: '筹备中', glow: 'glow-green', art: ART.bulb }
     ];
 
     const adultTiles = [
-      { subject: '考研', sub: '政治 · 英语 · 专业课', tint: 'tint-indigo', icon: ICONS.grad },
-      { subject: '考公', sub: '常识 · 法律 · 申论', tint: 'tint-slate', icon: ICONS.target },
-      { subject: '中医', sub: '中药 · 方剂 · 经络', tint: 'tint-teal', icon: ICONS.leaf },
-      { subject: '西医', sub: '解剖 · 药理 · 病理', tint: 'tint-blue', icon: ICONS.plus }
+      { subject: '考研', sub: '政治 · 英语 · 专业课', glow: 'glow-purple', art: ART.grad },
+      { subject: '考公', sub: '常识 · 法律 · 申论', glow: 'glow-indigo', art: ART.bolt },
+      { subject: '中医', sub: '中药 · 方剂 · 经络', glow: 'glow-teal', art: ART.spark },
+      { subject: '西医', sub: '解剖 · 药理 · 病理', glow: 'glow-yellow', art: ART.palace }
     ];
 
     return `
@@ -1640,16 +1710,16 @@ window.MemoryApp = (function () {
       </div>
 
       <div class="group-label">中小学学科（V1 主打）</div>
-      <div class="tile-grid">
+      <div class="app-grid">
         ${k12Tiles
           .map(
             (t) => `
-            <div class="tile ${t.tint}" onclick="MemoryApp.openPracticeSubject('k12', '${t.subject}')">
-              <div class="tile-icon">${t.icon}</div>
-              <div>
-                <div class="tile-title">${esc(t.subject)}</div>
-                <div class="tile-sub">${esc(t.sub)}</div>
+            <div class="app-card ${t.glow}" onclick="MemoryApp.openPracticeSubject('k12', '${t.subject}')">
+              <div class="app-card-text">
+                <div class="app-card-title">${esc(t.subject)}</div>
+                <div class="app-card-sub">${esc(t.sub)}</div>
               </div>
+              <div class="app-card-art">${t.art}</div>
             </div>
           `
           )
@@ -1657,16 +1727,16 @@ window.MemoryApp = (function () {
       </div>
 
       <div class="group-label">成人考证（V2 扩展）</div>
-      <div class="tile-grid">
+      <div class="app-grid">
         ${adultTiles
           .map(
             (t) => `
-            <div class="tile ${t.tint}" onclick="MemoryApp.openPracticeSubject('adult', '${t.subject}')">
-              <div class="tile-icon">${t.icon}</div>
-              <div>
-                <div class="tile-title">${esc(t.subject)}</div>
-                <div class="tile-sub">${esc(t.sub)}</div>
+            <div class="app-card ${t.glow}" onclick="MemoryApp.openPracticeSubject('adult', '${t.subject}')">
+              <div class="app-card-text">
+                <div class="app-card-title">${esc(t.subject)}</div>
+                <div class="app-card-sub">${esc(t.sub)}</div>
               </div>
+              <div class="app-card-art">${t.art}</div>
             </div>
           `
           )
@@ -1959,7 +2029,8 @@ window.MemoryApp = (function () {
   }
 
   const THEMES = [
-    { key: 'neumorphism', name: '物理新拟态', desc: '默认 · 同色浮雕软按键', bg: '#E6EAF0', accent: '#2563EB' },
+    { key: 'app-clean', name: '清透智学App', desc: '默认 · 薄荷柔光商业App', bg: '#E2F5F0', accent: '#2BB673' },
+    { key: 'neumorphism', name: '物理新拟态', desc: '同色浮雕 · 软按键', bg: '#E6EAF0', accent: '#2563EB' },
     { key: 'apple-light', name: '苹果极简白', desc: '大圆角 · 轻留白', bg: '#F5F5F7', accent: '#0071E3' },
     { key: 'apple-dark', name: '苹果深空黑', desc: 'OLED暗黑 · 高对比', bg: '#1C1C1E', accent: '#0A84FF' },
     { key: 'brutalism', name: '新粗野漫画', desc: '粗黑框 · 硬投影', bg: '#FFFBEB', accent: '#FF5722' },
@@ -1967,16 +2038,15 @@ window.MemoryApp = (function () {
     { key: 'guofeng', name: '国风宣纸', desc: '宋体书卷 · 朱砂印', bg: '#F5EFE2', accent: '#9E2A2B' },
     { key: 'cyberpunk', name: '赛博霓虹', desc: '科技发光 · 电竞感', bg: '#070B14', accent: '#00F0FF' },
     { key: 'swiss', name: '瑞士网格', desc: '零圆角 · 报刊极简', bg: '#FFFFFF', accent: '#E60012' },
-    { key: 'journal', name: '治愈手账', desc: '虚线暖卡 · 焦糖棕', bg: '#FAF3EB', accent: '#C46D3B' },
     { key: 'luxury', name: '商务黑金', desc: '丝绒黑 · 香槟金边', bg: '#101012', accent: '#D4AF37' }
   ];
 
-  let currentTheme = localStorage.getItem('memweb_theme_v2') || 'neumorphism';
+  let currentTheme = localStorage.getItem('memweb_theme_v3') || 'app-clean';
 
   function applyTheme(key, save) {
     const valid = THEMES.find((t) => t.key === key) || THEMES[0];
     currentTheme = valid.key;
-    if (valid.key === 'apple-light') {
+    if (valid.key === 'app-clean') {
       document.documentElement.removeAttribute('data-theme');
     } else {
       document.documentElement.setAttribute('data-theme', valid.key);
@@ -1984,7 +2054,7 @@ window.MemoryApp = (function () {
     const label = document.getElementById('theme-pill-label');
     if (label) label.textContent = valid.name;
     if (save) {
-      localStorage.setItem('memweb_theme_v2', valid.key);
+      localStorage.setItem('memweb_theme_v3', valid.key);
       toast(`已切换：${valid.name}`);
     }
     renderThemeGrid();
@@ -2039,8 +2109,7 @@ window.MemoryApp = (function () {
     openThemePicker,
     closeThemePicker,
     selectTheme,
-    setPlanSeg,
-    toggleAdv,
+    openHomeSub,
     editStudyPlan,
     startWeakPractice,
     setFocusMin,

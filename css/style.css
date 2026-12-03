@@ -1,20 +1,42 @@
-/* 默认主题：1. 苹果极简白（Apple Clean） */
+/* 默认主题：1. 清透智学 App（参考图同款：薄荷青天蓝柔光 + 纯白大圆角卡 + 翠绿主按钮） */
 :root {
-  --primary: #0071E3;
-  --primary-soft: rgba(0, 113, 227, 0.09);
+  --primary: #2BB673;
+  --primary-soft: rgba(43, 182, 115, 0.12);
   --ok: #1D8F4E;
   --ok-soft: #ECFDF3;
   --bad: #D92D20;
   --bad-soft: #FEF3F2;
-  --bg: #F5F5F7;
-  --bg-image: none;
+  --bg: #F5F8FA;
+  --bg-image: linear-gradient(180deg, #E2F5F0 0%, #EEF4FB 26%, #F6F8FB 60%, #F7F9FC 100%);
   --card: #FFFFFF;
   --card-backdrop: none;
-  --card-border: 1px solid rgba(0, 0, 0, 0.04);
-  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  --card-border: 1px solid rgba(15, 23, 42, 0.04);
+  --card-shadow: 0 6px 20px rgba(15, 23, 42, 0.045);
   --radius-card: 20px;
   --radius-btn: 999px;
   --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  --surface: #F2F6FA;
+  --seg-bg: #E8EEF5;
+  --topbar-bg: rgba(235, 247, 244, 0.78);
+  --tabbar-bg: rgba(255, 255, 255, 0.94);
+  --tab-icon-bg: #F1F5F9;
+  --tab-icon-color: #64748B;
+  --hero-bg: linear-gradient(135deg, #2563EB 0%, #2BB673 100%);
+  --border: rgba(15, 23, 42, 0.06);
+  --text: #182230;
+  --text-sec: #475467;
+  --muted: #7A869A;
+}
+
+/* 1b. 苹果极简白（Apple Clean） */
+[data-theme="apple-light"] {
+  --primary: #0071E3;
+  --primary-soft: rgba(0, 113, 227, 0.09);
+  --bg: #F5F5F7;
+  --bg-image: none;
+  --card: #FFFFFF;
+  --card-border: 1px solid rgba(0, 0, 0, 0.04);
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
   --surface: #F5F5F7;
   --seg-bg: #E8E8ED;
   --topbar-bg: rgba(245, 245, 247, 0.82);
@@ -1149,6 +1171,176 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+/* 参考图同款：顶部明星欢迎主卡 + 左文右大号彩色立体图标功能卡 */
+.welcome-card {
+  background: var(--card);
+  border-radius: 24px;
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.welcome-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 18px 16px;
+  background: linear-gradient(135deg, rgba(226, 245, 240, 0.72) 0%, rgba(235, 243, 255, 0.55) 100%);
+}
+
+[data-theme="apple-dark"] .welcome-top,
+[data-theme="cyberpunk"] .welcome-top,
+[data-theme="luxury"] .welcome-top {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+.welcome-hi {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+.welcome-desc {
+  font-size: 13px;
+  color: var(--text-sec);
+  margin-top: 6px;
+  line-height: 1.55;
+}
+
+.welcome-art {
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+}
+
+.welcome-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+
+.welcome-bar-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.welcome-bar-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.welcome-cta {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #34D399 0%, #2BB673 100%);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(43, 182, 115, 0.28);
+}
+
+.section-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 12px 2px;
+}
+
+.section-bar-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+
+/* 左文右大号彩色立体图标卡片（完全对标参考图） */
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.app-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card);
+  border-radius: var(--radius-card);
+  padding: 16px 13px 16px 15px;
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  min-height: 98px;
+  overflow: hidden;
+  transition: transform 0.14s ease;
+}
+
+.app-card:active {
+  transform: scale(0.975);
+}
+
+.app-card-text {
+  flex: 1;
+  min-width: 0;
+  z-index: 1;
+}
+
+.app-card-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+
+.app-card-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+.app-card-art {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+/* 极淡左上彩色柔光（仅浅色系生效，暗色系保持干净） */
+.glow-blue { background: linear-gradient(145deg, #EEF5FF 0%, var(--card) 58%); }
+.glow-amber { background: linear-gradient(145deg, #FFF7E6 0%, var(--card) 58%); }
+.glow-green { background: linear-gradient(145deg, #EAFAF1 0%, var(--card) 58%); }
+.glow-pink { background: linear-gradient(145deg, #FFF0F5 0%, var(--card) 58%); }
+.glow-purple { background: linear-gradient(145deg, #F4F0FF 0%, var(--card) 58%); }
+.glow-yellow { background: linear-gradient(145deg, #FFFBE6 0%, var(--card) 58%); }
+.glow-teal { background: linear-gradient(145deg, #EAF9F8 0%, var(--card) 58%); }
+.glow-indigo { background: linear-gradient(145deg, #EEF2FF 0%, var(--card) 58%); }
+
+[data-theme="apple-dark"] .app-card,
+[data-theme="cyberpunk"] .app-card,
+[data-theme="luxury"] .app-card,
+[data-theme="neumorphism"] .app-card {
+  background: var(--card);
+}
+
 /* 平板自适应（768px - 899px）：舒适居中，不拉爆 */
 @media (min-width: 768px) {
   .app-shell,
@@ -1185,6 +1377,16 @@ html, body {
   .tile-grid {
     grid-template-columns: repeat(4, 1fr);
     gap: 16px;
+  }
+  .app-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .app-grid.app-grid-2-desk {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .app-grid.app-grid-3-desk {
+    grid-template-columns: repeat(3, 1fr);
   }
   .tile-grid.tile-grid-2-desk {
     grid-template-columns: repeat(2, 1fr);

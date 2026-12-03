@@ -1,0 +1,192 @@
+// 00-99 数字编码、52 张扑克编码、示范记忆宫殿与世界脑力锦标赛（WMC）十项元数据
+window.MEMORY_CODES_DATA = (function () {
+  const RAW_NUMBER_WORDS = [
+    '望远镜','小树','铃儿','凳子','汽车','手套','手枪','锄头','溜冰鞋','猫',
+    '棒球','筷子','婴儿','医生','钥匙','鹦鹉','石榴','仪器','要发','衣钩',
+    '香烟','鳄鱼','双胞胎','和尚','闹钟','二胡','河流','耳机','恶霸','阿胶',
+    '三轮车','鲨鱼','扇儿','星星','绅士','珊瑚','山鹿','山鸡','妇女','三角尺',
+    '司令','司仪','柿儿','石山','石狮','师傅','饲料','司机','石板','湿狗',
+    '武林','工人','鼓儿','乌纱帽','武士','火车','蜗牛','武器','尾巴','五角星',
+    '榴莲','儿童','牛儿','流沙','螺丝','尿壶','蝌蚪','油漆','喇叭','太极',
+    '麒麟','鸡翼','企鹅','花旗参','骑士','西服','汽油','机器人','青蛙','气球',
+    '巴黎铁塔','白蚁','靶儿','花生','巴士','白兔','八路','白棋','爸爸','芭蕉',
+    '酒瓶','球衣','球儿','旧伞','首饰','酒壶','蝴蝶','旧旗','酒杯','舅舅'
+  ];
+
+  const DEFAULT_NUMBER_CODES = {};
+  RAW_NUMBER_WORDS.forEach((word, idx) => {
+    const key = String(idx).padStart(2, '0');
+    DEFAULT_NUMBER_CODES[key] = { word, hint: `数字 ${key} → ${word}` };
+  });
+
+  const SUITS = [
+    { code: 'S', symbol: '♠', name: '黑桃', prefix: '黑' },
+    { code: 'H', symbol: '♥', name: '红桃', prefix: '红' },
+    { code: 'C', symbol: '♣', name: '梅花', prefix: '梅' },
+    { code: 'D', symbol: '♦', name: '方块', prefix: '方' }
+  ];
+
+  const RANKS = [
+    { code: 'A', label: 'A', base: '箭头' },
+    { code: '2', label: '2', base: '天鹅' },
+    { code: '3', label: '3', base: '耳朵' },
+    { code: '4', label: '4', base: '帆船' },
+    { code: '5', label: '5', base: '钩子' },
+    { code: '6', label: '6', base: '勺子' },
+    { code: '7', label: '7', base: '拐杖' },
+    { code: '8', label: '8', base: '葫芦' },
+    { code: '9', label: '9', base: '气球' },
+    { code: '10', label: '10', base: '棒球' },
+    { code: 'J', label: 'J', base: '骑士' },
+    { code: 'Q', label: 'Q', base: '王后' },
+    { code: 'K', label: 'K', base: '国王' }
+  ];
+
+  const POKER_DECK = [];
+  const DEFAULT_CARD_CODES = {};
+  SUITS.forEach((s) => {
+    RANKS.forEach((r) => {
+      const key = `${s.code}-${r.code}`;
+      POKER_DECK.push({
+        key,
+        suit: s.code,
+        symbol: s.symbol,
+        suitName: s.name,
+        rank: r.label,
+        isRed: s.code === 'H' || s.code === 'D'
+      });
+      DEFAULT_CARD_CODES[key] = {
+        word: `${s.prefix}${r.base}`,
+        hint: `${s.name}${r.label} → ${s.prefix}${r.base}`
+      };
+    });
+  });
+
+  const DEFAULT_PALACES = [
+    {
+      id: 'palace_home_01',
+      name: '我家客厅（10 桩标准路线）',
+      loci: [
+        { index: 1, spot: '入户防盗门', item: '' },
+        { index: 2, spot: '玄关鞋柜', item: '' },
+        { index: 3, spot: '客厅大沙发', item: '' },
+        { index: 4, spot: '玻璃茶几', item: '' },
+        { index: 5, spot: '电视背景墙', item: '' },
+        { index: 6, spot: '落地阳台窗', item: '' },
+        { index: 7, spot: '餐桌主位', item: '' },
+        { index: 8, spot: '双开门冰箱', item: '' },
+        { index: 9, spot: '立式空调', item: '' },
+        { index: 10, spot: '客厅大吊灯', item: '' }
+      ]
+    }
+  ];
+
+  const WMC_EVENTS = [
+    {
+      key: 'speed_numbers',
+      name: '快速数字',
+      enName: 'Speed Numbers',
+      stdTime: '记忆 5 分钟',
+      masterTarget: '5 分钟 200+ 位',
+      desc: '短时高强度数字编码与定桩还原，竞技与日常记数字核心基本功。',
+      enabled: true
+    },
+    {
+      key: 'speed_cards',
+      name: '快速扑克',
+      enName: 'Speed Cards',
+      stdTime: '1 副（52张）计时',
+      masterTarget: '120 秒内全对',
+      desc: '打乱顺序的扑克牌限时记忆并精确还原花色与顺序。',
+      enabled: true
+    },
+    {
+      key: 'random_words',
+      name: '随机词语',
+      enName: 'Random Words',
+      stdTime: '记忆 15 分钟',
+      masterTarget: '15 分钟 100+ 词',
+      desc: '无逻辑关联词汇串联记忆，直接训练图像转化与故事锁链能力。',
+      enabled: true
+    },
+    {
+      key: 'spoken_numbers',
+      name: '听记数字',
+      enName: 'Spoken Numbers',
+      stdTime: '1 秒/个播报',
+      masterTarget: '连续听记 50+ 位',
+      desc: '脱离视觉辅助，纯听觉快速出图与定桩，强力提升专注力。',
+      enabled: true
+    },
+    {
+      key: 'marathon_numbers',
+      name: '马拉松数字',
+      enName: 'Random Numbers',
+      stdTime: '记忆 60 分钟',
+      masterTarget: '1 小时 1000+ 位',
+      desc: '世界记忆大师核心达标项，考验大容量记忆宫殿与耐力。',
+      enabled: false
+    },
+    {
+      key: 'marathon_cards',
+      name: '马拉松扑克',
+      enName: 'Random Cards',
+      stdTime: '记忆 60 分钟',
+      masterTarget: '1 小时 10 副牌',
+      desc: '多副扑克连续记忆，检验长宫殿路线与编码稳定性。',
+      enabled: false
+    },
+    {
+      key: 'binary_digits',
+      name: '二进制数字',
+      enName: 'Binary Digits',
+      stdTime: '记忆 30 分钟',
+      masterTarget: '30 分钟 1000+ 位',
+      desc: '由 0 和 1 组成的二进制串，通过 3 位/6 位编码转化记忆。',
+      enabled: false
+    },
+    {
+      key: 'abstract_images',
+      name: '抽象图形',
+      enName: 'Abstract Images',
+      stdTime: '记忆 15 分钟',
+      masterTarget: '15 分钟 200+ 图',
+      desc: '每行 5 个抽象图形记顺序，训练图形快速抓特征能力。',
+      enabled: false
+    },
+    {
+      key: 'names_faces',
+      name: '人名与头像',
+      enName: 'Names & Faces',
+      stdTime: '记忆 15 分钟',
+      masterTarget: '15 分钟 60+ 人',
+      desc: '记陌生人面孔特征与姓名，职场与社交实用度极高。',
+      enabled: false
+    },
+    {
+      key: 'historic_dates',
+      name: '虚拟历史事件',
+      enName: 'Historic/Future Dates',
+      stdTime: '记忆 5 分钟',
+      masterTarget: '5 分钟 50+ 条',
+      desc: '年份与事件精准配对，与中学历史年代背诵完全同源。',
+      enabled: false
+    }
+  ];
+
+  const RANDOM_WORD_POOL = [
+    '望远镜','红绿灯','火山口','笔记本','蒲公英','指南针','斑马线','潜水艇','热气球','仙人掌',
+    '八音盒','消防车','玻璃杯','枫树叶','天文台','冰淇淋','蝴蝶结','风车房','收音机','向日葵',
+    '独木舟','降落伞','储蓄罐','萤火虫','白兰花','听诊器','摩天轮','手电筒','咖啡豆','羽毛球',
+    '放大镜','太阳伞','红砖墙','海盗船','钢琴键','指南车','银杏叶','沙漏瓶','指南鱼','水晶球'
+  ];
+
+  return {
+    DEFAULT_NUMBER_CODES,
+    POKER_DECK,
+    DEFAULT_CARD_CODES,
+    DEFAULT_PALACES,
+    WMC_EVENTS,
+    RANDOM_WORD_POOL
+  };
+})();

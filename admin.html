@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>记忆大师 · 电脑端图文课程与题库管理工具</title>
+  <style>
+    :root { --primary:#1E3A5F; --accent:#D97706; --bg:#F1F5F9; --border:#CBD5E1; --muted:#64748B; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; background:var(--bg); color:#0F172A; }
+    header { background:var(--primary); color:#fff; padding:18px 26px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { margin:0; font-size:19px; }
+    .wrap { max-width:1080px; margin:22px auto; padding:0 18px 60px; }
+    .tabs { display:flex; gap:10px; margin-bottom:18px; }
+    .tab { padding:9px 18px; background:#fff; border:1px solid var(--border); border-radius:10px; cursor:pointer; font-weight:600; color:var(--muted); }
+    .tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .card { background:#fff; border-radius:14px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(15,23,42,.05); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; color:#334155; }
+    input,select,textarea { width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; font-size:14px; font-family:inherit; }
+    textarea { min-height:110px; resize:vertical; }
+    .btn { padding:9px 16px; border:none; border-radius:8px; cursor:pointer; font-size:14px; font-weight:600; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-accent { background:var(--accent); color:#fff; }
+    .btn-ghost { background:#E2E8F0; color:#0F172A; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+    th,td { border-bottom:1px solid #E2E8F0; padding:9px 8px; text-align:left; }
+    th { background:#F8FAFC; color:var(--muted); }
+    .hint { font-size:12px; color:var(--muted); margin-top:6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>记忆大师 · 电脑端图文课程与知识点上传工具</h1>
+      <div style="font-size:12px;opacity:.85;margin-top:4px">编辑后一键导出 courses.js / practice.js 覆盖 data/ 目录即可更新网站</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-accent" onclick="exportCoursesJs()">导出 data/courses.js</button>
+      <button class="btn btn-accent" onclick="exportPracticeJs()">导出 data/practice.js</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('courses', this)">1. 图文专栏与课时</div>
+      <div class="tab" onclick="switchTab('cards', this)">2. 批量导入实战卡片（中小学/考证）</div>
+    </div>
+
+    <div id="panel-courses" class="panel active">
+      <div class="card">
+        <h3>新建图文专栏</h3>
+        <div class="grid2">
+          <div>
+            <label>所属赛道</label>
+            <select id="c-track">
+              <option value="method">基础方法</option>
+              <option value="k12" selected>中小学</option>
+              <option value="adult">成人考证（考研/考公/中西医）</option>
+            </select>
+          </div>
+          <div>
+            <label>学科/分类名</label>
+            <input id="c-cat" placeholder="如：中小学语文 / 考研政治 / 中医方剂" />
+          </div>
+          <div>
+            <label>专栏标题</label>
+            <input id="c-title" placeholder="如：初中必背古诗文 60 篇记忆拆解" />
+          </div>
+          <div>
+            <label>定价（元，0 为免费）</label>
+            <input id="c-price" type="number" value="49" />
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <label>专栏简介</label>
+          <input id="c-sub" placeholder="一句话说明解决什么背诵痛点" />
+        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="addCourse()">添加专栏</button></div>
+      </div>
+
+      <div class="card">
+        <h3>添加图文课时</h3>
+        <div class="grid2">
+          <div><label>归属专栏</label><select id="l-course"></select></div>
+          <div><label>课时标题</label><input id="l-title" placeholder="如：第 2 讲：用场景定桩法背《岳阳楼记》" /></div>
+          <div>
+            <label>是否免费试读</label>
+            <select id="l-free"><option value="true">是（试读）</option><option value="false">否（需解锁）</option></select>
+          </div>
+          <div><label>课时序号</label><input id="l-order" type="number" value="1" /></div>
+        </div>
+        <div style="margin-top:10px">
+          <label>图文正文（换行自动分段）</label>
+          <textarea id="l-body" placeholder="输入图文正文..."></textarea>
+        </div>
+        <div style="margin-top:10px">
+          <label>核心口诀 / 要点高亮框（可选）</label>
+          <input id="l-tip" placeholder="如：先抓视觉锚点，再用动作串联" />
+        </div>
+        <div class="actions"><button class="btn btn-primary" onclick="addLesson()">添加图文课时</button></div>
+      </div>
+
+      <div class="card">
+        <h3>当前全部专栏（<span id="cnt-c">0</span>）与课时（<span id="cnt-l">0</span>）</h3>
+        <table id="tbl-c"><thead><tr><th>ID</th><th>赛道</th><th>分类</th><th>标题</th><th>价格</th><th>课时数</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div id="panel-cards" class="panel">
+      <div class="card">
+        <h3>Excel / CSV 批量导入实战记忆卡片</h3>
+        <div class="hint">
+          每行 9 列英文逗号分隔：<strong>track(k12/adult), subject(学科), stage(学段/考种), front(原知识点), detail(原文释义), methodType(记忆法), mnemonic(拆解画面), quizPrompt(客观题面), quizAnswer(准确答案)</strong>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" onclick="fillSample()">填入中小学 + 中医示例</button>
+          <button class="btn btn-primary" onclick="importCsv()">解析并加入卡片库</button>
+        </div>
+        <div style="margin-top:10px"><textarea id="csv-box" placeholder="粘贴 CSV 行..."></textarea></div>
+      </div>
+
+      <div class="card">
+        <h3>当前全部实战卡片（<span id="cnt-p">0</span> 条）</h3>
+        <table id="tbl-p"><thead><tr><th>赛道</th><th>学科</th><th>知识点</th><th>记忆法</th><th>客观题答案</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data/courses.js"></script>
+  <script src="./data/practice.js"></script>
+  <script>
+    const coursesState = JSON.parse(JSON.stringify(window.MEMORY_COURSES_DATA || { courses: [], lessons: [] }));
+    const practiceState = JSON.parse(JSON.stringify(window.MEMORY_PRACTICE_DATA || []));
+
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('panel-' + name).classList.add('active');
+    }
+
+    function addCourse() {
+      const title = document.getElementById('c-title').value.trim();
+      const cat = document.getElementById('c-cat').value.trim();
+      if (!title || !cat) return alert('请填写学科/分类和标题');
+      coursesState.courses.push({
+        id: 'course_' + Date.now(),
+        track: document.getElementById('c-track').value,
+        category: cat,
+        title,
+        subtitle: document.getElementById('c-sub').value.trim(),
+        tags: [cat, '图文课'],
+        priceYuan: Number(document.getElementById('c-price').value || 0),
+        status: 'published',
+        sortOrder: coursesState.courses.length + 1
+      });
+      document.getElementById('c-title').value = '';
+      document.getElementById('c-sub').value = '';
+      render();
+    }
+
+    function addLesson() {
+      const cid = document.getElementById('l-course').value;
+      const title = document.getElementById('l-title').value.trim();
+      const body = document.getElementById('l-body').value.trim();
+      if (!cid || !title || !body) return alert('请选择专栏并填写课时标题和正文');
+      const blocks = body.split(/\n+/).filter(Boolean).map(p => ({ type: 'text', content: p.trim() }));
+      const tip = document.getElementById('l-tip').value.trim();
+      if (tip) blocks.push({ type: 'tip', content: tip });
+      coursesState.lessons.push({
+        id: 'lesson_' + Date.now(),
+        courseId: cid,
+        order: Number(document.getElementById('l-order').value || 1),
+        title,
+        isFree: document.getElementById('l-free').value === 'true',
+        blocks,
+        quiz: []
+      });
+      document.getElementById('l-title').value = '';
+      document.getElementById('l-body').value = '';
+      document.getElementById('l-tip').value = '';
+      render();
+    }
+
+    function fillSample() {
+      document.getElementById('csv-box').value = [
+        'k12,历史,初中历史,商鞅变法：公元前356年,秦孝公任用商鞅变法使秦国富强,数字编码法,35(珊瑚)+6(勺子)：商鞅拿着珊瑚大勺子推行新法,商鞅变法开始于公元前哪一年？（只填数字）,356',
+        'adult,中医,执业中医,麻黄汤组成,麻黄、桂枝、杏仁、甘草，发汗解表、宣肺平喘,谐音故事法,麻贵姓甘：姓甘的麻贵人受寒喝麻黄汤发汗解表,麻黄汤由麻黄、桂枝、杏仁和哪味药组成？,甘草'
+      ].join('\n');
+    }
+
+    function importCsv() {
+      const raw = document.getElementById('csv-box').value.trim();
+      if (!raw) return alert('请先输入 CSV 内容');
+      let added = 0;
+      raw.split(/\n+/).filter(Boolean).forEach((line, i) => {
+        const cols = line.split(',').map(s => s.trim());
+        if (cols.length < 9) return;
+        practiceState.push({
+          id: 'card_' + Date.now() + '_' + i,
+          track: cols[0],
+          subject: cols[1],
+          stage: cols[2],
+          front: cols[3],
+          detail: cols[4],
+          methodType: cols[5],
+          mnemonic: cols[6],
+          quiz: { type: 'fill', prompt: cols[7], answer: cols[8], explanation: cols[6] }
+        });
+        added += 1;
+      });
+      alert('已新增 ' + added + ' 条实战卡片，点右上角「导出 data/practice.js」保存。');
+      render();
+    }
+
+    function download(name, text) {
+      const blob = new Blob([text], { type: 'application/javascript;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    function exportCoursesJs() {
+      download('courses.js', '// 由 admin.html 导出\nwindow.MEMORY_COURSES_DATA = ' + JSON.stringify(coursesState, null, 2) + ';\n');
+    }
+
+    function exportPracticeJs() {
+      download('practice.js', '// 由 admin.html 导出\nwindow.MEMORY_PRACTICE_DATA = ' + JSON.stringify(practiceState, null, 2) + ';\n');
+    }
+
+    function render() {
+      document.getElementById('cnt-c').textContent = coursesState.courses.length;
+      document.getElementById('cnt-l').textContent = coursesState.lessons.length;
+      document.getElementById('cnt-p').textContent = practiceState.length;
+      document.getElementById('l-course').innerHTML = coursesState.courses
+        .map(c => `<option value="${c.id}">${c.title} (${c.category})</option>`).join('');
+      document.querySelector('#tbl-c tbody').innerHTML = coursesState.courses.map(c => {
+        const cnt = coursesState.lessons.filter(l => l.courseId === c.id).length;
+        return `<tr><td>${c.id}</td><td>${c.track}</td><td>${c.category}</td><td>${c.title}</td><td>¥${c.priceYuan}</td><td>${cnt}</td></tr>`;
+      }).join('');
+      document.querySelector('#tbl-p tbody').innerHTML = practiceState.map(p =>
+        `<tr><td>${p.track}</td><td>${p.subject}</td><td>${p.front}</td><td>${p.methodType}</td><td>${p.quiz.answer}</td></tr>`
+      ).join('');
+    }
+    render();
+  </script>
+</body>
+</html>

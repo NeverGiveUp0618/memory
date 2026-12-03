@@ -1,0 +1,1249 @@
+// 记忆大师独立网站主控制器（纯静态、零外部依赖，方便后期无痛迁移至 App / 小程序）
+window.MemoryApp = (function () {
+  const Store = window.MemoryStore;
+  const SRS = window.MemorySRS;
+  const Codes = window.MEMORY_CODES_DATA;
+  const CoursesData = window.MEMORY_COURSES_DATA;
+  const PracticeData = window.MEMORY_PRACTICE_DATA;
+
+  const ui = {
+    tab: 'courses',
+    stack: [],
+    courseTrack: '',
+    practiceTrack: 'k12',
+    practiceSubject: '全部',
+    codeTab: 'number',
+    codeSearch: '',
+    arena: null,
+    courseView: null,
+    studyView: null
+  };
+
+  let timers = { mem: null, spoken: null };
+
+  function clearTimers() {
+    if (timers.mem) clearInterval(timers.mem);
+    if (timers.spoken) clearInterval(timers.spoken);
+    timers.mem = null;
+    timers.spoken = null;
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function setHeader(title, showBack) {
+    document.getElementById('topbar-title').textContent = title;
+    document.getElementById('back-btn').style.display = showBack ? 'inline-flex' : 'none';
+  }
+
+  function updateTabBar() {
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === ui.tab && ui.stack.length === 0);
+    });
+  }
+
+  function switchTab(tab) {
+    clearTimers();
+    ui.tab = tab;
+    ui.stack = [];
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function pushView(viewName, payload) {
+    clearTimers();
+    ui.stack.push({ viewName, payload });
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function goBack() {
+    clearTimers();
+    ui.stack.pop();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function render() {
+    updateTabBar();
+    const container = document.getElementById('main-view');
+    const top = ui.stack[ui.stack.length - 1];
+
+    if (!top) {
+      if (ui.tab === 'courses') {
+        setHeader('记忆法课程', false);
+        container.innerHTML = renderCoursesHome();
+      } else if (ui.tab === 'arena') {
+        setHeader('竞技记忆', false);
+        container.innerHTML = renderArenaHome();
+      } else if (ui.tab === 'practice') {
+        setHeader('实战背诵', false);
+        container.innerHTML = renderPracticeHome();
+      } else {
+        setHeader('我的', false);
+        container.innerHTML = renderMineHome();
+      }
+      return;
+    }
+
+    if (top.viewName === 'courseDetail') {
+      setHeader('课程学习', true);
+      container.innerHTML = renderCourseDetail();
+    } else if (top.viewName === 'arenaTrain') {
+      setHeader('竞技训练场', true);
+      container.innerHTML = renderArenaTrain();
+    } else if (top.viewName === 'codes') {
+      setHeader('我的编码库', true);
+      container.innerHTML = renderCodesView();
+    } else if (top.viewName === 'palace') {
+      setHeader('我的记忆宫殿', true);
+      container.innerHTML = renderPalaceView();
+    } else if (top.viewName === 'practiceStudy') {
+      setHeader('拆解记忆与检测', true);
+      container.innerHTML = renderPracticeStudy();
+    }
+  }
+
+  /* ==================== 1. 课程模块 ==================== */
+  function renderCoursesHome() {
+    const progress = Store.getProgress();
+    const tabs = [
+      { key: '', label: '全部课程' },
+      { key: 'method', label: '基础方法' },
+      { key: 'k12', label: '中小学' },
+      { key: 'adult', label: '考研/考公/中西医' }
+    ];
+    const list = CoursesData.courses
+      .filter((c) => c.status === 'published' && (!ui.courseTrack || c.track === ui.courseTrack))
+      .sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
+
+    const chipsHtml = tabs
+      .map(
+        (t) =>
+          `<button class="chip ${ui.courseTrack === t.key ? 'active' : ''}" onclick="MemoryApp.setCourseTrack('${t.key}')">${esc(t.label)}</button>`
+      )
+      .join('');
+
+    const cardsHtml = list.length
+      ? list
+          .map((c) => {
+            const unlocked = Store.hasAccess(c, progress);
+            const badge = unlocked
+              ? '<span class="tag tag-green">已解锁</span>'
+              : `<span class="tag tag-gold">¥${c.priceYuan} · 支持试读</span>`;
+            const tags = (c.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+            return `
+              <div class="card" style="cursor:pointer" onclick="MemoryApp.openCourse('${c.id}')">
+                <div class="row" style="margin-bottom:8px">
+                  <span class="tag">${esc(c.category)}</span>
+                  ${badge}
+                </div>
+                <div style="font-size:16px;font-weight:700;margin-bottom:6px">${esc(c.title)}</div>
+                <div class="muted" style="margin-bottom:10px">${esc(c.subtitle)}</div>
+                <div>${tags}</div>
+              </div>
+            `;
+          })
+          .join('')
+      : `
+        <div class="card" style="text-align:center;padding:30px 18px">
+          <div style="font-weight:700;margin-bottom:6px">该频道专栏筹备中</div>
+          <div class="muted">后期在电脑端图文工具（admin.html）上架内容并导出覆盖 data/courses.js 后，此处会自动展示。</div>
+        </div>
+      `;
+
+    return `
+      <div class="hero">
+        <div class="hero-title">记忆大师 · 体系图文课</div>
+        <div class="hero-sub">先学通用记忆法原理，再用中小学与考证专栏把方法真正用起来</div>
+      </div>
+      <div class="chip-row">${chipsHtml}</div>
+      ${cardsHtml}
+    `;
+  }
+
+  function setCourseTrack(track) {
+    ui.courseTrack = track;
+    render();
+  }
+
+  function openCourse(courseId) {
+    const course = CoursesData.courses.find((c) => c.id === courseId);
+    const lessons = CoursesData.lessons
+      .filter((l) => l.courseId === courseId)
+      .sort((a, b) => a.order - b.order);
+    ui.courseView = { course, lessons, activeIdx: 0, quizAnswers: {} };
+    pushView('courseDetail');
+  }
+
+  function renderCourseDetail() {
+    const v = ui.courseView;
+    if (!v || !v.course) return '<div class="card">课程不存在</div>';
+    const progress = Store.getProgress();
+    const unlocked = Store.hasAccess(v.course, progress);
+    const current = v.lessons[v.activeIdx];
+    const canRead = current && (current.isFree || unlocked);
+
+    const dirHtml = v.lessons
+      .map((l, idx) => {
+        const done = (progress.completedLessonIds || []).includes(l.id);
+        const statusTag = done
+          ? '<span class="tag tag-green">已学</span>'
+          : l.isFree || unlocked
+          ? '<span class="tag">可读</span>'
+          : '<span class="tag tag-gold">需解锁</span>';
+        const activeStyle =
+          idx === v.activeIdx ? 'background:#EFF6FF;border:1px solid #93C5FD;' : 'background:#F8FAFC;';
+        return `
+          <div class="row" style="padding:10px 12px;border-radius:10px;margin-bottom:8px;cursor:pointer;${activeStyle}" onclick="MemoryApp.selectLesson(${idx})">
+            <div style="font-size:14px">${esc(l.title)}</div>
+            <div style="flex-shrink:0">${statusTag}</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    let bodyHtml = '';
+    if (!canRead) {
+      bodyHtml = `
+        <div style="text-align:center;padding:24px 8px">
+          <div style="font-size:16px;font-weight:700;margin-bottom:8px">本讲为完整专栏内容</div>
+          <div class="muted" style="margin-bottom:18px">当前为独立网站体验版，可前往「我的 → 兑换码激活」输入测试码 VIP2026 免费解锁体验全部章节。</div>
+          <button class="btn btn-accent" onclick="MemoryApp.switchTab('mine')">前往兑换码解锁</button>
+        </div>
+      `;
+    } else {
+      const blocksHtml = (current.blocks || [])
+        .map((b) => {
+          if (b.type === 'tip') {
+            return `<div class="tip-box"><div style="font-weight:700;margin-bottom:4px">核心口诀 / 要点</div><div>${esc(b.content)}</div></div>`;
+          }
+          if (b.type === 'image') {
+            return `<div style="margin:12px 0;text-align:center"><img src="${esc(b.content)}" style="max-width:100%;border-radius:10px" /></div>`;
+          }
+          return `<p style="margin:0 0 12px;line-height:1.75">${esc(b.content)}</p>`;
+        })
+        .join('');
+
+      const quizHtml =
+        current.quiz && current.quiz.length
+          ? `
+          <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
+            <div class="section-title" style="color:var(--primary)">随堂客观检验</div>
+            ${current.quiz
+              .map((q, qIdx) => {
+                const chosen = v.quizAnswers[qIdx];
+                const opts = q.options
+                  .map((o, oIdx) => {
+                    let cls = '';
+                    if (chosen !== undefined) {
+                      if (oIdx === q.answerIndex) cls = 'opt-right';
+                      else if (oIdx === chosen) cls = 'opt-wrong';
+                    }
+                    return `<div class="opt-item ${cls}" onclick="MemoryApp.answerLessonQuiz(${qIdx}, ${oIdx})">${esc(o)}</div>`;
+                  })
+                  .join('');
+                const exp =
+                  chosen !== undefined
+                    ? `<div class="muted" style="background:#F1F5F9;padding:10px 12px;border-radius:8px;margin-top:6px">${chosen === q.answerIndex ? '回答正确。' : '回答有误。'}${esc(q.explanation)}</div>`
+                    : '';
+                return `<div style="margin-bottom:14px"><div style="font-weight:600;margin-bottom:10px">${qIdx + 1}. ${esc(q.prompt)}</div>${opts}${exp}</div>`;
+              })
+              .join('')}
+          </div>`
+          : '';
+
+      const done = (progress.completedLessonIds || []).includes(current.id);
+      bodyHtml = `
+        ${blocksHtml}
+        ${quizHtml}
+        <button class="btn btn-primary" style="margin-top:16px" onclick="MemoryApp.markLessonDone('${current.id}')">
+          ${done ? '本讲已完成' : '标记本讲已学完'}
+        </button>
+      `;
+    }
+
+    return `
+      <div class="card">
+        <span class="tag">${esc(v.course.category)}</span>
+        <div style="font-size:17px;font-weight:700;margin:8px 0 4px">${esc(v.course.title)}</div>
+        <div class="muted">${esc(v.course.subtitle)}</div>
+      </div>
+      <div class="card">
+        <div class="section-title">课程目录（共 ${v.lessons.length} 讲）</div>
+        ${dirHtml}
+      </div>
+      <div class="card">
+        <div class="section-title">${esc(current ? current.title : '')}</div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function selectLesson(idx) {
+    if (!ui.courseView) return;
+    ui.courseView.activeIdx = idx;
+    ui.courseView.quizAnswers = {};
+    render();
+  }
+
+  function answerLessonQuiz(qIdx, oIdx) {
+    if (!ui.courseView || ui.courseView.quizAnswers[qIdx] !== undefined) return;
+    ui.courseView.quizAnswers[qIdx] = oIdx;
+    render();
+  }
+
+  function markLessonDone(lessonId) {
+    const p = Store.getProgress();
+    const set = new Set(p.completedLessonIds || []);
+    set.add(lessonId);
+    p.completedLessonIds = Array.from(set);
+    Store.saveProgress(p);
+    toast('已记录本讲学习进度');
+    render();
+  }
+
+  /* ==================== 2. 竞技模块 ==================== */
+  function renderArenaHome() {
+    const progress = Store.getProgress();
+    const bestMap = {};
+    (progress.arenaRecords || []).forEach((r) => {
+      const prev = bestMap[r.eventKey];
+      if (!prev || r.score > prev.score || (r.score === prev.score && r.durationSec < prev.durationSec)) {
+        bestMap[r.eventKey] = r;
+      }
+    });
+
+    const enabled = Codes.WMC_EVENTS.filter((e) => e.enabled);
+    const upcoming = Codes.WMC_EVENTS.filter((e) => !e.enabled);
+
+    const renderEventCard = (e) => {
+      const best = bestMap[e.key];
+      const bestHtml = best
+        ? `<div style="margin-top:8px;font-size:13px;color:var(--ok);font-weight:600">个人最佳：${best.score} / ${best.total}（用时 ${best.durationSec} 秒）</div>`
+        : '';
+      return `
+        <div class="card" style="${e.enabled ? 'cursor:pointer' : 'opacity:0.65'}" ${e.enabled ? `onclick="MemoryApp.startArena('${e.key}')"` : ''}>
+          <div class="row" style="margin-bottom:6px">
+            <div><strong style="font-size:16px">${esc(e.name)}</strong> <span class="muted">${esc(e.enName)}</span></div>
+            <span class="tag ${e.enabled ? 'tag-green' : ''}">${e.enabled ? '开始训练' : 'V2 开放'}</span>
+          </div>
+          <div class="muted" style="margin-bottom:10px">${esc(e.desc)}</div>
+          <div class="chip-row" style="margin-bottom:0">
+            <span class="tag" style="background:#F1F5F9;color:#475569">赛制：${esc(e.stdTime)}</span>
+            <span class="tag tag-gold">大师线：${esc(e.masterTarget)}</span>
+          </div>
+          ${bestHtml}
+        </div>
+      `;
+    };
+
+    return `
+      <div class="hero">
+        <div class="hero-title">竞技记忆 · 对标世界脑力锦标赛</div>
+        <div class="hero-sub">标准 10 项高强度训练拓宽脑力上限，V1 开放 4 项高频核心训练</div>
+        <div class="tool-grid">
+          <div class="tool-box" onclick="MemoryApp.openCodes()">
+            <div class="tool-box-title">我的编码库</div>
+            <div class="tool-box-sub">00-99 数字 / 52 扑克</div>
+          </div>
+          <div class="tool-box" onclick="MemoryApp.openPalace()">
+            <div class="tool-box-title">我的记忆宫殿</div>
+            <div class="tool-box-sub">自定义地点桩路线</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-title">V1 已开放训练（4 项）</div>
+      ${enabled.map(renderEventCard).join('')}
+      <div class="section-title">V2 扩展项目（其余 6 项）</div>
+      ${upcoming.map(renderEventCard).join('')}
+    `;
+  }
+
+  function startArena(eventKey) {
+    const defaultSizes = {
+      speed_numbers: 20,
+      speed_cards: 6,
+      random_words: 8,
+      spoken_numbers: 10
+    };
+    ui.arena = {
+      eventKey,
+      phase: 'setup',
+      targetSize: defaultSizes[eventKey] || 10,
+      showHint: true,
+      elapsedSec: 0,
+      targetDigits: '',
+      targetCards: [],
+      targetWords: [],
+      recallText: '',
+      recallWords: [],
+      recallCards: [],
+      activeSuit: 'S',
+      spokenIndex: 0,
+      spokenFinished: false,
+      score: 0,
+      diffRows: []
+    };
+    pushView('arenaTrain');
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function speakDigit(d) {
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(d));
+        u.lang = 'zh-CN';
+        u.rate = 1.1;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  }
+
+  function renderArenaTrain() {
+    const a = ui.arena;
+    if (!a) return '';
+    const meta = Codes.WMC_EVENTS.find((e) => e.key === a.eventKey) || Codes.WMC_EVENTS[0];
+    const tools = Store.getTools();
+    const phaseMap = { setup: '准备中', memorize: '记忆阶段', recall: '回忆阶段', result: '客观结算' };
+
+    let body = '';
+    if (a.phase === 'setup') {
+      const sizes =
+        a.eventKey === 'speed_cards'
+          ? [6, 12, 26, 52]
+          : a.eventKey === 'random_words'
+          ? [8, 12, 20]
+          : a.eventKey === 'spoken_numbers'
+          ? [10, 20, 30]
+          : [10, 20, 40];
+      const unit = a.eventKey === 'speed_cards' ? '张' : a.eventKey === 'random_words' ? '词' : '位';
+      const hintToggle =
+        a.eventKey === 'speed_numbers' || a.eventKey === 'speed_cards'
+          ? `<label class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);cursor:pointer">
+               <span>记忆阶段显示我的编码提示（新手辅助）</span>
+               <input type="checkbox" ${a.showHint ? 'checked' : ''} onchange="MemoryApp.toggleArenaHint(this.checked)" />
+             </label>`
+          : '';
+      body = `
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:10px">选择本轮题量</div>
+          <div class="chip-row">
+            ${sizes
+              .map(
+                (n) =>
+                  `<button class="chip ${a.targetSize === n ? 'active' : ''}" onclick="MemoryApp.setArenaSize(${n})">${n} ${unit}</button>`
+              )
+              .join('')}
+          </div>
+          ${hintToggle}
+          <button class="btn btn-primary" style="margin-top:18px" onclick="MemoryApp.beginMemorize()">开始记忆计时</button>
+        </div>
+      `;
+    } else if (a.phase === 'memorize') {
+      let content = '';
+      if (a.eventKey === 'speed_numbers') {
+        const pairs = [];
+        for (let i = 0; i < a.targetDigits.length; i += 2) pairs.push(a.targetDigits.slice(i, i + 2));
+        content = `<div class="pair-grid">${pairs
+          .map((p) => {
+            const code = tools.numberCodes[p.padStart(2, '0')];
+            return `<div class="pair-cell"><div class="pair-num">${p}</div>${
+              a.showHint && code ? `<div class="pair-hint">${esc(code.word)}</div>` : ''
+            }</div>`;
+          })
+          .join('')}</div>`;
+      } else if (a.eventKey === 'speed_cards') {
+        content = `<div class="poker-grid">${a.targetCards
+          .map((c, idx) => {
+            const code = tools.cardCodes[c.key];
+            return `<div class="poker-tile"><div class="muted" style="font-size:11px">#${idx + 1}</div><div class="poker-face ${c.isRed ? 'red' : ''}">${c.symbol}${c.rank}</div>${
+              a.showHint && code ? `<div class="pair-hint">${esc(code.word)}</div>` : ''
+            }</div>`;
+          })
+          .join('')}</div>`;
+      } else if (a.eventKey === 'random_words') {
+        content = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${a.targetWords
+          .map(
+            (w, idx) =>
+              `<div style="background:#F8FAFC;padding:9px 12px;border-radius:8px"><strong>${idx + 1}.</strong> ${esc(w)}</div>`
+          )
+          .join('')}</div>`;
+      } else if (a.eventKey === 'spoken_numbers') {
+        const digit = a.spokenFinished ? '—' : a.targetDigits[a.spokenIndex];
+        content = `
+          <div style="text-align:center;padding:24px 10px">
+            <div class="muted">${a.spokenFinished ? '播报完成，请进入回忆阶段' : `按 1 秒/个播报中（第 ${a.spokenIndex + 1} / ${a.targetSize} 位）`}</div>
+            <div style="font-size:64px;font-weight:800;color:var(--primary);margin:14px 0">${digit}</div>
+          </div>
+        `;
+      }
+      body = `
+        <div class="card">
+          <div class="row" style="margin-bottom:14px">
+            <strong style="color:var(--primary)" id="arena-timer">已用时：${a.elapsedSec} 秒</strong>
+            <span class="muted">记完后点下方进入回忆</span>
+          </div>
+          ${content}
+          <button class="btn btn-accent" style="margin-top:20px" onclick="MemoryApp.enterRecall()">记忆完成，进入回忆检验</button>
+        </div>
+      `;
+    } else if (a.phase === 'recall') {
+      let inputHtml = '';
+      if (a.eventKey === 'speed_numbers' || a.eventKey === 'spoken_numbers') {
+        inputHtml = `<textarea id="recall-digits" class="textarea" placeholder="请按顺序输入记住的数字，空格会自动忽略">${esc(a.recallText)}</textarea>`;
+      } else if (a.eventKey === 'random_words') {
+        inputHtml = a.targetWords
+          .map(
+            (_, idx) =>
+              `<div class="row" style="margin-bottom:8px"><strong style="width:28px">${idx + 1}.</strong><input class="input" data-widx="${idx}" value="${esc(a.recallWords[idx] || '')}" placeholder="输入第 ${idx + 1} 个词" /></div>`
+          )
+          .join('');
+      } else if (a.eventKey === 'speed_cards') {
+        const suits = [
+          { code: 'S', label: '♠ 黑桃' },
+          { code: 'H', label: '♥ 红桃' },
+          { code: 'C', label: '♣ 梅花' },
+          { code: 'D', label: '♦ 方块' }
+        ];
+        const selected = a.recallCards
+          .map(
+            (c, idx) =>
+              `<span class="tag ${c.isRed ? 'red' : ''}" style="cursor:pointer;background:#fff;border:1px solid #CBD5E1;margin-bottom:6px" onclick="MemoryApp.removeCard(${idx})">${idx + 1}.${c.symbol}${c.rank} ×</span>`
+          )
+          .join('');
+        const suitChips = suits
+          .map(
+            (s) =>
+              `<button class="chip ${a.activeSuit === s.code ? 'active' : ''}" onclick="MemoryApp.setSuit('${s.code}')">${s.label}</button>`
+          )
+          .join('');
+        const pickedKeys = new Set(a.recallCards.map((c) => c.key));
+        const deckBtns = Codes.POKER_DECK.filter((c) => c.suit === a.activeSuit)
+          .map(
+            (c) =>
+              `<button class="pick-btn ${c.isRed ? 'red' : ''} ${pickedKeys.has(c.key) ? 'picked' : ''}" onclick="MemoryApp.pickCard('${c.key}')">${c.symbol}${c.rank}</button>`
+          )
+          .join('');
+        inputHtml = `
+          <div class="muted" style="margin-bottom:8px">已选 ${a.recallCards.length} / ${a.targetCards.length} 张（点击已选牌可撤销）</div>
+          <div style="min-height:42px;padding:10px;background:#F8FAFC;border-radius:10px;margin-bottom:12px">${selected || '<span class="muted">请从下方按顺序点选</span>'}</div>
+          <div class="chip-row">${suitChips}</div>
+          <div class="poker-grid">${deckBtns}</div>
+        `;
+      }
+      body = `
+        <div class="card">
+          <div style="font-weight:600;margin-bottom:12px">请按顺序还原（不可回看原题）</div>
+          ${inputHtml}
+          <button class="btn btn-primary" style="margin-top:18px" onclick="MemoryApp.submitRecall()">提交客观评分</button>
+        </div>
+      `;
+    } else if (a.phase === 'result') {
+      const pct = Math.round((a.score / a.targetSize) * 100);
+      const rowsHtml = a.diffRows
+        .map(
+          (r, idx) =>
+            `<div class="diff-item ${r.ok ? 'diff-ok' : 'diff-bad'}"><span>#${idx + 1} 答案：${esc(r.expected)}</span><span>你的填写：${esc(r.actual || '（空）')}</span></div>`
+        )
+        .join('');
+      body = `
+        <div class="card">
+          <div style="text-align:center;font-size:36px;font-weight:800;color:var(--primary)">${a.score} / ${a.targetSize}</div>
+          <div class="muted" style="text-align:center;margin-bottom:16px">正确率 ${pct}% · 记忆用时 ${a.elapsedSec} 秒</div>
+          <div style="max-height:260px;overflow-y:auto;margin-bottom:16px">${rowsHtml}</div>
+          <div class="row">
+            <button class="btn btn-outline" onclick="MemoryApp.resetArena()">再来一轮</button>
+            <button class="btn btn-primary" onclick="MemoryApp.goBack()">返回大厅</button>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="card">
+        <div class="row">
+          <strong style="font-size:16px">${esc(meta.name)}</strong>
+          <span class="tag tag-gold">${phaseMap[a.phase]}</span>
+        </div>
+        <div class="muted" style="margin-top:6px">${esc(meta.desc)}</div>
+      </div>
+      ${body}
+    `;
+  }
+
+  function setArenaSize(n) {
+    ui.arena.targetSize = n;
+    render();
+  }
+
+  function toggleArenaHint(val) {
+    ui.arena.showHint = Boolean(val);
+  }
+
+  function beginMemorize() {
+    clearTimers();
+    const a = ui.arena;
+    a.elapsedSec = 0;
+    a.phase = 'memorize';
+
+    if (a.eventKey === 'speed_numbers' || a.eventKey === 'spoken_numbers') {
+      let s = '';
+      for (let i = 0; i < a.targetSize; i++) s += String(Math.floor(Math.random() * 10));
+      a.targetDigits = s;
+    } else if (a.eventKey === 'speed_cards') {
+      a.targetCards = shuffle(Codes.POKER_DECK).slice(0, a.targetSize);
+    } else if (a.eventKey === 'random_words') {
+      a.targetWords = shuffle(Codes.RANDOM_WORD_POOL).slice(0, a.targetSize);
+    }
+
+    timers.mem = setInterval(() => {
+      a.elapsedSec += 1;
+      const el = document.getElementById('arena-timer');
+      if (el) el.textContent = `已用时：${a.elapsedSec} 秒`;
+    }, 1000);
+
+    if (a.eventKey === 'spoken_numbers') {
+      a.spokenIndex = 0;
+      a.spokenFinished = false;
+      speakDigit(a.targetDigits[0]);
+      timers.spoken = setInterval(() => {
+        if (a.spokenIndex + 1 >= a.targetDigits.length) {
+          a.spokenFinished = true;
+          clearInterval(timers.spoken);
+          timers.spoken = null;
+          render();
+          return;
+        }
+        a.spokenIndex += 1;
+        speakDigit(a.targetDigits[a.spokenIndex]);
+        render();
+      }, 1000);
+    }
+
+    render();
+  }
+
+  function enterRecall() {
+    clearTimers();
+    const a = ui.arena;
+    a.phase = 'recall';
+    a.recallText = '';
+    a.recallCards = [];
+    a.recallWords = new Array(a.targetWords.length).fill('');
+    render();
+  }
+
+  function setSuit(code) {
+    ui.arena.activeSuit = code;
+    render();
+  }
+
+  function pickCard(key) {
+    const a = ui.arena;
+    if (a.recallCards.length >= a.targetCards.length) return;
+    if (a.recallCards.some((c) => c.key === key)) return;
+    const card = Codes.POKER_DECK.find((c) => c.key === key);
+    if (card) {
+      a.recallCards.push(card);
+      render();
+    }
+  }
+
+  function removeCard(idx) {
+    ui.arena.recallCards.splice(idx, 1);
+    render();
+  }
+
+  function submitRecall() {
+    const a = ui.arena;
+    const rows = [];
+    let score = 0;
+
+    if (a.eventKey === 'speed_numbers' || a.eventKey === 'spoken_numbers') {
+      const box = document.getElementById('recall-digits');
+      const clean = (box ? box.value : '').replace(/\s+/g, '');
+      for (let i = 0; i < a.targetDigits.length; i++) {
+        const exp = a.targetDigits[i];
+        const act = clean[i] || '';
+        const ok = exp === act;
+        if (ok) score += 1;
+        rows.push({ expected: exp, actual: act, ok });
+      }
+    } else if (a.eventKey === 'random_words') {
+      const inputs = document.querySelectorAll('[data-widx]');
+      inputs.forEach((inp) => {
+        a.recallWords[Number(inp.dataset.widx)] = inp.value;
+      });
+      for (let i = 0; i < a.targetWords.length; i++) {
+        const exp = a.targetWords[i];
+        const act = String(a.recallWords[i] || '').trim();
+        const ok = exp === act;
+        if (ok) score += 1;
+        rows.push({ expected: exp, actual: act, ok });
+      }
+    } else if (a.eventKey === 'speed_cards') {
+      for (let i = 0; i < a.targetCards.length; i++) {
+        const expC = a.targetCards[i];
+        const actC = a.recallCards[i];
+        const exp = `${expC.symbol}${expC.rank}`;
+        const act = actC ? `${actC.symbol}${actC.rank}` : '';
+        const ok = Boolean(actC && actC.key === expC.key);
+        if (ok) score += 1;
+        rows.push({ expected: exp, actual: act, ok });
+      }
+    }
+
+    a.score = score;
+    a.diffRows = rows;
+    a.phase = 'result';
+    Store.recordArena({
+      eventKey: a.eventKey,
+      score,
+      total: a.targetSize,
+      durationSec: a.elapsedSec
+    });
+    render();
+  }
+
+  function resetArena() {
+    ui.arena.phase = 'setup';
+    render();
+  }
+
+  /* ==================== 编码库与记忆宫殿 ==================== */
+  function openCodes() {
+    ui.codeTab = 'number';
+    ui.codeSearch = '';
+    pushView('codes');
+  }
+
+  function renderCodesView() {
+    const tools = Store.getTools();
+    const kw = ui.codeSearch.trim().toLowerCase();
+    let list = [];
+    if (ui.codeTab === 'number') {
+      list = Object.keys(tools.numberCodes)
+        .sort()
+        .map((k) => ({ key: k, label: k, word: tools.numberCodes[k].word }))
+        .filter((x) => !kw || x.label.includes(kw) || x.word.toLowerCase().includes(kw));
+    } else {
+      list = Codes.POKER_DECK.map((c) => ({
+        key: c.key,
+        label: `${c.symbol}${c.rank}`,
+        word: (tools.cardCodes[c.key] || {}).word || '',
+        search: `${c.suitName}${c.rank} ${c.symbol}${c.rank} ${(tools.cardCodes[c.key] || {}).word || ''}`.toLowerCase()
+      })).filter((x) => !kw || x.search.includes(kw));
+    }
+
+    return `
+      <div class="card">
+        <div class="chip-row">
+          <button class="chip ${ui.codeTab === 'number' ? 'active' : ''}" onclick="MemoryApp.setCodeTab('number')">00–99 数字编码</button>
+          <button class="chip ${ui.codeTab === 'card' ? 'active' : ''}" onclick="MemoryApp.setCodeTab('card')">52 张扑克编码</button>
+        </div>
+        <input class="input" value="${esc(ui.codeSearch)}" placeholder="搜索编码或图像词（如 14、钥匙、黑桃）" oninput="MemoryApp.setCodeSearch(this.value)" />
+        <div class="muted" style="margin-top:8px">点击任意编码格子即可修改为你顺手的画面词，自动联动竞技训练。</div>
+      </div>
+      <div class="code-grid">
+        ${list
+          .map(
+            (x) =>
+              `<div class="code-cell" onclick="MemoryApp.editCode('${x.key}', '${esc(x.label)}')"><div class="code-key">${esc(x.label)}</div><div class="code-word">${esc(x.word)}</div></div>`
+          )
+          .join('')}
+      </div>
+      <button class="btn btn-outline" style="margin-top:16px" onclick="MemoryApp.resetCodes()">恢复系统默认编码</button>
+    `;
+  }
+
+  function setCodeTab(t) {
+    ui.codeTab = t;
+    render();
+  }
+
+  function setCodeSearch(v) {
+    ui.codeSearch = v;
+    render();
+  }
+
+  function editCode(key, label) {
+    const tools = Store.getTools();
+    const cur = ui.codeTab === 'number' ? tools.numberCodes[key].word : tools.cardCodes[key].word;
+    const val = window.prompt(`修改编码 ${label} 对应的图像词：`, cur);
+    if (!val || !val.trim()) return;
+    if (ui.codeTab === 'number') {
+      tools.numberCodes[key] = { word: val.trim(), hint: `数字 ${key} → ${val.trim()}` };
+    } else {
+      tools.cardCodes[key] = { word: val.trim(), hint: `${label} → ${val.trim()}` };
+    }
+    Store.saveTools(tools);
+    toast('编码已保存');
+    render();
+  }
+
+  function resetCodes() {
+    if (!window.confirm('确定将数字和扑克编码恢复为默认推荐表吗？')) return;
+    const tools = Store.getTools();
+    tools.numberCodes = JSON.parse(JSON.stringify(Codes.DEFAULT_NUMBER_CODES));
+    tools.cardCodes = JSON.parse(JSON.stringify(Codes.DEFAULT_CARD_CODES));
+    Store.saveTools(tools);
+    toast('已恢复默认编码');
+    render();
+  }
+
+  function openPalace() {
+    pushView('palace');
+  }
+
+  function renderPalaceView() {
+    const tools = Store.getTools();
+    const palacesHtml = tools.palaces
+      .map((p, pIdx) => {
+        const lociHtml = p.loci
+          .map(
+            (l, lIdx) => `
+            <div class="row" style="padding:10px 6px;border-bottom:1px solid #F1F5F9;cursor:pointer" onclick="MemoryApp.editLocus(${pIdx}, ${lIdx})">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:13px">${l.index}</span>
+                <div>
+                  <div style="font-weight:600">${esc(l.spot)}</div>
+                  <div class="muted">${l.item ? '挂载内容：' + esc(l.item) : '点击挂载要背诵的内容'}</div>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+        return `
+          <div class="card">
+            <div class="row" style="margin-bottom:10px">
+              <strong>${esc(p.name)}</strong>
+              <button class="btn btn-outline btn-sm" onclick="MemoryApp.addLocus(${pIdx})">+ 加桩点</button>
+            </div>
+            ${lociHtml}
+          </div>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="card">
+        <div class="row">
+          <div class="section-title" style="margin:0">我的记忆宫殿（${tools.palaces.length} 座）</div>
+          <button class="btn btn-primary btn-sm" onclick="MemoryApp.addPalace()">+ 新建宫殿</button>
+        </div>
+        <div class="muted" style="margin-top:8px">用最熟悉的房间或上学路线建立地点桩，把要背的古诗、考点按顺序挂上去。</div>
+      </div>
+      ${palacesHtml}
+    `;
+  }
+
+  function addPalace() {
+    const name = window.prompt('输入新记忆宫殿名称（如：教室路线 / 上学路 10 桩）：');
+    if (!name || !name.trim()) return;
+    const tools = Store.getTools();
+    tools.palaces.push({
+      id: 'palace_' + Date.now(),
+      name: name.trim(),
+      loci: [
+        { index: 1, spot: '第 1 号桩点', item: '' },
+        { index: 2, spot: '第 2 号桩点', item: '' },
+        { index: 3, spot: '第 3 号桩点', item: '' }
+      ]
+    });
+    Store.saveTools(tools);
+    render();
+  }
+
+  function addLocus(pIdx) {
+    const spot = window.prompt('输入新地点桩（具体物体，如：黑板擦 / 窗台绿植）：');
+    if (!spot || !spot.trim()) return;
+    const tools = Store.getTools();
+    const list = tools.palaces[pIdx].loci;
+    list.push({ index: list.length + 1, spot: spot.trim(), item: '' });
+    Store.saveTools(tools);
+    render();
+  }
+
+  function editLocus(pIdx, lIdx) {
+    const tools = Store.getTools();
+    const locus = tools.palaces[pIdx].loci[lIdx];
+    const item = window.prompt(`桩点 ${locus.index}（${locus.spot}）要挂载什么背诵内容？`, locus.item || '');
+    if (item === null) return;
+    locus.item = item.trim();
+    Store.saveTools(tools);
+    toast('已更新桩点挂载');
+    render();
+  }
+
+  /* ==================== 3. 实战背诵模块 ==================== */
+  function renderPracticeHome() {
+    const progress = Store.getProgress();
+    const srsMap = progress.srsMap || {};
+    const subjects = ['全部', '语文', '英语', '历史'];
+    const cards = PracticeData.filter((c) => {
+      if (c.track !== ui.practiceTrack) return false;
+      if (ui.practiceTrack === 'k12' && ui.practiceSubject !== '全部' && c.subject !== ui.practiceSubject) {
+        return false;
+      }
+      return true;
+    });
+    const dueCount = cards.filter((c) => SRS.isDue(srsMap[c.id])).length;
+
+    const subHtml =
+      ui.practiceTrack === 'k12'
+        ? `<div class="chip-row">${subjects
+            .map(
+              (s) =>
+                `<button class="chip ${ui.practiceSubject === s ? 'active' : ''}" onclick="MemoryApp.setPracticeSubject('${s}')">${s}</button>`
+            )
+            .join('')}</div>`
+        : '';
+
+    const listHtml = cards.length
+      ? `
+        <div class="card row">
+          <div>
+            <div style="font-size:16px;font-weight:700">待复习 ${dueCount} / 共 ${cards.length} 条</div>
+            <div class="muted">按遗忘曲线优先安排到期知识点</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="MemoryApp.startPracticeBatch()">开始背诵检测</button>
+        </div>
+        ${cards
+          .map((c) => {
+            const st = srsMap[c.id];
+            const srsText = st ? `Lv.${st.level} · ${SRS.formatNext(st.nextReviewAt)}` : '新知识点';
+            return `
+              <div class="card" style="cursor:pointer" onclick="MemoryApp.openPracticeCard('${c.id}')">
+                <div class="row" style="margin-bottom:6px">
+                  <div><span class="tag">${esc(c.subject)}</span><span class="tag tag-gold">${esc(c.methodType)}</span></div>
+                  <span style="font-size:12px;color:var(--teal);font-weight:600">${srsText}</span>
+                </div>
+                <div style="font-size:16px;font-weight:700;margin-bottom:4px">${esc(c.front)}</div>
+                <div class="muted">${esc(c.detail)}</div>
+              </div>
+            `;
+          })
+          .join('')}
+      `
+      : `
+        <div class="card" style="text-align:center;padding:28px 18px">
+          <div style="font-weight:700;margin-bottom:6px">成人考证内容扩展位</div>
+          <div class="muted">已预留考研政治/英语、考公常识、中医方剂/中药、西医解剖/药理完整结构。在 admin.html 用 Excel/CSV 批量导入并导出覆盖 data/practice.js 后即可自动展示。</div>
+        </div>
+      `;
+
+    return `
+      <div class="hero hero-teal">
+        <div class="hero-title">实战背诵 · 记忆法真落地</div>
+        <div class="hero-sub">原文知识点 → 记忆法图文拆解 → 客观检测 → 艾宾浩斯间隔复习</div>
+        <div class="tool-grid">
+          <div class="tool-box" style="${ui.practiceTrack === 'k12' ? 'background:#fff;color:#0F766E' : ''}" onclick="MemoryApp.setPracticeTrack('k12')">
+            <div class="tool-box-title">中小学馆</div>
+            <div class="tool-box-sub">语文 / 英语 / 历史（V1 主打）</div>
+          </div>
+          <div class="tool-box" style="${ui.practiceTrack === 'adult' ? 'background:#fff;color:#0F766E' : ''}" onclick="MemoryApp.setPracticeTrack('adult')">
+            <div class="tool-box-title">成人考证</div>
+            <div class="tool-box-sub">考研 / 考公 / 中西医</div>
+          </div>
+        </div>
+      </div>
+      ${subHtml}
+      ${listHtml}
+    `;
+  }
+
+  function setPracticeTrack(t) {
+    ui.practiceTrack = t;
+    ui.practiceSubject = '全部';
+    render();
+  }
+
+  function setPracticeSubject(s) {
+    ui.practiceSubject = s;
+    render();
+  }
+
+  function getCurrentPracticePool() {
+    return PracticeData.filter((c) => {
+      if (c.track !== ui.practiceTrack) return false;
+      if (ui.practiceTrack === 'k12' && ui.practiceSubject !== '全部' && c.subject !== ui.practiceSubject) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function startPracticeBatch() {
+    const pool = getCurrentPracticePool();
+    if (!pool.length) return;
+    const srsMap = Store.getProgress().srsMap || {};
+    const firstDue = pool.find((c) => SRS.isDue(srsMap[c.id])) || pool[0];
+    openPracticeCard(firstDue.id);
+  }
+
+  function openPracticeCard(cardId) {
+    const pool = getCurrentPracticePool();
+    const idx = Math.max(0, pool.findIndex((c) => c.id === cardId));
+    ui.studyView = {
+      cards: pool,
+      idx,
+      step: 'learn',
+      chosen: '',
+      answered: false,
+      isRight: false,
+      nextLabel: ''
+    };
+    pushView('practiceStudy');
+  }
+
+  function renderPracticeStudy() {
+    const s = ui.studyView;
+    const card = s && s.cards[s.idx];
+    if (!card) return '<div class="card">暂无知识点</div>';
+
+    let body = '';
+    if (s.step === 'learn') {
+      body = `
+        <div class="card">
+          <span class="tag tag-gold">${esc(card.methodType)}</span>
+          <div style="font-size:19px;font-weight:700;margin:10px 0">${esc(card.front)}</div>
+          <div style="background:#F8FAFC;padding:12px 14px;border-radius:10px;margin-bottom:14px">${esc(card.detail)}</div>
+          <div class="tip-box">
+            <div style="font-weight:700;margin-bottom:4px">记忆法拆解画面</div>
+            <div>${esc(card.mnemonic)}</div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px" onclick="MemoryApp.goStudyQuiz()">记住了，进入客观检测</button>
+        </div>
+      `;
+    } else {
+      let qInput = '';
+      if (card.quiz.type === 'choice') {
+        qInput = card.quiz.options
+          .map((opt) => {
+            let cls = '';
+            if (s.answered) {
+              if (opt === card.quiz.answer) cls = 'opt-right';
+              else if (opt === s.chosen) cls = 'opt-wrong';
+            }
+            return `<div class="opt-item ${cls}" onclick="MemoryApp.chooseStudyOpt('${esc(opt).replace(/'/g, "\\'")}')">${esc(opt)}</div>`;
+          })
+          .join('');
+      } else {
+        qInput = `
+          <input id="study-fill-input" class="input" placeholder="请输入准确答案（忽略大小写与空格）" ${s.answered ? 'disabled' : ''} />
+          ${!s.answered ? '<button class="btn btn-primary" style="margin-top:12px" onclick="MemoryApp.submitStudyFill()">提交校验</button>' : ''}
+        `;
+      }
+
+      const fbHtml = s.answered
+        ? `
+          <div style="padding:12px 14px;border-radius:10px;margin-top:14px;background:${s.isRight ? 'var(--ok-soft)' : 'var(--bad-soft)'};color:${s.isRight ? '#166534' : '#991B1B'}">
+            <div style="font-weight:700">${s.isRight ? '答对了，已延长间隔复习周期' : '答错了，已安排短期回炉复习'}</div>
+            <div style="margin-top:4px">正确答案：${esc(card.quiz.answer)}</div>
+            <div style="margin-top:4px">解析：${esc(card.quiz.explanation)}</div>
+            <div style="margin-top:6px;font-weight:600">下次复习：${esc(s.nextLabel)}</div>
+          </div>
+          <button class="btn btn-accent" style="margin-top:16px" onclick="MemoryApp.nextStudyCard()">
+            ${s.idx + 1 < s.cards.length ? '下一条知识点' : '完成本组并返回'}
+          </button>
+        `
+        : '';
+
+      body = `
+        <div class="card">
+          <div class="section-title">客观巩固检测</div>
+          <div style="font-weight:600;margin-bottom:14px">${esc(card.quiz.prompt)}</div>
+          ${qInput}
+          ${fbHtml}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="row muted" style="margin-bottom:10px">
+        <span>${esc(card.subject)} · ${esc(card.stage)}</span>
+        <span>第 ${s.idx + 1} / ${s.cards.length} 条</span>
+      </div>
+      ${body}
+    `;
+  }
+
+  function goStudyQuiz() {
+    ui.studyView.step = 'quiz';
+    ui.studyView.chosen = '';
+    ui.studyView.answered = false;
+    render();
+  }
+
+  function finishStudyAnswer(correct) {
+    const s = ui.studyView;
+    const card = s.cards[s.idx];
+    s.answered = true;
+    s.isRight = correct;
+    const p = Store.getProgress();
+    const updated = SRS.evaluate((p.srsMap || {})[card.id], correct);
+    p.srsMap = { ...(p.srsMap || {}), [card.id]: updated };
+    Store.saveProgress(p);
+    s.nextLabel = SRS.formatNext(updated.nextReviewAt);
+    render();
+  }
+
+  function chooseStudyOpt(opt) {
+    if (ui.studyView.answered) return;
+    ui.studyView.chosen = opt;
+    finishStudyAnswer(opt === ui.studyView.cards[ui.studyView.idx].quiz.answer);
+  }
+
+  function submitStudyFill() {
+    const el = document.getElementById('study-fill-input');
+    const ans = String(el ? el.value : '').trim().toLowerCase();
+    const exp = String(ui.studyView.cards[ui.studyView.idx].quiz.answer || '').trim().toLowerCase();
+    finishStudyAnswer(ans === exp);
+  }
+
+  function nextStudyCard() {
+    const s = ui.studyView;
+    if (s.idx + 1 < s.cards.length) {
+      s.idx += 1;
+      s.step = 'learn';
+      s.answered = false;
+      render();
+    } else {
+      goBack();
+    }
+  }
+
+  /* ==================== 4. 我的模块 ==================== */
+  function renderMineHome() {
+    const p = Store.getProgress();
+    const vipActive = (p.vipExpireAt || 0) > Date.now();
+    const vipDate = vipActive ? new Date(p.vipExpireAt).toISOString().slice(0, 10) : '';
+
+    return `
+      <div class="hero">
+        <div class="hero-title">记忆训练者</div>
+        <div class="hero-sub">${vipActive ? '全站 VIP 有效至 ' + vipDate : '独立网站体验版（本地自动保存全部学习与编码记录）'}</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val">${(p.completedLessonIds || []).length}</div><div class="muted">已学课时</div></div>
+        <div class="stat-card"><div class="stat-val">${Object.keys(p.srsMap || {}).length}</div><div class="muted">已测实战卡</div></div>
+        <div class="stat-card"><div class="stat-val">${(p.arenaRecords || []).length}</div><div class="muted">竞技训练次</div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">兑换码解锁专栏 / VIP</div>
+        <div class="muted" style="margin-bottom:10px">体验测试码：输入 <strong>VIP2026</strong> 解锁全站 VIP，或 <strong>K12FREE</strong> 解锁语文专栏。</div>
+        <div class="row">
+          <input id="redeem-input" class="input" placeholder="输入兑换码" />
+          <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="MemoryApp.doRedeem()">激活</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">学习进度与编码库备份</div>
+        <div class="muted" style="margin-bottom:12px">微信清理缓存可能清空本地数据，建议定期导出备份 JSON，换手机也能一键恢复。</div>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.downloadBackup()">导出备份文件</button>
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="MemoryApp.promptImportBackup()">粘贴恢复备份</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">后期上传新课（电脑端工具）</div>
+        <div class="muted">在电脑浏览器打开同目录下的 <strong>admin.html</strong>，可可视化编写图文课、用 Excel/CSV 批量导入中小学或考证知识点，一键导出替换 <code>data/courses.js</code> 与 <code>data/practice.js</code>。</div>
+      </div>
+    `;
+  }
+
+  function doRedeem() {
+    const inp = document.getElementById('redeem-input');
+    const res = Store.redeemCode(inp ? inp.value : '');
+    toast(res.message);
+    if (res.ok) render();
+  }
+
+  function downloadBackup() {
+    const json = Store.exportBackup();
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `memory-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    toast('备份文件已导出');
+  }
+
+  function promptImportBackup() {
+    const raw = window.prompt('请粘贴之前导出的 JSON 备份内容：');
+    if (!raw) return;
+    const res = Store.importBackup(raw);
+    toast(res.message);
+    if (res.ok) render();
+  }
+
+  document.addEventListener('DOMContentLoaded', render);
+
+  return {
+    switchTab,
+    goBack,
+    setCourseTrack,
+    openCourse,
+    selectLesson,
+    answerLessonQuiz,
+    markLessonDone,
+    startArena,
+    setArenaSize,
+    toggleArenaHint,
+    beginMemorize,
+    enterRecall,
+    setSuit,
+    pickCard,
+    removeCard,
+    submitRecall,
+    resetArena,
+    openCodes,
+    setCodeTab,
+    setCodeSearch,
+    editCode,
+    resetCodes,
+    openPalace,
+    addPalace,
+    addLocus,
+    editLocus,
+    setPracticeTrack,
+    setPracticeSubject,
+    startPracticeBatch,
+    openPracticeCard,
+    goStudyQuiz,
+    chooseStudyOpt,
+    submitStudyFill,
+    nextStudyCard,
+    doRedeem,
+    downloadBackup,
+    promptImportBackup
+  };
+})();

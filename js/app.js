@@ -1494,11 +1494,11 @@ window.MemoryApp = (function () {
   }
 
   const THEMES = [
+    { key: 'neumorphism', name: '物理新拟态', desc: '默认 · 同色浮雕软按键', bg: '#E6EAF0', accent: '#2563EB' },
     { key: 'apple-light', name: '苹果极简白', desc: '大圆角 · 轻留白', bg: '#F5F5F7', accent: '#0071E3' },
     { key: 'apple-dark', name: '苹果深空黑', desc: 'OLED暗黑 · 高对比', bg: '#1C1C1E', accent: '#0A84FF' },
     { key: 'brutalism', name: '新粗野漫画', desc: '粗黑框 · 硬投影', bg: '#FFFBEB', accent: '#FF5722' },
     { key: 'glass', name: '液态毛玻璃', desc: '流光背景 · 磨砂卡', bg: '#E0E7FF', accent: '#4F46E5' },
-    { key: 'neumorphism', name: '物理新拟态', desc: '同色浮雕 · 软按键', bg: '#E6EAF0', accent: '#2563EB' },
     { key: 'guofeng', name: '国风宣纸', desc: '宋体书卷 · 朱砂印', bg: '#F5EFE2', accent: '#9E2A2B' },
     { key: 'cyberpunk', name: '赛博霓虹', desc: '科技发光 · 电竞感', bg: '#070B14', accent: '#00F0FF' },
     { key: 'swiss', name: '瑞士网格', desc: '零圆角 · 报刊极简', bg: '#FFFFFF', accent: '#E60012' },
@@ -1506,7 +1506,7 @@ window.MemoryApp = (function () {
     { key: 'luxury', name: '商务黑金', desc: '丝绒黑 · 香槟金边', bg: '#101012', accent: '#D4AF37' }
   ];
 
-  let currentTheme = localStorage.getItem('memweb_theme_v1') || 'apple-light';
+  let currentTheme = localStorage.getItem('memweb_theme_v2') || 'neumorphism';
 
   function applyTheme(key, save) {
     const valid = THEMES.find((t) => t.key === key) || THEMES[0];
@@ -1519,7 +1519,7 @@ window.MemoryApp = (function () {
     const label = document.getElementById('theme-pill-label');
     if (label) label.textContent = valid.name;
     if (save) {
-      localStorage.setItem('memweb_theme_v1', valid.key);
+      localStorage.setItem('memweb_theme_v2', valid.key);
       toast(`已切换：${valid.name}`);
     }
     renderThemeGrid();

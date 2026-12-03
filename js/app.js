@@ -82,6 +82,11 @@ window.MemoryApp = (function () {
     clearTimers();
     ui.tab = tab;
     ui.stack = [];
+    if (typeof history !== 'undefined' && history.replaceState) {
+      try {
+        history.replaceState({ tab, depth: 0 }, '', `#/${tab}`);
+      } catch (e) {}
+    }
     render();
     window.scrollTo(0, 0);
   }
@@ -89,15 +94,43 @@ window.MemoryApp = (function () {
   function pushView(viewName, payload) {
     clearTimers();
     ui.stack.push({ viewName, payload });
+    if (typeof history !== 'undefined' && history.pushState) {
+      try {
+        history.pushState(
+          { tab: ui.tab, depth: ui.stack.length, viewName },
+          '',
+          `#/${ui.tab}/${viewName}`
+        );
+      } catch (e) {}
+    }
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function popViewInternal() {
+    clearTimers();
+    if (ui.stack.length > 0) {
+      ui.stack.pop();
+    }
     render();
     window.scrollTo(0, 0);
   }
 
   function goBack() {
-    clearTimers();
-    ui.stack.pop();
-    render();
-    window.scrollTo(0, 0);
+    if (ui.stack.length === 0) return;
+    if (typeof history !== 'undefined' && history.state && history.state.depth > 0) {
+      history.back();
+    } else {
+      popViewInternal();
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('popstate', function () {
+      if (ui.stack.length > 0) {
+        popViewInternal();
+      }
+    });
   }
 
   function render() {
@@ -1560,6 +1593,11 @@ window.MemoryApp = (function () {
 
   document.addEventListener('DOMContentLoaded', function () {
     applyTheme(currentTheme, false);
+    if (typeof history !== 'undefined' && history.replaceState) {
+      try {
+        history.replaceState({ tab: ui.tab, depth: 0 }, '', `#/${ui.tab}`);
+      } catch (e) {}
+    }
     render();
   });
 

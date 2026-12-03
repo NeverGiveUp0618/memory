@@ -125,6 +125,31 @@ window.MemoryApp = (function () {
     const plan = window.MEMORY_PLAN_DATA;
     if (!plan) return '<div class="card">方案加载中</div>';
 
+    const advHtml = (plan.advantages || [])
+      .map(
+        (a, idx) => `
+        <div class="adv-item">
+          <div class="row" style="margin-bottom:4px">
+            <strong style="font-size:15px;color:var(--text)">${idx + 1}. ${esc(a.title)}</strong>
+            <span class="tag tag-gold" style="flex-shrink:0;margin-right:0">${esc(a.tag)}</span>
+          </div>
+          <div class="muted" style="color:#334155;line-height:1.65">${esc(a.desc)}</div>
+        </div>
+      `
+      )
+      .join('');
+
+    const moneyHtml = (plan.monetization || [])
+      .map(
+        (m) => `
+        <div class="phase-row" style="border-left-color:var(--accent);background:#FFFBEB">
+          <div style="font-weight:700;color:#92400E">${esc(m.level)}</div>
+          <div class="muted" style="margin-top:4px;color:#78350F">${esc(m.desc)}</div>
+        </div>
+      `
+      )
+      .join('');
+
     const loopHtml = plan.positioning.loop
       .map((s, idx) => `<div class="loop-step">${idx + 1}. ${esc(s)}</div>`)
       .join('');
@@ -169,12 +194,33 @@ window.MemoryApp = (function () {
 
     return `
       <div class="hero">
-        <div class="row" style="margin-bottom:6px">
+        <div class="row" style="margin-bottom:8px">
           <span class="tag" style="background:rgba(255,255,255,0.18);color:#fff">${esc(plan.version)}</span>
-          <span style="font-size:12px;opacity:0.85">沟通定稿后可移除本菜单</span>
+          <span style="font-size:12px;opacity:0.85">方案定稿后可移除本菜单</span>
         </div>
-        <div class="hero-title">${esc(plan.positioning.oneLiner)}</div>
-        <div class="hero-sub">${esc(plan.positioning.audience)}</div>
+        <div class="hero-title">${esc(plan.prefix.headline)}</div>
+        <div class="hero-sub" style="opacity:0.96;font-size:14px;line-height:1.65">${esc(plan.prefix.summary)}</div>
+        <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.12);font-size:13px;line-height:1.6">
+          ${esc(plan.prefix.mission)}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <div class="section-title" style="margin:0">为什么能做成？（八大核心优势）</div>
+          <span class="tag tag-green" style="margin-right:0">合作信心</span>
+        </div>
+        ${advHtml}
+      </div>
+
+      <div class="card">
+        <div class="section-title">怎么赚钱？（三层阶梯变现模型）</div>
+        ${moneyHtml}
+      </div>
+
+      <div class="card" style="background:linear-gradient(135deg,#0F766E 0%,#115E59 100%);color:#fff">
+        <div style="font-size:16px;font-weight:700">${esc(plan.positioning.oneLiner)}</div>
+        <div style="font-size:13px;opacity:0.9;margin-top:4px">${esc(plan.positioning.audience)}</div>
         <div class="loop-grid">${loopHtml}</div>
       </div>
 
@@ -189,7 +235,7 @@ window.MemoryApp = (function () {
       ${dualHtml}
 
       <div class="card">
-        <div class="section-title">三阶段演进与商业化路线</div>
+        <div class="section-title">三阶段演进路线</div>
         ${roadHtml}
       </div>
 

@@ -759,10 +759,10 @@ html, body {
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  padding: 0 8px;
+  padding: 0 6px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
 }
 
 .tab-btn {
@@ -1037,6 +1037,118 @@ html, body {
   border-radius: 4px 0 0 0;
 }
 
+/* 首页：学习计划、每日任务、复习提醒与数据看板 */
+.dash-grid {
+  display: block;
+}
+
+.kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  margin-bottom: 10px;
+}
+
+.task-row:last-child {
+  margin-bottom: 0;
+}
+
+.task-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--seg-bg);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.task-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.25s ease;
+}
+
+.bar-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 112px;
+  padding-top: 12px;
+}
+
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bar-pillar {
+  width: 100%;
+  max-width: 28px;
+  border-radius: 8px 8px 4px 4px;
+  background: var(--primary-soft);
+  min-height: 8px;
+  transition: height 0.25s ease;
+}
+
+.bar-pillar.today {
+  background: var(--primary);
+}
+
+.bar-num {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.bar-day {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.review-pill-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.review-pill {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.review-pill-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.focus-display {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--primary);
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
 /* 平板自适应（768px - 899px）：舒适居中，不拉爆 */
 @media (min-width: 768px) {
   .app-shell,
@@ -1097,6 +1209,16 @@ html, body {
   }
   .money-grid .money-card {
     margin-bottom: 0;
+  }
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .kpi-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
   }
   .seg-bar {
     max-width: 520px;

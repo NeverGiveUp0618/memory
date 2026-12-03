@@ -2,7 +2,8 @@
 window.MemoryStore = (function () {
   const KEYS = {
     TOOLS: 'memweb_tools_v1',
-    PROGRESS: 'memweb_progress_v1'
+    PROGRESS: 'memweb_progress_v1',
+    STUDY_PLAN: 'memweb_study_plan_v1'
   };
 
   const DEMO_CODES = {
@@ -33,19 +34,90 @@ window.MemoryStore = (function () {
     localStorage.setItem(KEYS.TOOLS, JSON.stringify(tools));
   }
 
+  function todayStr(ts) {
+    const d = new Date(ts || Date.now());
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getStudyPlan() {
+    return safeParse(localStorage.getItem(KEYS.STUDY_PLAN), {
+      goalName: '中小学核心背诵 + 竞技内功入门',
+      dailyCards: 10,
+      dailyArena: 1,
+      dailyLessons: 1
+    });
+  }
+
+  function saveStudyPlan(plan) {
+    localStorage.setItem(KEYS.STUDY_PLAN, JSON.stringify(plan));
+  }
+
   function getProgress() {
-    return safeParse(localStorage.getItem(KEYS.PROGRESS), {
+    const p = safeParse(localStorage.getItem(KEYS.PROGRESS), {
       vipExpireAt: 0,
       purchasedCourseIds: [],
       completedLessonIds: [],
       srsMap: {},
       arenaRecords: [],
-      usedRedeemCodes: []
+      usedRedeemCodes: [],
+      dailyLog: {}
     });
+    if (!p.dailyLog) p.dailyLog = {};
+    return p;
   }
 
   function saveProgress(progress) {
     localStorage.setItem(KEYS.PROGRESS, JSON.stringify(progress));
+  }
+
+  function logActivity(type, count) {
+    const p = getProgress();
+    const day = todayStr();
+    const entry = p.dailyLog[day] || { cards: 0, arena: 0, lessons: 0, total: 0 };
+    const inc = count || 1;
+    if (type === 'cards') entry.cards += inc;
+    if (type === 'arena') entry.arena += inc;
+    if (type === 'lessons') entry.lessons += inc;
+    entry.total += inc;
+    p.dailyLog[day] = entry;
+    saveProgress(p);
+    return p;
+  }
+
+  function getStreakDays(progress) {
+    const log = (progress || getProgress()).dailyLog || {};
+    let streak = 0;
+    const now = new Date();
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = todayStr(d.getTime());
+      if (log[key] && log[key].total > 0) {
+        streak += 1;
+      } else if (i === 0) {
+        continue;
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function getLast7Days(progress) {
+    const log = (progress || getProgress()).dailyLog || {};
+    const now = new Date();
+    const res = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = todayStr(d.getTime());
+      const label = `${d.getMonth() + 1}/${d.getDate()}`;
+      res.push({
+        key,
+        label,
+        total: (log[key] && log[key].total) || 0,
+        isToday: i === 0
+      });
+    }
+    return res;
   }
 
   function hasAccess(course, progress) {
@@ -59,7 +131,7 @@ window.MemoryStore = (function () {
     const p = getProgress();
     p.arenaRecords = [{ ...rec, createdAt: Date.now() }, ...(p.arenaRecords || [])].slice(0, 100);
     saveProgress(p);
-    return p;
+    return logActivity('arena', 1);
   }
 
   function redeemCode(raw) {
@@ -112,10 +184,16 @@ window.MemoryStore = (function () {
   }
 
   return {
+    todayStr,
     getTools,
     saveTools,
+    getStudyPlan,
+    saveStudyPlan,
     getProgress,
     saveProgress,
+    logActivity,
+    getStreakDays,
+    getLast7Days,
     hasAccess,
     recordArena,
     redeemCode,

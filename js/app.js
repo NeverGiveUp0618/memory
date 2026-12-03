@@ -43,7 +43,8 @@ window.MemoryApp = (function () {
     studyView: null
   };
 
-  let timers = { mem: null, spoken: null };
+  let timers = { mem: null, spoken: null, focus: null };
+  const focusState = { minutes: 15, remainingSec: 15 * 60, running: false };
 
   function clearTimers() {
     if (timers.mem) clearInterval(timers.mem);
@@ -149,6 +150,9 @@ window.MemoryApp = (function () {
       if (ui.tab === 'plan') {
         setHeader('项目方案', false);
         container.innerHTML = renderPlanHome();
+      } else if (ui.tab === 'home') {
+        setHeader('学习首页', false);
+        container.innerHTML = renderHomeDashboard();
       } else if (ui.tab === 'courses') {
         setHeader('记忆法课程', false);
         container.innerHTML = renderCoursesHome();
@@ -368,6 +372,284 @@ window.MemoryApp = (function () {
   function toggleAdv(idx) {
     ui.openAdvIdx = ui.openAdvIdx === idx ? -1 : idx;
     render();
+  }
+
+  /* ==================== 0.5 首页（计划 / 每日任务 / 复习提醒 / 数据看板 / 专注计时） ==================== */
+  function renderHomeDashboard() {
+    const plan = Store.getStudyPlan();
+    const progress = Store.getProgress();
+    const todayKey = Store.todayStr();
+    const todayLog = (progress.dailyLog && progress.dailyLog[todayKey]) || { cards: 0, arena: 0, lessons: 0, total: 0 };
+    const streak = Store.getStreakDays(progress);
+    const last7 = Store.getLast7Days(progress);
+    const maxBar = Math.max(1, ...last7.map((d) => d.total));
+
+    const srsMap = progress.srsMap || {};
+    const now = Date.now();
+    let dueNow = 0;
+    let dueSoon = 0;
+    let mastered = 0;
+    let weakIds = [];
+    let earliestFuture = Infinity;
+
+    PracticeData.forEach((c) => {
+      const st = srsMap[c.id];
+      if (!st || SRS.isDue(st, now)) {
+        dueNow += 1;
+      } else {
+        if (st.nextReviewAt < earliestFuture) earliestFuture = st.nextReviewAt;
+        if (st.nextReviewAt - now <= 86400 * 1000) dueSoon += 1;
+        if (st.level >= 3) mastered += 1;
+      }
+      if (st && st.wrongCount > 0) weakIds.push(c.id);
+    });
+
+    const nextHint =
+      dueNow > 0
+        ? `现在有 ${dueNow} 条知识点到期，建议先花 3 分钟巩固`
+        : earliestFuture < Infinity
+        ? `当前已全部复习完，下一次复习：${SRS.formatNext(earliestFuture, now)}`
+        : '所有知识点已进入巩固周期';
+
+    const pct = (done, goal) => Math.min(100, Math.round((done / Math.max(1, goal)) * 100));
+
+    const tasks = [
+      {
+        title: '实战背诵与复习',
+        done: todayLog.cards,
+        goal: plan.dailyCards,
+        unit: '条',
+        btnText: '去背诵',
+        action: `MemoryApp.switchTab('practice')`
+      },
+      {
+        title: '竞技记忆练内功',
+        done: todayLog.arena,
+        goal: plan.dailyArena,
+        unit: '轮',
+        btnText: '去训练',
+        action: `MemoryApp.switchTab('arena')`
+      },
+      {
+        title: '记忆法 / 学科图文课',
+        done: todayLog.lessons,
+        goal: plan.dailyLessons,
+        unit: '讲',
+        btnText: '去学课',
+        action: `MemoryApp.switchTab('courses')`
+      }
+    ];
+
+    const tasksHtml = tasks
+      .map((t) => {
+        const p = pct(t.done, t.goal);
+        const doneFlag = t.done >= t.goal;
+        return `
+          <div class="task-row">
+            <div style="flex:1">
+              <div class="row">
+                <strong style="font-size:14.5px">${esc(t.title)}</strong>
+                <span style="font-size:12.5px;font-weight:600;color:${doneFlag ? 'var(--ok)' : 'var(--muted)'}">
+                  ${t.done} / ${t.goal} ${t.unit}${doneFlag ? ' · 已达标' : ''}
+                </span>
+              </div>
+              <div class="task-bar"><div class="task-bar-fill" style="width:${p}%;background:${doneFlag ? 'var(--ok)' : 'var(--primary)'}"></div></div>
+            </div>
+            <button class="btn ${doneFlag ? 'btn-outline' : 'btn-primary'} btn-sm" style="flex-shrink:0" onclick="${t.action}">${t.btnText}</button>
+          </div>
+        `;
+      })
+      .join('');
+
+    const barsHtml = last7
+      .map((d) => {
+        const h = d.total > 0 ? Math.max(18, Math.round((d.total / maxBar) * 76)) : 8;
+        return `
+          <div class="bar-col">
+            <div class="bar-num">${d.total > 0 ? d.total : ''}</div>
+            <div class="bar-pillar ${d.isToday ? 'today' : ''}" style="height:${h}px"></div>
+            <div class="bar-day">${d.isToday ? '今日' : d.label}</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    const fMin = String(Math.floor(focusState.remainingSec / 60)).padStart(2, '0');
+    const fSec = String(focusState.remainingSec % 60).padStart(2, '0');
+
+    return `
+      <div class="hero hero-dark">
+        <div class="row" style="margin-bottom:8px">
+          <span class="tag" style="background:rgba(255,255,255,0.16);color:#fff">当前学习计划</span>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff" onclick="MemoryApp.editStudyPlan()">调整计划</button>
+        </div>
+        <div class="hero-title">${esc(plan.goalName)}</div>
+        <div class="hero-sub">每日目标：实战 ${plan.dailyCards} 条 · 竞技 ${plan.dailyArena} 轮 · 课程 ${plan.dailyLessons} 讲</div>
+      </div>
+
+      <div class="kpi-grid-4">
+        <div class="kpi-box"><div class="kpi-num">${streak} 天</div><div class="kpi-label">连续学习</div></div>
+        <div class="kpi-box"><div class="kpi-num">${(progress.completedLessonIds || []).length}</div><div class="kpi-label">已学课时</div></div>
+        <div class="kpi-box"><div class="kpi-num">${Object.keys(srsMap).length}</div><div class="kpi-label">实战已测</div></div>
+        <div class="kpi-box"><div class="kpi-num">${(progress.arenaRecords || []).length}</div><div class="kpi-label">竞技训练</div></div>
+      </div>
+
+      <div class="dash-grid">
+        <div>
+          <div class="card">
+            <div class="row" style="margin-bottom:12px">
+              <div class="section-title" style="margin:0">今日学习任务</div>
+              <span class="muted">今日活跃 ${todayLog.total} 次</span>
+            </div>
+            ${tasksHtml}
+          </div>
+
+          <div class="card">
+            <div class="row" style="margin-bottom:10px">
+              <div class="section-title" style="margin:0">专注背诵计时</div>
+              <div style="display:flex;gap:6px">
+                ${[5, 15, 25]
+                  .map(
+                    (m) =>
+                      `<button class="chip ${focusState.minutes === m ? 'active' : ''}" style="padding:4px 10px;font-size:12px" onclick="MemoryApp.setFocusMin(${m})">${m}分</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+            <div class="row">
+              <div id="focus-clock" class="focus-display">${fMin}:${fSec}</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary btn-sm" onclick="MemoryApp.toggleFocusTimer()">${focusState.running ? '暂停' : '开始专注'}</button>
+                <button class="btn btn-outline btn-sm" onclick="MemoryApp.resetFocusTimer()">重置</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="row" style="margin-bottom:12px">
+              <div class="section-title" style="margin:0">艾宾浩斯复习提醒</div>
+              <span class="tag">${dueNow > 0 ? '有到期' : '已清零'}</span>
+            </div>
+            <div class="review-pill-row">
+              <div class="review-pill">
+                <div class="review-pill-val" style="color:${dueNow > 0 ? 'var(--primary)' : 'var(--ok)'}">${dueNow}</div>
+                <div class="muted">现在到期</div>
+              </div>
+              <div class="review-pill">
+                <div class="review-pill-val">${dueSoon}</div>
+                <div class="muted">24小时内</div>
+              </div>
+              <div class="review-pill">
+                <div class="review-pill-val" style="color:var(--ok)">${mastered}</div>
+                <div class="muted">长时稳固</div>
+              </div>
+            </div>
+            <div class="muted" style="margin-bottom:12px">${esc(nextHint)}</div>
+            <div class="row">
+              <button class="btn btn-primary btn-sm" style="flex:1" onclick="MemoryApp.startAllDuePractice()">立刻复习到期</button>
+              ${
+                weakIds.length > 0
+                  ? `<button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.startWeakPractice()">薄弱回炉（${weakIds.length}）</button>`
+                  : ''
+              }
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="margin-bottom:4px">
+              <div class="section-title" style="margin:0">近 7 天学习活跃</div>
+              <span class="muted">按每日完成次数统计</span>
+            </div>
+            <div class="bar-chart">${barsHtml}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function editStudyPlan() {
+    const cur = Store.getStudyPlan();
+    const goal = window.prompt('输入你当前阶段的学习目标（如：初中历史必背 / 考研政治）：', cur.goalName);
+    if (goal === null) return;
+    const cards = window.prompt('每日实战背诵目标（条）：', String(cur.dailyCards));
+    if (cards === null) return;
+    const arena = window.prompt('每日竞技内功训练目标（轮）：', String(cur.dailyArena));
+    if (arena === null) return;
+    Store.saveStudyPlan({
+      goalName: goal.trim() || cur.goalName,
+      dailyCards: Math.max(1, Number(cards) || cur.dailyCards),
+      dailyArena: Math.max(1, Number(arena) || cur.dailyArena),
+      dailyLessons: cur.dailyLessons || 1
+    });
+    toast('学习计划已更新');
+    render();
+  }
+
+  function startWeakPractice() {
+    const srsMap = Store.getProgress().srsMap || {};
+    const weakCards = PracticeData.filter((c) => srsMap[c.id] && srsMap[c.id].wrongCount > 0);
+    if (!weakCards.length) {
+      toast('目前没有错题薄弱项');
+      return;
+    }
+    ui.studyView = {
+      cards: weakCards,
+      idx: 0,
+      step: 'learn',
+      chosen: '',
+      answered: false,
+      isRight: false,
+      nextLabel: ''
+    };
+    pushView('practiceStudy');
+  }
+
+  function setFocusMin(m) {
+    if (timers.focus) {
+      clearInterval(timers.focus);
+      timers.focus = null;
+    }
+    focusState.minutes = m;
+    focusState.remainingSec = m * 60;
+    focusState.running = false;
+    render();
+  }
+
+  function toggleFocusTimer() {
+    if (focusState.running) {
+      clearInterval(timers.focus);
+      timers.focus = null;
+      focusState.running = false;
+      render();
+      return;
+    }
+    if (focusState.remainingSec <= 0) focusState.remainingSec = focusState.minutes * 60;
+    focusState.running = true;
+    timers.focus = setInterval(() => {
+      focusState.remainingSec -= 1;
+      if (focusState.remainingSec <= 0) {
+        clearInterval(timers.focus);
+        timers.focus = null;
+        focusState.running = false;
+        focusState.remainingSec = 0;
+        toast('本轮专注背诵完成，干得漂亮！');
+        render();
+        return;
+      }
+      const el = document.getElementById('focus-clock');
+      if (el) {
+        const mm = String(Math.floor(focusState.remainingSec / 60)).padStart(2, '0');
+        const ss = String(focusState.remainingSec % 60).padStart(2, '0');
+        el.textContent = `${mm}:${ss}`;
+      }
+    }, 1000);
+    render();
+  }
+
+  function resetFocusTimer() {
+    setFocusMin(focusState.minutes);
   }
 
   /* ==================== 1. 课程模块（按人生轨迹组织色块） ==================== */
@@ -716,6 +998,7 @@ window.MemoryApp = (function () {
     set.add(lessonId);
     p.completedLessonIds = Array.from(set);
     Store.saveProgress(p);
+    Store.logActivity('lessons', 1);
     toast('已记录本讲学习进度');
     render();
   }
@@ -1591,6 +1874,7 @@ window.MemoryApp = (function () {
     const updated = SRS.evaluate((p.srsMap || {})[card.id], correct);
     p.srsMap = { ...(p.srsMap || {}), [card.id]: updated };
     Store.saveProgress(p);
+    Store.logActivity('cards', 1);
     s.nextLabel = SRS.formatNext(updated.nextReviewAt);
     render();
   }
@@ -1771,6 +2055,11 @@ window.MemoryApp = (function () {
     selectTheme,
     setPlanSeg,
     toggleAdv,
+    editStudyPlan,
+    startWeakPractice,
+    setFocusMin,
+    toggleFocusTimer,
+    resetFocusTimer,
     openCourseStage,
     openCourseSubject,
     openCourseCustom,

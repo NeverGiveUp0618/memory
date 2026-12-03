@@ -73,8 +73,13 @@ assert.strictEqual(s1.level, 1, '首次答对升级为 Lv.1');
 const s2 = sandbox.MemorySRS.evaluate(s1, false, 2000);
 assert.strictEqual(s2.level, 0, '答错应重置回炉');
 
-// 4. 校验兑换码与备份往返
+// 4. 校验学习计划、活跃统计、兑换码与备份往返
 const store = sandbox.MemoryStore;
+const sp = store.getStudyPlan();
+assert.ok(sp && sp.dailyCards > 0, '默认学习计划应有效');
+store.logActivity('cards', 2);
+assert.strictEqual(store.getLast7Days().length, 7, '近7天活跃数组必须为7天');
+assert.ok(store.getStreakDays() >= 1, '记录活动后连续天数应 >= 1');
 const redeemRes = store.redeemCode('VIP2026');
 assert.strictEqual(redeemRes.ok, true, '测试兑换码 VIP2026 应核销成功');
 const backupJson = store.exportBackup();

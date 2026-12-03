@@ -77,6 +77,9 @@ window.MemoryApp = (function () {
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === ui.tab && ui.stack.length === 0);
     });
+    document.querySelectorAll('.desktop-nav-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === ui.tab);
+    });
   }
 
   function switchTab(tab) {
@@ -280,7 +283,7 @@ window.MemoryApp = (function () {
               `;
             })
             .join('');
-          return `<div class="group-label">${esc(g)}</div>${cards}`;
+          return `<div class="group-label">${esc(g)}</div><div class="adv-grid">${cards}</div>`;
         })
         .join('');
 
@@ -309,7 +312,7 @@ window.MemoryApp = (function () {
 
       body = `
         <div class="page-lead">从免费流量到高客单协议班，四层层层放大收益</div>
-        ${moneyHtml}
+        <div class="money-grid">${moneyHtml}</div>
       `;
     } else {
       const roadHtml = plan.roadmap
@@ -400,7 +403,8 @@ window.MemoryApp = (function () {
           `;
         }
 
-        const gridClass = items.length === 3 ? 'tile-grid-3' : 'tile-grid';
+        const gridClass =
+          items.length === 3 ? 'tile-grid-3' : items.length === 2 ? 'tile-grid tile-grid-2-desk' : 'tile-grid';
         const tilesHtml = items
           .map((item) => {
             const cnt = CoursesData.courses.filter((c) => c.stageKey === item.key).length;
@@ -744,7 +748,7 @@ window.MemoryApp = (function () {
       <div class="page-lead">对标世界脑力锦标赛 · 点击色块开始训练</div>
 
       <div class="group-label">个人记忆工具</div>
-      <div class="tile-grid">
+      <div class="tile-grid tile-grid-2-desk">
         <div class="tile tint-slate" onclick="MemoryApp.openCodes()">
           <div class="tile-icon">${ICONS.grid}</div>
           <div>

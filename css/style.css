@@ -264,16 +264,41 @@ html, body {
   background: transparent;
 }
 
-@media (min-width: 521px) {
-  .app-shell {
-    max-width: none;
-    padding-left: 32px;
-    padding-right: 32px;
-  }
-  .topbar-inner,
-  .tabbar-inner {
-    max-width: none;
-  }
+/* 桌面端导航与多列容器默认态 */
+.desktop-nav {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: var(--seg-bg);
+  padding: 4px;
+  border-radius: 999px;
+}
+
+.desktop-nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 6px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.desktop-nav-btn:hover {
+  color: var(--text);
+}
+
+.desktop-nav-btn.active {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.adv-grid,
+.money-grid {
+  display: block;
 }
 
 /* 毛玻璃极简浅色顶栏 */
@@ -1037,4 +1062,83 @@ html, body {
   width: 12px;
   height: 12px;
   border-radius: 4px 0 0 0;
+}
+
+/* 平板自适应（768px - 899px）：舒适居中，不拉爆 */
+@media (min-width: 768px) {
+  .app-shell,
+  .topbar-inner,
+  .tabbar-inner {
+    max-width: 760px;
+  }
+  .main-view {
+    padding: 22px 20px;
+  }
+  .code-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* 电脑桌面端自适应（>= 900px）：顶栏横向导航 + 960px 精致居中 + 匀称多列网格 */
+@media (min-width: 900px) {
+  .app-shell {
+    max-width: 960px;
+    padding-bottom: 52px;
+  }
+  .topbar-inner {
+    max-width: 960px;
+    height: 62px;
+    padding: 0 24px;
+  }
+  .desktop-nav {
+    display: inline-flex;
+  }
+  .tabbar {
+    display: none !important;
+  }
+  .main-view {
+    padding: 28px 24px;
+  }
+  .tile-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .tile-grid.tile-grid-2-desk {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .tile-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .adv-grid .adv-card {
+    margin-bottom: 0;
+  }
+  .money-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .money-grid .money-card {
+    margin-bottom: 0;
+  }
+  .seg-bar {
+    max-width: 520px;
+  }
+  .code-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+  .theme-mask.open {
+    align-items: center;
+  }
+  .theme-sheet {
+    border-radius: 22px;
+    padding: 22px 24px 24px;
+  }
 }

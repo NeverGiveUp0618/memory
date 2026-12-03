@@ -8,12 +8,30 @@ window.MemoryApp = (function () {
 
   const PLAN_ONLY_MODE = false; // 默认开启全部 5 个菜单（项目方案 + 课程/竞技/实战/我的）
 
+  // 极简自绘 SVG 图标库（苹果风线条，零 emoji）
+  const ICONS = {
+    book: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    grad: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+    target: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>',
+    plus: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    grid: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    home: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>',
+    hash: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
+    card: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M12 8l3 4-3 4-3-4z"/></svg>',
+    words: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h12M4 17h8"/></svg>',
+    audio: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>',
+    clock: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+    globe: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+    leaf: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.5 5-6"/></svg>'
+  };
+
   const ui = {
     tab: 'plan',
     stack: [],
+    courseCategoryTitle: '',
     courseTrack: '',
     practiceTrack: 'k12',
-    practiceSubject: '全部',
+    practiceSubject: '语文',
     codeTab: 'number',
     codeSearch: '',
     arena: null,
@@ -110,7 +128,10 @@ window.MemoryApp = (function () {
       return;
     }
 
-    if (top.viewName === 'courseDetail') {
+    if (top.viewName === 'courseList') {
+      setHeader(ui.courseCategoryTitle || '专栏列表', true);
+      container.innerHTML = renderCourseList();
+    } else if (top.viewName === 'courseDetail') {
       setHeader('课程学习', true);
       container.innerHTML = renderCourseDetail();
     } else if (top.viewName === 'arenaTrain') {
@@ -122,6 +143,9 @@ window.MemoryApp = (function () {
     } else if (top.viewName === 'palace') {
       setHeader('我的记忆宫殿', true);
       container.innerHTML = renderPalaceView();
+    } else if (top.viewName === 'practiceList') {
+      setHeader(ui.practiceSubject || '实战背诵', true);
+      container.innerHTML = renderPracticeList();
     } else if (top.viewName === 'practiceStudy') {
       setHeader('拆解记忆与检测', true);
       container.innerHTML = renderPracticeStudy();
@@ -201,7 +225,7 @@ window.MemoryApp = (function () {
       .join('');
 
     return `
-      <div class="hero">
+      <div class="hero hero-dark">
         <div class="row" style="margin-bottom:8px">
           <span class="tag" style="background:rgba(255,255,255,0.18);color:#fff">${esc(plan.version)}</span>
           <span style="font-size:12px;opacity:0.85">合作交流预览版</span>
@@ -254,67 +278,79 @@ window.MemoryApp = (function () {
     `;
   }
 
-  /* ==================== 1. 课程模块 ==================== */
+  /* ==================== 1. 课程模块（苹果风功能色块入口） ==================== */
   function renderCoursesHome() {
-    const progress = Store.getProgress();
-    const tabs = [
-      { key: '', label: '全部课程' },
-      { key: 'method', label: '基础方法' },
-      { key: 'k12', label: '中小学' },
-      { key: 'adult', label: '考研/考公/中西医' }
+    const cntMethod = CoursesData.courses.filter((c) => c.track === 'method').length;
+    const cntK12 = CoursesData.courses.filter((c) => c.track === 'k12').length;
+    const cntAdult = CoursesData.courses.filter((c) => c.track === 'adult').length;
+
+    const tiles = [
+      { track: 'method', title: '基础心法', sub: `${cntMethod} 门入门课 · 免费`, tint: 'tint-blue', icon: ICONS.book },
+      { track: 'k12', title: '中小学专栏', sub: `${cntK12} 门学科拆解`, tint: 'tint-teal', icon: ICONS.grad },
+      { track: 'adult', title: '考研与考公', sub: cntAdult ? `${cntAdult} 门专栏` : '筹备中', tint: 'tint-indigo', icon: ICONS.target },
+      { track: 'medical', title: '中西医专题', sub: '执业医 · 方剂 · 药理', tint: 'tint-amber', icon: ICONS.leaf }
     ];
-    const list = CoursesData.courses
-      .filter((c) => c.status === 'published' && (!ui.courseTrack || c.track === ui.courseTrack))
-      .sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
-
-    const chipsHtml = tabs
-      .map(
-        (t) =>
-          `<button class="chip ${ui.courseTrack === t.key ? 'active' : ''}" onclick="MemoryApp.setCourseTrack('${t.key}')">${esc(t.label)}</button>`
-      )
-      .join('');
-
-    const cardsHtml = list.length
-      ? list
-          .map((c) => {
-            const unlocked = Store.hasAccess(c, progress);
-            const badge = unlocked
-              ? '<span class="tag tag-green">已解锁</span>'
-              : `<span class="tag tag-gold">¥${c.priceYuan} · 支持试读</span>`;
-            const tags = (c.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
-            return `
-              <div class="card" style="cursor:pointer" onclick="MemoryApp.openCourse('${c.id}')">
-                <div class="row" style="margin-bottom:8px">
-                  <span class="tag">${esc(c.category)}</span>
-                  ${badge}
-                </div>
-                <div style="font-size:16px;font-weight:700;margin-bottom:6px">${esc(c.title)}</div>
-                <div class="muted" style="margin-bottom:10px">${esc(c.subtitle)}</div>
-                <div>${tags}</div>
-              </div>
-            `;
-          })
-          .join('')
-      : `
-        <div class="card" style="text-align:center;padding:30px 18px">
-          <div style="font-weight:700;margin-bottom:6px">该频道专栏筹备中</div>
-          <div class="muted">后期在电脑端图文工具（admin.html）上架内容并导出覆盖 data/courses.js 后，此处会自动展示。</div>
-        </div>
-      `;
 
     return `
-      <div class="hero">
-        <div class="hero-title">记忆大师 · 体系图文课</div>
-        <div class="hero-sub">先学通用记忆法原理，再用中小学与考证专栏把方法真正用起来</div>
+      <div class="page-lead">选择一个课程方向进入学习</div>
+      <div class="group-label">图文体系课</div>
+      <div class="tile-grid">
+        ${tiles
+          .map(
+            (t) => `
+            <div class="tile ${t.tint}" onclick="MemoryApp.openCourseTrack('${t.track}', '${esc(t.title)}')">
+              <div class="tile-icon">${t.icon}</div>
+              <div>
+                <div class="tile-title">${esc(t.title)}</div>
+                <div class="tile-sub">${esc(t.sub)}</div>
+              </div>
+            </div>
+          `
+          )
+          .join('')}
       </div>
-      <div class="chip-row">${chipsHtml}</div>
-      ${cardsHtml}
     `;
   }
 
-  function setCourseTrack(track) {
+  function openCourseTrack(track, title) {
     ui.courseTrack = track;
-    render();
+    ui.courseCategoryTitle = title;
+    pushView('courseList');
+  }
+
+  function renderCourseList() {
+    const progress = Store.getProgress();
+    const list = CoursesData.courses
+      .filter((c) => c.status === 'published' && c.track === ui.courseTrack)
+      .sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99));
+
+    if (!list.length) {
+      return `
+        <div class="card" style="text-align:center;padding:34px 18px">
+          <div style="font-weight:700;font-size:16px;margin-bottom:6px">${esc(ui.courseCategoryTitle)}筹备中</div>
+          <div class="muted">后期在电脑端图文后台上架后，这里会自动展示全部专栏。</div>
+        </div>
+      `;
+    }
+
+    return list
+      .map((c) => {
+        const unlocked = Store.hasAccess(c, progress);
+        const badge = unlocked
+          ? '<span class="tag tag-green">已解锁</span>'
+          : `<span class="tag tag-gold">¥${c.priceYuan} · 试读</span>`;
+        return `
+          <div class="card" style="cursor:pointer" onclick="MemoryApp.openCourse('${c.id}')">
+            <div class="row" style="margin-bottom:6px">
+              <span class="tag">${esc(c.category)}</span>
+              ${badge}
+            </div>
+            <div style="font-size:16px;font-weight:700;margin-bottom:4px">${esc(c.title)}</div>
+            <div class="muted">${esc(c.subtitle)}</div>
+          </div>
+        `;
+      })
+      .join('');
   }
 
   function openCourse(courseId) {
@@ -453,7 +489,7 @@ window.MemoryApp = (function () {
     render();
   }
 
-  /* ==================== 2. 竞技模块 ==================== */
+  /* ==================== 2. 竞技模块（苹果风功能色块入口） ==================== */
   function renderArenaHome() {
     const progress = Store.getProgress();
     const bestMap = {};
@@ -464,49 +500,70 @@ window.MemoryApp = (function () {
       }
     });
 
+    const coreMeta = {
+      speed_numbers: { tint: 'tint-blue', icon: ICONS.hash, short: '5分钟数字速记' },
+      speed_cards: { tint: 'tint-rose', icon: ICONS.card, short: '扑克花色顺序' },
+      random_words: { tint: 'tint-teal', icon: ICONS.words, short: '随机词汇串联' },
+      spoken_numbers: { tint: 'tint-amber', icon: ICONS.audio, short: '1秒/个听觉记忆' }
+    };
+
     const enabled = Codes.WMC_EVENTS.filter((e) => e.enabled);
     const upcoming = Codes.WMC_EVENTS.filter((e) => !e.enabled);
 
-    const renderEventCard = (e) => {
-      const best = bestMap[e.key];
-      const bestHtml = best
-        ? `<div style="margin-top:8px;font-size:13px;color:var(--ok);font-weight:600">个人最佳：${best.score} / ${best.total}（用时 ${best.durationSec} 秒）</div>`
-        : '';
-      return `
-        <div class="card" style="${e.enabled ? 'cursor:pointer' : 'opacity:0.65'}" ${e.enabled ? `onclick="MemoryApp.startArena('${e.key}')"` : ''}>
-          <div class="row" style="margin-bottom:6px">
-            <div><strong style="font-size:16px">${esc(e.name)}</strong> <span class="muted">${esc(e.enName)}</span></div>
-            <span class="tag ${e.enabled ? 'tag-green' : ''}">${e.enabled ? '开始训练' : 'V2 开放'}</span>
-          </div>
-          <div class="muted" style="margin-bottom:10px">${esc(e.desc)}</div>
-          <div class="chip-row" style="margin-bottom:0">
-            <span class="tag" style="background:#F1F5F9;color:#475569">赛制：${esc(e.stdTime)}</span>
-            <span class="tag tag-gold">大师线：${esc(e.masterTarget)}</span>
-          </div>
-          ${bestHtml}
-        </div>
-      `;
-    };
-
     return `
-      <div class="hero">
-        <div class="hero-title">竞技记忆 · 对标世界脑力锦标赛</div>
-        <div class="hero-sub">标准 10 项高强度训练拓宽脑力上限，V1 开放 4 项高频核心训练</div>
-        <div class="tool-grid">
-          <div class="tool-box" onclick="MemoryApp.openCodes()">
-            <div class="tool-box-title">我的编码库</div>
-            <div class="tool-box-sub">00-99 数字 / 52 扑克</div>
+      <div class="page-lead">对标世界脑力锦标赛 · 点击色块开始训练</div>
+
+      <div class="group-label">个人记忆工具</div>
+      <div class="tile-grid">
+        <div class="tile tint-slate" onclick="MemoryApp.openCodes()">
+          <div class="tile-icon">${ICONS.grid}</div>
+          <div>
+            <div class="tile-title">编码库</div>
+            <div class="tile-sub">00–99 数字 · 52 扑克</div>
           </div>
-          <div class="tool-box" onclick="MemoryApp.openPalace()">
-            <div class="tool-box-title">我的记忆宫殿</div>
-            <div class="tool-box-sub">自定义地点桩路线</div>
+        </div>
+        <div class="tile tint-indigo" onclick="MemoryApp.openPalace()">
+          <div class="tile-icon">${ICONS.home}</div>
+          <div>
+            <div class="tile-title">记忆宫殿</div>
+            <div class="tile-sub">自定义地点桩路线</div>
           </div>
         </div>
       </div>
-      <div class="section-title">V1 已开放训练（4 项）</div>
-      ${enabled.map(renderEventCard).join('')}
-      <div class="section-title">V2 扩展项目（其余 6 项）</div>
-      ${upcoming.map(renderEventCard).join('')}
+
+      <div class="group-label">核心竞技（V1 开放 4 项）</div>
+      <div class="tile-grid">
+        ${enabled
+          .map((e) => {
+            const m = coreMeta[e.key] || { tint: 'tint-blue', icon: ICONS.hash, short: '' };
+            const best = bestMap[e.key];
+            const sub = best ? `最佳 ${best.score}/${best.total} · ${best.durationSec}秒` : m.short;
+            return `
+              <div class="tile ${m.tint}" onclick="MemoryApp.startArena('${e.key}')">
+                <div class="tile-icon">${m.icon}</div>
+                <div>
+                  <div class="tile-title">${esc(e.name)}</div>
+                  <div class="tile-sub">${esc(sub)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+
+      <div class="group-label">进阶赛项（V2 陆续开放）</div>
+      <div class="tile-grid-3">
+        ${upcoming
+          .map(
+            (e) => `
+            <div class="tile tile-compact tile-muted">
+              <div class="tile-title" style="font-size:13.5px">${esc(e.name)}</div>
+              <div class="tile-sub" style="margin-top:0">即将开放</div>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
     `;
   }
 
@@ -1036,92 +1093,136 @@ window.MemoryApp = (function () {
     render();
   }
 
-  /* ==================== 3. 实战背诵模块 ==================== */
+  /* ==================== 3. 实战背诵模块（苹果风学科色块入口） ==================== */
   function renderPracticeHome() {
     const progress = Store.getProgress();
     const srsMap = progress.srsMap || {};
-    const subjects = ['全部', '语文', '英语', '历史'];
-    const cards = PracticeData.filter((c) => {
-      if (c.track !== ui.practiceTrack) return false;
-      if (ui.practiceTrack === 'k12' && ui.practiceSubject !== '全部' && c.subject !== ui.practiceSubject) {
-        return false;
-      }
-      return true;
-    });
-    const dueCount = cards.filter((c) => SRS.isDue(srsMap[c.id])).length;
+    const totalDue = PracticeData.filter((c) => SRS.isDue(srsMap[c.id])).length;
 
-    const subHtml =
-      ui.practiceTrack === 'k12'
-        ? `<div class="chip-row">${subjects
-            .map(
-              (s) =>
-                `<button class="chip ${ui.practiceSubject === s ? 'active' : ''}" onclick="MemoryApp.setPracticeSubject('${s}')">${s}</button>`
-            )
-            .join('')}</div>`
-        : '';
+    const countBy = (track, subject) =>
+      PracticeData.filter((c) => c.track === track && c.subject === subject).length;
 
-    const listHtml = cards.length
-      ? `
-        <div class="card row">
-          <div>
-            <div style="font-size:16px;font-weight:700">待复习 ${dueCount} / 共 ${cards.length} 条</div>
-            <div class="muted">按遗忘曲线优先安排到期知识点</div>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="MemoryApp.startPracticeBatch()">开始背诵检测</button>
-        </div>
-        ${cards
-          .map((c) => {
-            const st = srsMap[c.id];
-            const srsText = st ? `Lv.${st.level} · ${SRS.formatNext(st.nextReviewAt)}` : '新知识点';
-            return `
-              <div class="card" style="cursor:pointer" onclick="MemoryApp.openPracticeCard('${c.id}')">
-                <div class="row" style="margin-bottom:6px">
-                  <div><span class="tag">${esc(c.subject)}</span><span class="tag tag-gold">${esc(c.methodType)}</span></div>
-                  <span style="font-size:12px;color:var(--teal);font-weight:600">${srsText}</span>
-                </div>
-                <div style="font-size:16px;font-weight:700;margin-bottom:4px">${esc(c.front)}</div>
-                <div class="muted">${esc(c.detail)}</div>
-              </div>
-            `;
-          })
-          .join('')}
-      `
-      : `
-        <div class="card" style="text-align:center;padding:28px 18px">
-          <div style="font-weight:700;margin-bottom:6px">成人考证内容扩展位</div>
-          <div class="muted">已预留考研政治/英语、考公常识、中医方剂/中药、西医解剖/药理完整结构。在 admin.html 用 Excel/CSV 批量导入并导出覆盖 data/practice.js 后即可自动展示。</div>
-        </div>
-      `;
+    const k12Tiles = [
+      { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 古诗文实词`, tint: 'tint-rose', icon: ICONS.book },
+      { subject: '英语', sub: `${countBy('k12', '英语')} 条 · 核心单词`, tint: 'tint-blue', icon: ICONS.globe },
+      { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 年代事件`, tint: 'tint-amber', icon: ICONS.clock },
+      { subject: '政地生', sub: '筹备中', tint: 'tint-green', icon: ICONS.leaf }
+    ];
+
+    const adultTiles = [
+      { subject: '考研', sub: '政治 · 英语 · 专业课', tint: 'tint-indigo', icon: ICONS.grad },
+      { subject: '考公', sub: '常识 · 法律 · 申论', tint: 'tint-slate', icon: ICONS.target },
+      { subject: '中医', sub: '中药 · 方剂 · 经络', tint: 'tint-teal', icon: ICONS.leaf },
+      { subject: '西医', sub: '解剖 · 药理 · 病理', tint: 'tint-blue', icon: ICONS.plus }
+    ];
 
     return `
-      <div class="hero hero-teal">
-        <div class="hero-title">实战背诵 · 记忆法真落地</div>
-        <div class="hero-sub">原文知识点 → 记忆法图文拆解 → 客观检测 → 艾宾浩斯间隔复习</div>
-        <div class="tool-grid">
-          <div class="tool-box" style="${ui.practiceTrack === 'k12' ? 'background:#fff;color:#0F766E' : ''}" onclick="MemoryApp.setPracticeTrack('k12')">
-            <div class="tool-box-title">中小学馆</div>
-            <div class="tool-box-sub">语文 / 英语 / 历史（V1 主打）</div>
-          </div>
-          <div class="tool-box" style="${ui.practiceTrack === 'adult' ? 'background:#fff;color:#0F766E' : ''}" onclick="MemoryApp.setPracticeTrack('adult')">
-            <div class="tool-box-title">成人考证</div>
-            <div class="tool-box-sub">考研 / 考公 / 中西医</div>
-          </div>
+      <div class="card row" style="padding:14px 16px">
+        <div>
+          <div style="font-size:15px;font-weight:700">今日待复习 ${totalDue} 条</div>
+          <div class="muted">艾宾浩斯间隔复习队列</div>
         </div>
+        <button class="btn btn-primary btn-sm" onclick="MemoryApp.startAllDuePractice()">去复习</button>
       </div>
-      ${subHtml}
-      ${listHtml}
+
+      <div class="group-label">中小学学科（V1 主打）</div>
+      <div class="tile-grid">
+        ${k12Tiles
+          .map(
+            (t) => `
+            <div class="tile ${t.tint}" onclick="MemoryApp.openPracticeSubject('k12', '${t.subject}')">
+              <div class="tile-icon">${t.icon}</div>
+              <div>
+                <div class="tile-title">${esc(t.subject)}</div>
+                <div class="tile-sub">${esc(t.sub)}</div>
+              </div>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
+
+      <div class="group-label">成人考证（V2 扩展）</div>
+      <div class="tile-grid">
+        ${adultTiles
+          .map(
+            (t) => `
+            <div class="tile ${t.tint}" onclick="MemoryApp.openPracticeSubject('adult', '${t.subject}')">
+              <div class="tile-icon">${t.icon}</div>
+              <div>
+                <div class="tile-title">${esc(t.subject)}</div>
+                <div class="tile-sub">${esc(t.sub)}</div>
+              </div>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
     `;
   }
 
-  function setPracticeTrack(t) {
-    ui.practiceTrack = t;
-    ui.practiceSubject = '全部';
-    render();
+  function openPracticeSubject(track, subject) {
+    ui.practiceTrack = track;
+    ui.practiceSubject = subject;
+    pushView('practiceList');
   }
 
-  function setPracticeSubject(s) {
-    ui.practiceSubject = s;
-    render();
+  function startAllDuePractice() {
+    if (!PracticeData.length) return;
+    const srsMap = Store.getProgress().srsMap || {};
+    const firstDue = PracticeData.find((c) => SRS.isDue(srsMap[c.id])) || PracticeData[0];
+    ui.studyView = {
+      cards: PracticeData.slice(),
+      idx: Math.max(0, PracticeData.findIndex((c) => c.id === firstDue.id)),
+      step: 'learn',
+      chosen: '',
+      answered: false,
+      isRight: false,
+      nextLabel: ''
+    };
+    pushView('practiceStudy');
+  }
+
+  function renderPracticeList() {
+    const progress = Store.getProgress();
+    const srsMap = progress.srsMap || {};
+    const cards = getCurrentPracticePool();
+
+    if (!cards.length) {
+      return `
+        <div class="card" style="text-align:center;padding:34px 18px">
+          <div style="font-weight:700;font-size:16px;margin-bottom:6px">${esc(ui.practiceSubject)}题库筹备中</div>
+          <div class="muted">后期在电脑端后台用 Excel / CSV 一键批量导入后，此处会自动展示全部拆解卡片与客观检测题。</div>
+        </div>
+      `;
+    }
+
+    const dueCount = cards.filter((c) => SRS.isDue(srsMap[c.id])).length;
+    return `
+      <div class="card row">
+        <div>
+          <div style="font-size:15px;font-weight:700">待复习 ${dueCount} / 共 ${cards.length} 条</div>
+          <div class="muted">点击任意卡片开始拆解与客观检测</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="MemoryApp.startPracticeBatch()">开始背诵</button>
+      </div>
+      ${cards
+        .map((c) => {
+          const st = srsMap[c.id];
+          const srsText = st ? `Lv.${st.level} · ${SRS.formatNext(st.nextReviewAt)}` : '新知识点';
+          return `
+            <div class="card" style="cursor:pointer" onclick="MemoryApp.openPracticeCard('${c.id}')">
+              <div class="row" style="margin-bottom:6px">
+                <span class="tag tag-gold">${esc(c.methodType)}</span>
+                <span style="font-size:12px;color:var(--teal);font-weight:600">${srsText}</span>
+              </div>
+              <div style="font-size:16px;font-weight:700;margin-bottom:4px">${esc(c.front)}</div>
+              <div class="muted">${esc(c.detail)}</div>
+            </div>
+          `;
+        })
+        .join('')}
+    `;
   }
 
   function getCurrentPracticePool() {
@@ -1281,7 +1382,7 @@ window.MemoryApp = (function () {
     const vipDate = vipActive ? new Date(p.vipExpireAt).toISOString().slice(0, 10) : '';
 
     return `
-      <div class="hero">
+      <div class="hero hero-dark">
         <div class="hero-title">记忆训练者</div>
         <div class="hero-sub">${vipActive ? '全站 VIP 有效至 ' + vipDate : '独立网站体验版（本地自动保存全部学习与编码记录）'}</div>
       </div>
@@ -1347,7 +1448,7 @@ window.MemoryApp = (function () {
   return {
     switchTab,
     goBack,
-    setCourseTrack,
+    openCourseTrack,
     openCourse,
     selectLesson,
     answerLessonQuiz,
@@ -1371,8 +1472,8 @@ window.MemoryApp = (function () {
     addPalace,
     addLocus,
     editLocus,
-    setPracticeTrack,
-    setPracticeSubject,
+    openPracticeSubject,
+    startAllDuePractice,
     startPracticeBatch,
     openPracticeCard,
     goStudyQuiz,

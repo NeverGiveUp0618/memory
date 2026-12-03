@@ -7,7 +7,7 @@ window.MemoryApp = (function () {
   const PracticeData = window.MEMORY_PRACTICE_DATA;
 
   const ui = {
-    tab: 'courses',
+    tab: 'plan',
     stack: [],
     courseTrack: '',
     practiceTrack: 'k12',
@@ -83,7 +83,10 @@ window.MemoryApp = (function () {
     const top = ui.stack[ui.stack.length - 1];
 
     if (!top) {
-      if (ui.tab === 'courses') {
+      if (ui.tab === 'plan') {
+        setHeader('项目方案', false);
+        container.innerHTML = renderPlanHome();
+      } else if (ui.tab === 'courses') {
         setHeader('记忆法课程', false);
         container.innerHTML = renderCoursesHome();
       } else if (ui.tab === 'arena') {
@@ -115,6 +118,86 @@ window.MemoryApp = (function () {
       setHeader('拆解记忆与检测', true);
       container.innerHTML = renderPracticeStudy();
     }
+  }
+
+  /* ==================== 0. 项目方案（沟通定稿用，后期可删） ==================== */
+  function renderPlanHome() {
+    const plan = window.MEMORY_PLAN_DATA;
+    if (!plan) return '<div class="card">方案加载中</div>';
+
+    const loopHtml = plan.positioning.loop
+      .map((s, idx) => `<div class="loop-step">${idx + 1}. ${esc(s)}</div>`)
+      .join('');
+
+    const dualHtml = plan.dualTrack
+      .map(
+        (t) => `
+        <div class="card">
+          <div class="row" style="margin-bottom:6px">
+            <strong style="font-size:16px">${esc(t.name)}</strong>
+            <span class="tag tag-gold">${esc(t.badge)}</span>
+          </div>
+          <ul class="plan-ul">
+            ${t.points.map((p) => `<li>${esc(p)}</li>`).join('')}
+          </ul>
+        </div>
+      `
+      )
+      .join('');
+
+    const roadHtml = plan.roadmap
+      .map(
+        (r) => `
+        <div class="phase-row">
+          <div style="font-weight:700;color:var(--primary)">${esc(r.phase)} · ${esc(r.title)}</div>
+          <div class="muted" style="margin-top:4px;color:#334155">${esc(r.desc)}</div>
+        </div>
+      `
+      )
+      .join('');
+
+    const decHtml = plan.decisions
+      .map(
+        (d, idx) => `
+        <div class="decision-item">
+          <span class="decision-num">${idx + 1}</span>
+          <span>${esc(d)}</span>
+        </div>
+      `
+      )
+      .join('');
+
+    return `
+      <div class="hero">
+        <div class="row" style="margin-bottom:6px">
+          <span class="tag" style="background:rgba(255,255,255,0.18);color:#fff">${esc(plan.version)}</span>
+          <span style="font-size:12px;opacity:0.85">沟通定稿后可移除本菜单</span>
+        </div>
+        <div class="hero-title">${esc(plan.positioning.oneLiner)}</div>
+        <div class="hero-sub">${esc(plan.positioning.audience)}</div>
+        <div class="loop-grid">${loopHtml}</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px">
+          <div class="section-title" style="margin:0">全局框架思维导图</div>
+          <span class="muted">手机可左右滑动查看</span>
+        </div>
+        <div class="mindmap-wrap">${plan.mindmapSvg}</div>
+      </div>
+
+      ${dualHtml}
+
+      <div class="card">
+        <div class="section-title">三阶段演进与商业化路线</div>
+        ${roadHtml}
+      </div>
+
+      <div class="card">
+        <div class="section-title">待沟通拍板事项</div>
+        ${decHtml}
+      </div>
+    `;
   }
 
   /* ==================== 1. 课程模块 ==================== */

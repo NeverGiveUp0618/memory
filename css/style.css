@@ -447,7 +447,7 @@ html, body {
   max-width: 520px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .tab-btn {
@@ -503,4 +503,76 @@ html, body {
 
 .toast.show {
   opacity: 1;
+}
+
+/* 项目方案页专用样式 */
+.loop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.loop-step {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mindmap-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #F8FAFC;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.plan-ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #334155;
+  font-size: 14px;
+}
+
+.plan-ul li {
+  margin-bottom: 6px;
+}
+
+.phase-row {
+  padding: 10px 12px;
+  background: #F8FAFC;
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.decision-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  color: #78350F;
+}
+
+.decision-num {
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
 }

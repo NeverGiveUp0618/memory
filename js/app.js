@@ -77,9 +77,6 @@ window.MemoryApp = (function () {
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === ui.tab && ui.stack.length === 0);
     });
-    document.querySelectorAll('.desktop-nav-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.tab === ui.tab);
-    });
   }
 
   function switchTab(tab) {

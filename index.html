@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#F5F5F7" />
   <title>记忆大师 · 竞技与实战记忆训练</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./css/style.css?v=9" />
+  <link rel="stylesheet" href="./css/style.css?v=10" />
 </head>
 <body>
   <header class="topbar">
@@ -18,7 +18,12 @@
         </button>
         <div id="topbar-title" class="topbar-title">项目方案</div>
       </div>
-      <div id="topbar-right"></div>
+      <div id="topbar-right">
+        <button class="theme-pill" onclick="MemoryApp.openThemePicker()">
+          <span class="theme-dot"></span>
+          <span id="theme-pill-label">主题</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -61,15 +66,25 @@
     </div>
   </nav>
 
+  <div id="theme-mask" class="theme-mask" onclick="MemoryApp.closeThemePicker()">
+    <div class="theme-sheet" onclick="event.stopPropagation()">
+      <div class="row">
+        <strong style="font-size:16px">选择主题风格（10 种）</strong>
+        <button class="btn btn-outline btn-sm" onclick="MemoryApp.closeThemePicker()">完成</button>
+      </div>
+      <div id="theme-grid" class="theme-grid"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
-  <script src="./data/plan.js?v=9"></script>
-  <script src="./data/codes.js?v=9"></script>
-  <script src="./data/courses.js?v=9"></script>
-  <script src="./data/practice.js?v=9"></script>
-  <script src="./js/srs.js?v=9"></script>
-  <script src="./js/store.js?v=9"></script>
-  <script src="./js/app.js?v=9"></script>
+  <script src="./data/plan.js?v=10"></script>
+  <script src="./data/codes.js?v=10"></script>
+  <script src="./data/courses.js?v=10"></script>
+  <script src="./data/practice.js?v=10"></script>
+  <script src="./js/srs.js?v=10"></script>
+  <script src="./js/store.js?v=10"></script>
+  <script src="./js/app.js?v=10"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', function () {

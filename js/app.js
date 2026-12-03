@@ -214,36 +214,36 @@ window.MemoryApp = (function () {
       `;
     } else if (ui.planSeg === 'advantages') {
       const groups = ['产品与壁垒', '流量与获客', '变现与自由'];
-      const chevron = '<svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
 
       let globalIdx = 0;
       const groupsHtml = groups
         .map((g) => {
           const items = plan.advantages.filter((a) => a.group === g);
-          const rows = items
+          const cards = items
             .map((a) => {
-              const idx = globalIdx++;
-              const isOpen = ui.openAdvIdx === idx;
+              const idx = ++globalIdx;
+              const lines = String(a.desc || '')
+                .split('\n')
+                .filter(Boolean)
+                .map((line) => `<div class="adv-line">${esc(line)}</div>`)
+                .join('');
               return `
-                <div class="acc-item ${isOpen ? 'open' : ''}" onclick="MemoryApp.toggleAdv(${idx})">
-                  <div class="acc-head">
-                    <div>
-                      <div class="acc-title">${idx + 1}. ${esc(a.title)}</div>
-                      <div class="acc-short">${esc(a.short)}</div>
-                    </div>
-                    ${chevron}
+                <div class="adv-card">
+                  <div class="adv-card-head">
+                    <div class="adv-card-title">${idx}. ${esc(a.title)}</div>
+                    <span class="tag" style="margin-right:0">${esc(a.tag)}</span>
                   </div>
-                  ${isOpen ? `<div class="acc-detail">${esc(a.desc)}</div>` : ''}
+                  <div class="adv-card-lines">${lines}</div>
                 </div>
               `;
             })
             .join('');
-          return `<div class="group-label">${esc(g)}</div><div class="acc-list">${rows}</div>`;
+          return `<div class="group-label">${esc(g)}</div>${cards}`;
         })
         .join('');
 
       body = `
-        <div class="page-lead">一句话快速扫读，点击任意一条展开详细说明</div>
+        <div class="page-lead">按产品、流量、变现三大维度分点直出，无需点击展开</div>
         ${groupsHtml}
       `;
     } else if (ui.planSeg === 'money') {
@@ -1493,11 +1493,82 @@ window.MemoryApp = (function () {
     if (res.ok) render();
   }
 
-  document.addEventListener('DOMContentLoaded', render);
+  const THEMES = [
+    { key: 'apple-light', name: '苹果经典白', desc: '纯净浅灰 + 苹果蓝', bg: '#F5F5F7', accent: '#0071E3' },
+    { key: 'apple-dark', name: '苹果深空黑', desc: '深邃暗黑 + 亮蓝', bg: '#1C1C1E', accent: '#0A84FF' },
+    { key: 'warm-paper', name: '暖白纸感', desc: '护眼米白 + 暖棕', bg: '#FBF8F1', accent: '#8B5E34' },
+    { key: 'forest', name: '森林松绿', desc: '清浅绿底 + 墨绿', bg: '#F2F7F4', accent: '#1B6B4A' },
+    { key: 'lavender', name: '星光薰衣草', desc: '淡雅紫白 + 堇紫', bg: '#F6F4FB', accent: '#6D28D9' },
+    { key: 'midnight', name: '深海午夜', desc: '深蓝夜色 + 冰蓝', bg: '#0B132B', accent: '#38BDF8' },
+    { key: 'mono', name: '极简黑白', desc: '冷灰底 + 纯黑字', bg: '#F4F4F5', accent: '#111111' },
+    { key: 'coral', name: '珊瑚暖阳', desc: '轻盈暖粉 + 珊瑚红', bg: '#FFF7F8', accent: '#E11D48' },
+    { key: 'celadon', name: '青瓷茶韵', desc: '淡青雅底 + 黛青', bg: '#F1F6F6', accent: '#0F766E' },
+    { key: 'titanium', name: '钛金属灰', desc: 'Pro 商务冷灰', bg: '#EAECEF', accent: '#334155' }
+  ];
+
+  let currentTheme = localStorage.getItem('memweb_theme_v1') || 'apple-light';
+
+  function applyTheme(key, save) {
+    const valid = THEMES.find((t) => t.key === key) || THEMES[0];
+    currentTheme = valid.key;
+    if (valid.key === 'apple-light') {
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', valid.key);
+    }
+    const label = document.getElementById('theme-pill-label');
+    if (label) label.textContent = valid.name;
+    if (save) {
+      localStorage.setItem('memweb_theme_v1', valid.key);
+      toast(`已切换：${valid.name}`);
+    }
+    renderThemeGrid();
+  }
+
+  function renderThemeGrid() {
+    const grid = document.getElementById('theme-grid');
+    if (!grid) return;
+    grid.innerHTML = THEMES.map(
+      (t) => `
+        <button class="theme-opt ${currentTheme === t.key ? 'active' : ''}" onclick="MemoryApp.selectTheme('${t.key}')">
+          <span class="theme-swatch" style="background:${t.bg}">
+            <span class="theme-swatch-accent" style="background:${t.accent}"></span>
+          </span>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;color:var(--text)">${esc(t.name)}</div>
+            <div style="font-size:11px;color:var(--muted)">${esc(t.desc)}</div>
+          </div>
+        </button>
+      `
+    ).join('');
+  }
+
+  function openThemePicker() {
+    renderThemeGrid();
+    const mask = document.getElementById('theme-mask');
+    if (mask) mask.classList.add('open');
+  }
+
+  function closeThemePicker() {
+    const mask = document.getElementById('theme-mask');
+    if (mask) mask.classList.remove('open');
+  }
+
+  function selectTheme(key) {
+    applyTheme(key, true);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    applyTheme(currentTheme, false);
+    render();
+  });
 
   return {
     switchTab,
     goBack,
+    openThemePicker,
+    closeThemePicker,
+    selectTheme,
     setPlanSeg,
     toggleAdv,
     openCourseTrack,

@@ -6,6 +6,8 @@ window.MemoryApp = (function () {
   const CoursesData = window.MEMORY_COURSES_DATA;
   const PracticeData = window.MEMORY_PRACTICE_DATA;
 
+  const PLAN_ONLY_MODE = true; // 仅展示项目方案页，其他模块代码保留，后期改 false 即可恢复
+
   const ui = {
     tab: 'plan',
     stack: [],
@@ -56,6 +58,7 @@ window.MemoryApp = (function () {
   }
 
   function switchTab(tab) {
+    if (PLAN_ONLY_MODE) return;
     clearTimers();
     ui.tab = tab;
     ui.stack = [];
@@ -80,6 +83,11 @@ window.MemoryApp = (function () {
   function render() {
     updateTabBar();
     const container = document.getElementById('main-view');
+    if (PLAN_ONLY_MODE) {
+      setHeader('记忆大师 · 项目方案', false);
+      container.innerHTML = renderPlanHome();
+      return;
+    }
     const top = ui.stack[ui.stack.length - 1];
 
     if (!top) {
@@ -196,7 +204,7 @@ window.MemoryApp = (function () {
       <div class="hero">
         <div class="row" style="margin-bottom:8px">
           <span class="tag" style="background:rgba(255,255,255,0.18);color:#fff">${esc(plan.version)}</span>
-          <span style="font-size:12px;opacity:0.85">方案定稿后可移除本菜单</span>
+          <span style="font-size:12px;opacity:0.85">合作交流预览版</span>
         </div>
         <div class="hero-title">${esc(plan.prefix.headline)}</div>
         <div class="hero-sub" style="opacity:0.96;font-size:14px;line-height:1.65">${esc(plan.prefix.summary)}</div>

@@ -1,13 +1,20 @@
-/* Apple 极简官方风主题：纯白卡片 + #F5F5F7 浅灰底 + #1D1D1F 炭黑字 + 唯一 Apple Blue (#0071E3) 强调 */
+/* 默认主题：1. 苹果极简白（Apple Clean） */
 :root {
   --primary: #0071E3;
-  --primary-soft: rgba(0, 113, 227, 0.08);
+  --primary-soft: rgba(0, 113, 227, 0.09);
   --ok: #1D8F4E;
   --ok-soft: #ECFDF3;
   --bad: #D92D20;
   --bad-soft: #FEF3F2;
   --bg: #F5F5F7;
+  --bg-image: none;
   --card: #FFFFFF;
+  --card-backdrop: none;
+  --card-border: 1px solid rgba(0, 0, 0, 0.04);
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  --radius-card: 20px;
+  --radius-btn: 999px;
+  --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
   --surface: #F5F5F7;
   --seg-bg: #E8E8ED;
   --topbar-bg: rgba(245, 245, 247, 0.82);
@@ -21,12 +28,14 @@
   --muted: #6E6E73;
 }
 
-/* 10 套精选主题变量 */
+/* 2. 苹果深空暗黑（Apple Dark） */
 [data-theme="apple-dark"] {
   --primary: #0A84FF;
   --primary-soft: rgba(10, 132, 255, 0.18);
   --bg: #000000;
   --card: #1C1C1E;
+  --card-border: 1px solid rgba(255, 255, 255, 0.09);
+  --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   --surface: #2C2C2E;
   --seg-bg: #2C2C2E;
   --topbar-bg: rgba(28, 28, 30, 0.82);
@@ -40,148 +49,193 @@
   --muted: #8E8E93;
 }
 
-[data-theme="warm-paper"] {
-  --primary: #8B5E34;
-  --primary-soft: rgba(139, 94, 52, 0.1);
-  --bg: #FBF8F1;
+/* 3. 新粗野主义（Neo-Brutalism 潮流硬边漫画风） */
+[data-theme="brutalism"] {
+  --primary: #FF5722;
+  --primary-soft: #FFE066;
+  --bg: #FFFBEB;
   --card: #FFFFFF;
-  --surface: #F4EFE4;
-  --seg-bg: #ECE5D5;
-  --topbar-bg: rgba(251, 248, 241, 0.85);
-  --tabbar-bg: rgba(255, 255, 255, 0.9);
-  --tab-icon-bg: #F4EFE4;
-  --tab-icon-color: #7C6A58;
-  --hero-bg: linear-gradient(135deg, #4A3728 0%, #6B4F38 100%);
-  --border: rgba(107, 79, 56, 0.1);
-  --text: #2C221A;
-  --text-sec: #544437;
-  --muted: #857463;
+  --card-border: 2.5px solid #111111;
+  --card-shadow: 4px 4px 0 #111111;
+  --radius-card: 8px;
+  --radius-btn: 8px;
+  --surface: #FEF3C7;
+  --seg-bg: #FDE68A;
+  --topbar-bg: #FFFBEB;
+  --tabbar-bg: #FFFFFF;
+  --tab-icon-bg: #FFE066;
+  --tab-icon-color: #111111;
+  --hero-bg: #111111;
+  --border: #111111;
+  --text: #111111;
+  --text-sec: #222222;
+  --muted: #525252;
 }
 
-[data-theme="forest"] {
-  --primary: #1B6B4A;
-  --primary-soft: rgba(27, 107, 74, 0.1);
-  --bg: #F2F7F4;
-  --card: #FFFFFF;
-  --surface: #E7F1EC;
-  --seg-bg: #DCEAE2;
-  --topbar-bg: rgba(242, 247, 244, 0.85);
-  --tabbar-bg: rgba(255, 255, 255, 0.9);
-  --tab-icon-bg: #E7F1EC;
-  --tab-icon-color: #4D6B5E;
-  --hero-bg: linear-gradient(135deg, #123D2B 0%, #1B6B4A 100%);
-  --border: rgba(27, 107, 74, 0.09);
-  --text: #13261E;
-  --text-sec: #344D42;
-  --muted: #647C71;
+/* 4. 液态毛玻璃（Glassmorphism 炫彩通透风） */
+[data-theme="glass"] {
+  --primary: #4F46E5;
+  --primary-soft: rgba(79, 70, 229, 0.14);
+  --bg: #E0E7FF;
+  --bg-image: radial-gradient(circle at 15% 15%, #C7D2FE 0%, transparent 45%), radial-gradient(circle at 85% 25%, #FBCFE8 0%, transparent 45%), radial-gradient(circle at 50% 85%, #BAE6FD 0%, transparent 50%);
+  --card: rgba(255, 255, 255, 0.62);
+  --card-backdrop: blur(22px) saturate(160%);
+  --card-border: 1px solid rgba(255, 255, 255, 0.75);
+  --card-shadow: 0 8px 28px rgba(79, 70, 229, 0.08);
+  --radius-card: 22px;
+  --radius-btn: 14px;
+  --surface: rgba(255, 255, 255, 0.55);
+  --seg-bg: rgba(255, 255, 255, 0.5);
+  --topbar-bg: rgba(255, 255, 255, 0.58);
+  --tabbar-bg: rgba(255, 255, 255, 0.68);
+  --tab-icon-bg: rgba(255, 255, 255, 0.72);
+  --tab-icon-color: #4338CA;
+  --hero-bg: linear-gradient(135deg, rgba(79, 70, 229, 0.9) 0%, rgba(124, 58, 237, 0.88) 100%);
+  --border: rgba(255, 255, 255, 0.65);
+  --text: #1E1B4B;
+  --text-sec: #3730A3;
+  --muted: #6366F1;
 }
 
-[data-theme="lavender"] {
-  --primary: #6D28D9;
-  --primary-soft: rgba(109, 40, 217, 0.1);
-  --bg: #F6F4FB;
-  --card: #FFFFFF;
-  --surface: #EDE9F7;
-  --seg-bg: #E4DEF3;
-  --topbar-bg: rgba(246, 244, 251, 0.85);
-  --tabbar-bg: rgba(255, 255, 255, 0.9);
-  --tab-icon-bg: #EDE9F7;
-  --tab-icon-color: #6B5B8A;
-  --hero-bg: linear-gradient(135deg, #3B1D6E 0%, #5B21B6 100%);
-  --border: rgba(109, 40, 217, 0.08);
-  --text: #1F1633;
-  --text-sec: #44385C;
-  --muted: #766B8C;
-}
-
-[data-theme="midnight"] {
-  --primary: #38BDF8;
-  --primary-soft: rgba(56, 189, 248, 0.16);
-  --bg: #0B132B;
-  --card: #16213E;
-  --surface: #1F2D4D;
-  --seg-bg: #1F2D4D;
-  --topbar-bg: rgba(11, 19, 43, 0.85);
-  --tabbar-bg: rgba(22, 33, 62, 0.92);
-  --tab-icon-bg: #1F2D4D;
-  --tab-icon-color: #94A3B8;
-  --hero-bg: linear-gradient(135deg, #1B2A4E 0%, #0F172A 100%);
-  --border: rgba(148, 163, 184, 0.14);
-  --text: #F1F5F9;
-  --text-sec: #CBD5E1;
-  --muted: #94A3B8;
-}
-
-[data-theme="mono"] {
-  --primary: #111111;
-  --primary-soft: rgba(17, 17, 17, 0.08);
-  --bg: #F4F4F5;
-  --card: #FFFFFF;
-  --surface: #EAEAEF;
-  --seg-bg: #E4E4E7;
-  --topbar-bg: rgba(244, 244, 245, 0.85);
-  --tabbar-bg: rgba(255, 255, 255, 0.92);
-  --tab-icon-bg: #EAEAEF;
-  --tab-icon-color: #52525B;
-  --hero-bg: linear-gradient(180deg, #111111 0%, #27272A 100%);
-  --border: rgba(0, 0, 0, 0.08);
-  --text: #09090B;
-  --text-sec: #3F3F46;
-  --muted: #71717A;
-}
-
-[data-theme="coral"] {
-  --primary: #E11D48;
-  --primary-soft: rgba(225, 29, 72, 0.09);
-  --bg: #FFF7F8;
-  --card: #FFFFFF;
-  --surface: #FCECEF;
-  --seg-bg: #F8DFE4;
-  --topbar-bg: rgba(255, 247, 248, 0.86);
-  --tabbar-bg: rgba(255, 255, 255, 0.92);
-  --tab-icon-bg: #FCECEF;
-  --tab-icon-color: #9F4A5C;
-  --hero-bg: linear-gradient(135deg, #881337 0%, #BE123C 100%);
-  --border: rgba(225, 29, 72, 0.08);
-  --text: #271318;
-  --text-sec: #59353E;
-  --muted: #8A656E;
-}
-
-[data-theme="celadon"] {
-  --primary: #0F766E;
-  --primary-soft: rgba(15, 118, 110, 0.1);
-  --bg: #F1F6F6;
-  --card: #FFFFFF;
-  --surface: #E4EEEE;
-  --seg-bg: #D7E6E6;
-  --topbar-bg: rgba(241, 246, 246, 0.86);
-  --tabbar-bg: rgba(255, 255, 255, 0.92);
-  --tab-icon-bg: #E4EEEE;
-  --tab-icon-color: #486B68;
-  --hero-bg: linear-gradient(135deg, #134E4A 0%, #0F766E 100%);
-  --border: rgba(15, 118, 110, 0.09);
-  --text: #132927;
-  --text-sec: #334E4C;
-  --muted: #627D7B;
-}
-
-[data-theme="titanium"] {
-  --primary: #334155;
-  --primary-soft: rgba(51, 65, 85, 0.1);
-  --bg: #EAECEF;
-  --card: #F8F9FA;
-  --surface: #E2E5EA;
-  --seg-bg: #D8DCE3;
-  --topbar-bg: rgba(234, 236, 239, 0.86);
-  --tabbar-bg: rgba(248, 249, 250, 0.92);
-  --tab-icon-bg: #E2E5EA;
+/* 5. 新拟态（Neumorphism 物理浮雕软塑风） */
+[data-theme="neumorphism"] {
+  --primary: #2563EB;
+  --primary-soft: rgba(37, 99, 235, 0.12);
+  --bg: #E6EAF0;
+  --card: #E6EAF0;
+  --card-border: 1px solid rgba(255, 255, 255, 0.5);
+  --card-shadow: 7px 7px 14px #C5CBD4, -7px -7px 14px #FFFFFF;
+  --radius-card: 20px;
+  --radius-btn: 14px;
+  --surface: #DCE2EA;
+  --seg-bg: #DCE2EA;
+  --topbar-bg: rgba(230, 234, 240, 0.92);
+  --tabbar-bg: rgba(230, 234, 240, 0.96);
+  --tab-icon-bg: #E6EAF0;
   --tab-icon-color: #475569;
-  --hero-bg: linear-gradient(135deg, #1E293B 0%, #334155 100%);
-  --border: rgba(30, 41, 59, 0.09);
-  --text: #0F172A;
+  --hero-bg: linear-gradient(135deg, #334155 0%, #475569 100%);
+  --border: rgba(148, 163, 184, 0.25);
+  --text: #1E293B;
   --text-sec: #334155;
   --muted: #64748B;
+}
+
+/* 6. 国风宣纸书卷（东方宋体书册风） */
+[data-theme="guofeng"] {
+  --primary: #9E2A2B;
+  --primary-soft: rgba(158, 42, 43, 0.1);
+  --bg: #F5EFE2;
+  --card: #FBF8F1;
+  --card-border: 1px solid #D8CBB8;
+  --card-shadow: none;
+  --radius-card: 4px;
+  --radius-btn: 4px;
+  --font-main: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  --surface: #EFE7D6;
+  --seg-bg: #E6DBC6;
+  --topbar-bg: rgba(245, 239, 226, 0.94);
+  --tabbar-bg: rgba(251, 248, 241, 0.96);
+  --tab-icon-bg: #EFE7D6;
+  --tab-icon-color: #6B5344;
+  --hero-bg: linear-gradient(135deg, #2D241E 0%, #4A382E 100%);
+  --border: #D8CBB8;
+  --text: #261E18;
+  --text-sec: #4A3D33;
+  --muted: #7D6D5E;
+}
+
+/* 7. 赛博霓虹（Cyberpunk 科技电竞风） */
+[data-theme="cyberpunk"] {
+  --primary: #00F0FF;
+  --primary-soft: rgba(0, 240, 255, 0.15);
+  --bg: #070B14;
+  --bg-image: radial-gradient(circle at 80% 10%, rgba(255, 42, 133, 0.15) 0%, transparent 40%), radial-gradient(circle at 10% 80%, rgba(0, 240, 255, 0.12) 0%, transparent 40%);
+  --card: #0F172A;
+  --card-border: 1px solid rgba(0, 240, 255, 0.35);
+  --card-shadow: 0 0 16px rgba(0, 240, 255, 0.12);
+  --radius-card: 6px;
+  --radius-btn: 4px;
+  --font-main: "SF Mono", ui-monospace, Menlo, "PingFang SC", monospace;
+  --surface: #162038;
+  --seg-bg: #162038;
+  --topbar-bg: rgba(7, 11, 20, 0.88);
+  --tabbar-bg: rgba(15, 23, 42, 0.95);
+  --tab-icon-bg: #162038;
+  --tab-icon-color: #00F0FF;
+  --hero-bg: linear-gradient(135deg, #111936 0%, #261238 100%);
+  --border: rgba(0, 240, 255, 0.28);
+  --text: #E2F8FF;
+  --text-sec: #A5D8EA;
+  --muted: #6487A3;
+}
+
+/* 8. 瑞士网格杂志（Swiss Editorial 极简报刊风） */
+[data-theme="swiss"] {
+  --primary: #E60012;
+  --primary-soft: rgba(230, 0, 18, 0.08);
+  --bg: #FFFFFF;
+  --card: #FFFFFF;
+  --card-border: 1px solid #111111;
+  --card-shadow: none;
+  --radius-card: 0px;
+  --radius-btn: 0px;
+  --surface: #F4F4F4;
+  --seg-bg: #EAEAEA;
+  --topbar-bg: #FFFFFF;
+  --tabbar-bg: #FFFFFF;
+  --tab-icon-bg: #F4F4F4;
+  --tab-icon-color: #111111;
+  --hero-bg: #111111;
+  --border: #111111;
+  --text: #111111;
+  --text-sec: #333333;
+  --muted: #666666;
+}
+
+/* 9. 治愈手账暖卡（Warm Journal 软萌手账风） */
+[data-theme="journal"] {
+  --primary: #C46D3B;
+  --primary-soft: rgba(196, 109, 59, 0.12);
+  --bg: #FAF3EB;
+  --card: #FFFDF9;
+  --card-border: 1.5px dashed #DEC4AA;
+  --card-shadow: 0 4px 14px rgba(196, 109, 59, 0.06);
+  --radius-card: 26px;
+  --radius-btn: 20px;
+  --surface: #F4E9DC;
+  --seg-bg: #ECDDCC;
+  --topbar-bg: rgba(250, 243, 235, 0.9);
+  --tabbar-bg: rgba(255, 253, 249, 0.94);
+  --tab-icon-bg: #F4E9DC;
+  --tab-icon-color: #8F5B3C;
+  --hero-bg: linear-gradient(135deg, #8C4E2C 0%, #C46D3B 100%);
+  --border: #DEC4AA;
+  --text: #3A2618;
+  --text-sec: #614330;
+  --muted: #937460;
+}
+
+/* 10. 商务黑金（Luxury Gold 高端私享风） */
+[data-theme="luxury"] {
+  --primary: #D4AF37;
+  --primary-soft: rgba(212, 175, 55, 0.15);
+  --bg: #101012;
+  --card: #18181C;
+  --card-border: 1px solid rgba(212, 175, 55, 0.32);
+  --card-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  --radius-card: 14px;
+  --radius-btn: 10px;
+  --surface: #222228;
+  --seg-bg: #222228;
+  --topbar-bg: rgba(16, 16, 18, 0.9);
+  --tabbar-bg: rgba(24, 24, 28, 0.95);
+  --tab-icon-bg: #222228;
+  --tab-icon-color: #C5A446;
+  --hero-bg: linear-gradient(135deg, #1E1A12 0%, #2E2616 100%);
+  --border: rgba(212, 175, 55, 0.24);
+  --text: #F7F1E1;
+  --text-sec: #D5CBB3;
+  --muted: #9B9079;
 }
 
 * {
@@ -192,9 +246,11 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-image);
+  background-attachment: fixed;
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+  font-family: var(--font-main);
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -205,7 +261,7 @@ html, body {
   margin: 0 auto;
   min-height: 100vh;
   padding-bottom: 92px;
-  background: var(--bg);
+  background: transparent;
 }
 
 @media (min-width: 521px) {
@@ -306,10 +362,12 @@ html, body {
 
 .tile {
   background: var(--card);
-  border-radius: 20px;
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border-radius: var(--radius-card);
   padding: 18px 16px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -375,21 +433,23 @@ html, body {
 /* 通用纯白卡片 */
 .card {
   background: var(--card);
-  border-radius: 20px;
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border-radius: var(--radius-card);
   padding: 20px 18px;
   margin-bottom: 14px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
 }
 
 .hero {
   background: var(--card);
   color: var(--text);
-  border-radius: 22px;
+  border-radius: var(--radius-card);
   padding: 24px 20px;
   margin-bottom: 14px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
 }
 
 .hero-dark {
@@ -453,12 +513,27 @@ html, body {
   display: inline-block;
   width: 100%;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-btn);
   padding: 12px 18px;
   font-size: 15px;
   font-weight: 600;
   text-align: center;
   cursor: pointer;
+}
+
+[data-theme="brutalism"] .btn-primary,
+[data-theme="brutalism"] .btn-accent {
+  border: 2px solid #111111;
+  box-shadow: 3px 3px 0 #111111;
+}
+
+[data-theme="cyberpunk"] .btn-primary {
+  color: #070B14;
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+}
+
+[data-theme="luxury"] .btn-primary {
+  color: #101012;
 }
 
 .btn-primary {
@@ -639,11 +714,13 @@ html, body {
 
 .stat-card, .kpi-box {
   background: var(--card);
-  border-radius: 16px;
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border-radius: var(--radius-card);
   padding: 14px 8px;
   text-align: center;
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
 }
 
 .stat-val, .kpi-num {
@@ -771,11 +848,13 @@ html, body {
 /* 12大优势：直接展开的纯白/暗色适配分点卡片 */
 .adv-card {
   background: var(--card);
-  border-radius: 18px;
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border-radius: var(--radius-card);
   padding: 16px 18px;
   margin-bottom: 12px;
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
 }
 
 .adv-card-head {
@@ -811,11 +890,13 @@ html, body {
   gap: 14px;
   align-items: flex-start;
   background: var(--card);
-  border-radius: 18px;
+  backdrop-filter: var(--card-backdrop);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  border-radius: var(--radius-card);
   padding: 18px;
   margin-bottom: 12px;
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
 }
 
 .money-step {

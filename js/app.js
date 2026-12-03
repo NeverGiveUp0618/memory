@@ -6,9 +6,6 @@ window.MemoryApp = (function () {
   const CoursesData = window.MEMORY_COURSES_DATA;
   const PracticeData = window.MEMORY_PRACTICE_DATA;
 
-  const PLAN_ONLY_MODE = false; // 默认开启全部 5 个菜单（项目方案 + 课程/竞技/实战/我的）
-
-  // 极简自绘 SVG 图标库（苹果风线条，零 emoji）
   const ICONS = {
     book: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
     grad: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
@@ -26,9 +23,7 @@ window.MemoryApp = (function () {
   };
 
   const ui = {
-    tab: 'plan',
-    planSeg: 'overview', // overview | advantages | money | blueprint
-    openAdvIdx: -1,
+    tab: 'home',
     stack: [],
     courseStageKey: '',
     courseSubjectKey: '',
@@ -81,7 +76,6 @@ window.MemoryApp = (function () {
   }
 
   function switchTab(tab) {
-    if (PLAN_ONLY_MODE) return;
     clearTimers();
     ui.tab = tab;
     ui.stack = [];
@@ -139,18 +133,10 @@ window.MemoryApp = (function () {
   function render() {
     updateTabBar();
     const container = document.getElementById('main-view');
-    if (PLAN_ONLY_MODE) {
-      setHeader('记忆大师 · 项目方案', false);
-      container.innerHTML = renderPlanHome();
-      return;
-    }
     const top = ui.stack[ui.stack.length - 1];
 
     if (!top) {
-      if (ui.tab === 'plan') {
-        setHeader('项目方案', false);
-        container.innerHTML = renderPlanHome();
-      } else if (ui.tab === 'home') {
+      if (ui.tab === 'home') {
         setHeader('学习首页', false);
         container.innerHTML = renderHomeDashboard();
       } else if (ui.tab === 'courses') {

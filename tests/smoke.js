@@ -28,20 +28,11 @@ const sandbox = vm.createContext({
 });
 sandbox.window = sandbox;
 
-loadInSandbox('data/plan.js', sandbox);
 loadInSandbox('data/codes.js', sandbox);
 loadInSandbox('data/courses.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
-
-// 0. 校验项目方案、前缀优势与 SVG 思维导图
-const plan = sandbox.MEMORY_PLAN_DATA;
-assert.ok(plan && plan.prefix && plan.prefix.summary, '项目方案必须含前缀说明');
-assert.ok(Array.isArray(plan.advantages) && plan.advantages.length === 12, '核心优势应有 12 条');
-assert.ok(Array.isArray(plan.monetization) && plan.monetization.length === 4, '变现模型应有 4 层');
-assert.ok(plan.mindmapSvg && plan.mindmapSvg.includes('<svg'), '项目方案必须含 SVG 思维导图');
-assert.ok(Array.isArray(plan.decisions) && plan.decisions.length >= 3, '待拍板清单至少 3 项');
 
 // 1. 校验 00-99、52 扑克与 WMC 10 项完整性
 const codes = sandbox.MEMORY_CODES_DATA;

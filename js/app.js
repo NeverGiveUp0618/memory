@@ -742,7 +742,13 @@ window.MemoryApp = (function () {
     const upcoming = Codes.WMC_EVENTS.filter((e) => !e.enabled);
 
     return `
-      <div class="page-lead">对标世界脑力锦标赛 · 点击色块开始训练</div>
+      <div class="card row" style="padding:14px 16px;margin-bottom:14px">
+        <div>
+          <div style="font-size:15px;font-weight:700">竞技记忆练内功</div>
+          <div class="muted">对标世界脑力锦标赛，拉高脑力上限 · 日常背书考证请进「实战」</div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="MemoryApp.switchTab('practice')">去实战</button>
+      </div>
 
       <div class="group-label">个人记忆工具</div>
       <div class="tile-grid tile-grid-2-desk">
@@ -1348,6 +1354,14 @@ window.MemoryApp = (function () {
     ];
 
     return `
+      <div class="card row" style="padding:14px 16px;margin-bottom:12px">
+        <div>
+          <div style="font-size:15px;font-weight:700">实战记忆为刚需</div>
+          <div class="muted">把方法直接落地到学科与考证背诵 · 练脑力上限请进「竞技」</div>
+        </div>
+        <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="MemoryApp.switchTab('arena')">去练内功</button>
+      </div>
+
       <div class="card row" style="padding:14px 16px">
         <div>
           <div style="font-size:15px;font-weight:700">今日待复习 ${totalDue} 条</div>

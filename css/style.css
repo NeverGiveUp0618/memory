@@ -34,7 +34,7 @@ html, body {
   max-width: 520px;
   margin: 0 auto;
   min-height: 100vh;
-  padding-bottom: 32px;
+  padding-bottom: 84px;
   background: var(--bg);
 }
 

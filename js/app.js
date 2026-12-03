@@ -6,7 +6,7 @@ window.MemoryApp = (function () {
   const CoursesData = window.MEMORY_COURSES_DATA;
   const PracticeData = window.MEMORY_PRACTICE_DATA;
 
-  const PLAN_ONLY_MODE = true; // 仅展示项目方案页，其他模块代码保留，后期改 false 即可恢复
+  const PLAN_ONLY_MODE = false; // 默认开启全部 5 个菜单（项目方案 + 课程/竞技/实战/我的）
 
   const ui = {
     tab: 'plan',

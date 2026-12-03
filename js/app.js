@@ -27,6 +27,8 @@ window.MemoryApp = (function () {
 
   const ui = {
     tab: 'plan',
+    planSeg: 'overview', // overview | advantages | money | blueprint
+    openAdvIdx: -1,
     stack: [],
     courseCategoryTitle: '',
     courseTrack: '',
@@ -152,130 +154,178 @@ window.MemoryApp = (function () {
     }
   }
 
-  /* ==================== 0. 项目方案（沟通定稿用，后期可删） ==================== */
+  /* ==================== 0. 项目方案（苹果四段清爽排版） ==================== */
   function renderPlanHome() {
     const plan = window.MEMORY_PLAN_DATA;
     if (!plan) return '<div class="card">方案加载中</div>';
 
-    const advHtml = (plan.advantages || [])
-      .map(
-        (a, idx) => `
-        <div class="adv-item">
-          <div class="row" style="margin-bottom:4px">
-            <strong style="font-size:15px;color:var(--text)">${idx + 1}. ${esc(a.title)}</strong>
-            <span class="tag tag-gold" style="flex-shrink:0;margin-right:0">${esc(a.tag)}</span>
-          </div>
-          <div class="muted" style="color:#334155;line-height:1.65">${esc(a.desc)}</div>
-        </div>
-      `
-      )
-      .join('');
+    const segs = [
+      { key: 'overview', label: '概览' },
+      { key: 'advantages', label: '12大优势' },
+      { key: 'money', label: '怎么赚钱' },
+      { key: 'blueprint', label: '蓝图导图' }
+    ];
 
-    const moneyHtml = (plan.monetization || [])
-      .map(
-        (m) => `
-        <div class="phase-row" style="border-left-color:var(--accent);background:#FFFBEB">
-          <div style="font-weight:700;color:#92400E">${esc(m.level)}</div>
-          <div class="muted" style="margin-top:4px;color:#78350F">${esc(m.desc)}</div>
-        </div>
-      `
-      )
-      .join('');
-
-    const loopHtml = plan.positioning.loop
-      .map((s, idx) => `<div class="loop-step">${idx + 1}. ${esc(s)}</div>`)
-      .join('');
-
-    const dualHtml = plan.dualTrack
-      .map(
-        (t) => `
-        <div class="card">
-          <div class="row" style="margin-bottom:6px">
-            <strong style="font-size:16px">${esc(t.name)}</strong>
-            <span class="tag tag-gold">${esc(t.badge)}</span>
-          </div>
-          <ul class="plan-ul">
-            ${t.points.map((p) => `<li>${esc(p)}</li>`).join('')}
-          </ul>
-        </div>
-      `
-      )
-      .join('');
-
-    const roadHtml = plan.roadmap
-      .map(
-        (r) => `
-        <div class="phase-row">
-          <div style="font-weight:700;color:var(--primary)">${esc(r.phase)} · ${esc(r.title)}</div>
-          <div class="muted" style="margin-top:4px;color:#334155">${esc(r.desc)}</div>
-        </div>
-      `
-      )
-      .join('');
-
-    const decHtml = plan.decisions
-      .map(
-        (d, idx) => `
-        <div class="decision-item">
-          <span class="decision-num">${idx + 1}</span>
-          <span>${esc(d)}</span>
-        </div>
-      `
-      )
-      .join('');
-
-    return `
-      <div class="hero hero-dark">
-        <div class="row" style="margin-bottom:8px">
-          <span class="tag" style="background:rgba(255,255,255,0.18);color:#fff">${esc(plan.version)}</span>
-          <span style="font-size:12px;opacity:0.85">合作交流预览版</span>
-        </div>
-        <div class="hero-title">${esc(plan.prefix.headline)}</div>
-        <div class="hero-sub" style="opacity:0.96;font-size:14px;line-height:1.65">${esc(plan.prefix.summary)}</div>
-        <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.12);font-size:13px;line-height:1.6">
-          ${esc(plan.prefix.mission)}
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="margin-bottom:10px">
-          <div class="section-title" style="margin:0">为什么能做成？（十二大核心优势）</div>
-          <span class="tag tag-green" style="margin-right:0">合作信心</span>
-        </div>
-        ${advHtml}
-      </div>
-
-      <div class="card">
-        <div class="section-title">怎么赚钱？（四层阶梯变现模型）</div>
-        ${moneyHtml}
-      </div>
-
-      <div class="card" style="background:linear-gradient(135deg,#0F766E 0%,#115E59 100%);color:#fff">
-        <div style="font-size:16px;font-weight:700">${esc(plan.positioning.oneLiner)}</div>
-        <div style="font-size:13px;opacity:0.9;margin-top:4px">${esc(plan.positioning.audience)}</div>
-        <div class="loop-grid">${loopHtml}</div>
-      </div>
-
-      <div class="card">
-        <div class="row" style="margin-bottom:8px">
-          <div class="section-title" style="margin:0">全局框架思维导图</div>
-          <span class="muted">手机可左右滑动查看</span>
-        </div>
-        <div class="mindmap-wrap">${plan.mindmapSvg}</div>
-      </div>
-
-      ${dualHtml}
-
-      <div class="card">
-        <div class="section-title">三阶段演进路线</div>
-        ${roadHtml}
-      </div>
-
-      <div class="card">
-        <div class="section-title">待沟通拍板事项</div>
-        ${decHtml}
+    const segBar = `
+      <div class="seg-bar">
+        ${segs
+          .map(
+            (s) =>
+              `<button class="seg-btn ${ui.planSeg === s.key ? 'active' : ''}" onclick="MemoryApp.setPlanSeg('${s.key}')">${s.label}</button>`
+          )
+          .join('')}
       </div>
     `;
+
+    let body = '';
+
+    if (ui.planSeg === 'overview') {
+      const loopHtml = plan.positioning.loop
+        .map(
+          (s, idx) =>
+            `<div class="tile tile-compact" style="min-height:74px;align-items:flex-start;text-align:left;padding:12px 14px">
+               <div style="font-size:11px;font-weight:700;color:var(--primary)">STEP 0${idx + 1}</div>
+               <div style="font-size:14px;font-weight:700;color:var(--text)">${esc(s)}</div>
+             </div>`
+        )
+        .join('');
+
+      body = `
+        <div class="hero hero-dark" style="padding:24px 20px">
+          <div class="tag" style="background:rgba(255,255,255,0.16);color:#fff;margin-bottom:10px">${esc(plan.version)}</div>
+          <div class="hero-title" style="font-size:22px">${esc(plan.prefix.headline)}</div>
+          <div class="hero-sub" style="margin-top:10px;font-size:14px;line-height:1.65">${esc(plan.prefix.summary)}</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-num">10 项</div><div class="kpi-label">竞技脑力标准</div></div>
+          <div class="kpi-box"><div class="kpi-num">全学科</div><div class="kpi-label">中小学 + 考证</div></div>
+          <div class="kpi-box"><div class="kpi-num">全线上</div><div class="kpi-label">轻资产自由交付</div></div>
+        </div>
+
+        <div class="group-label">核心闭环</div>
+        <div class="tile-grid">${loopHtml}</div>
+
+        <div class="card" style="margin-top:14px">
+          <div style="font-weight:700;font-size:15px;margin-bottom:4px">推进策略</div>
+          <div class="muted" style="line-height:1.65">${esc(plan.prefix.mission)}</div>
+          <button class="btn btn-primary" style="margin-top:14px" onclick="MemoryApp.setPlanSeg('advantages')">查看 12 大核心优势</button>
+        </div>
+      `;
+    } else if (ui.planSeg === 'advantages') {
+      const groups = ['产品与壁垒', '流量与获客', '变现与自由'];
+      const chevron = '<svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+
+      let globalIdx = 0;
+      const groupsHtml = groups
+        .map((g) => {
+          const items = plan.advantages.filter((a) => a.group === g);
+          const rows = items
+            .map((a) => {
+              const idx = globalIdx++;
+              const isOpen = ui.openAdvIdx === idx;
+              return `
+                <div class="acc-item ${isOpen ? 'open' : ''}" onclick="MemoryApp.toggleAdv(${idx})">
+                  <div class="acc-head">
+                    <div>
+                      <div class="acc-title">${idx + 1}. ${esc(a.title)}</div>
+                      <div class="acc-short">${esc(a.short)}</div>
+                    </div>
+                    ${chevron}
+                  </div>
+                  ${isOpen ? `<div class="acc-detail">${esc(a.desc)}</div>` : ''}
+                </div>
+              `;
+            })
+            .join('');
+          return `<div class="group-label">${esc(g)}</div><div class="acc-list">${rows}</div>`;
+        })
+        .join('');
+
+      body = `
+        <div class="page-lead">一句话快速扫读，点击任意一条展开详细说明</div>
+        ${groupsHtml}
+      `;
+    } else if (ui.planSeg === 'money') {
+      const moneyHtml = plan.monetization
+        .map(
+          (m) => `
+          <div class="money-card">
+            <div class="money-step">${esc(m.step)}</div>
+            <div style="flex:1">
+              <div class="row" style="margin-bottom:4px">
+                <strong style="font-size:16px">${esc(m.level)}</strong>
+                <span class="tag tag-gold" style="margin-right:0">${esc(m.priceTag)}</span>
+              </div>
+              <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">${esc(m.short)}</div>
+              <div class="muted" style="line-height:1.6">${esc(m.desc)}</div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      body = `
+        <div class="page-lead">从免费流量到高客单协议班，四层层层放大收益</div>
+        ${moneyHtml}
+      `;
+    } else {
+      const roadHtml = plan.roadmap
+        .map(
+          (r) => `
+          <div class="phase-row">
+            <div style="font-weight:700;color:var(--text)">${esc(r.phase)} · ${esc(r.title)}</div>
+            <div class="muted" style="margin-top:3px">${esc(r.desc)}</div>
+          </div>
+        `
+        )
+        .join('');
+
+      const decHtml = plan.decisions
+        .map(
+          (d, idx) => `
+          <div class="decision-item">
+            <span class="decision-num">${idx + 1}</span>
+            <span>${esc(d)}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      body = `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px">
+            <div class="section-title" style="margin:0">全局框架思维导图</div>
+            <span class="muted">左右滑动查看</span>
+          </div>
+          <div class="mindmap-wrap">${plan.mindmapSvg}</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">三阶段推进路线</div>
+          ${roadHtml}
+        </div>
+
+        <div class="card">
+          <div class="section-title">待沟通拍板（4 件事）</div>
+          ${decHtml}
+        </div>
+      `;
+    }
+
+    return `${segBar}${body}`;
+  }
+
+  function setPlanSeg(seg) {
+    ui.planSeg = seg;
+    ui.openAdvIdx = -1;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function toggleAdv(idx) {
+    ui.openAdvIdx = ui.openAdvIdx === idx ? -1 : idx;
+    render();
   }
 
   /* ==================== 1. 课程模块（苹果风功能色块入口） ==================== */
@@ -1448,6 +1498,8 @@ window.MemoryApp = (function () {
   return {
     switchTab,
     goBack,
+    setPlanSeg,
+    toggleAdv,
     openCourseTrack,
     openCourse,
     selectLesson,

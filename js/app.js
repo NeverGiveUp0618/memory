@@ -207,14 +207,14 @@ window.MemoryApp = (function () {
 
       <div class="card">
         <div class="row" style="margin-bottom:10px">
-          <div class="section-title" style="margin:0">为什么能做成？（九大核心优势）</div>
+          <div class="section-title" style="margin:0">为什么能做成？（十二大核心优势）</div>
           <span class="tag tag-green" style="margin-right:0">合作信心</span>
         </div>
         ${advHtml}
       </div>
 
       <div class="card">
-        <div class="section-title">怎么赚钱？（三层阶梯变现模型）</div>
+        <div class="section-title">怎么赚钱？（四层阶梯变现模型）</div>
         ${moneyHtml}
       </div>
 

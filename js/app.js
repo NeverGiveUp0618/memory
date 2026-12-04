@@ -90,15 +90,116 @@ window.MemoryApp = (function () {
     });
   }
 
+  let navSeq = 0;
+
+  function captureNavSnapshot() {
+    return {
+      seq: navSeq,
+      tab: ui.tab,
+      stack: ui.stack.map((x) => ({ viewName: x.viewName, payload: x.payload || null })),
+      ctx: {
+        courseStageKey: ui.courseStageKey,
+        courseSubjectKey: ui.courseSubjectKey,
+        courseCategoryTitle: ui.courseCategoryTitle,
+        practiceTrack: ui.practiceTrack,
+        practiceSubject: ui.practiceSubject,
+        codeTab: ui.codeTab,
+        codeSearch: ui.codeSearch,
+        courseId: ui.courseView && ui.courseView.course ? ui.courseView.course.id : '',
+        lessonIdx: ui.courseView ? ui.courseView.activeIdx : 0,
+        studyCardIds: ui.studyView && ui.studyView.cards ? ui.studyView.cards.map((c) => c.id) : [],
+        studyIdx: ui.studyView ? ui.studyView.idx : 0,
+        arenaEventKey: ui.arena ? ui.arena.eventKey : ''
+      }
+    };
+  }
+
+  function restoreNavSnapshot(state) {
+    if (!state || !state.tab) return false;
+    clearTimers();
+    ui.tab = state.tab;
+    ui.stack = Array.isArray(state.stack)
+      ? state.stack.map((x) => ({ viewName: x.viewName, payload: x.payload || null }))
+      : [];
+    const ctx = state.ctx || {};
+    ui.courseStageKey = ctx.courseStageKey || '';
+    ui.courseSubjectKey = ctx.courseSubjectKey || '';
+    ui.courseCategoryTitle = ctx.courseCategoryTitle || '';
+    ui.practiceTrack = ctx.practiceTrack || 'k12';
+    ui.practiceSubject = ctx.practiceSubject || '语文';
+    ui.codeTab = ctx.codeTab || 'number';
+    ui.codeSearch = ctx.codeSearch || '';
+
+    const top = ui.stack[ui.stack.length - 1];
+    if (top && top.viewName === 'courseDetail' && ctx.courseId) {
+      const course = CoursesData.courses.find((c) => c.id === ctx.courseId);
+      const lessons = CoursesData.lessons
+        .filter((l) => l.courseId === ctx.courseId)
+        .sort((a, b) => a.order - b.order);
+      ui.courseView = { course, lessons, activeIdx: ctx.lessonIdx || 0, quizAnswers: {} };
+    } else if (top && top.viewName === 'practiceStudy' && ctx.studyCardIds && ctx.studyCardIds.length) {
+      const cards = ctx.studyCardIds
+        .map((id) => PracticeData.find((c) => c.id === id))
+        .filter(Boolean);
+      if (cards.length) {
+        ui.studyView = {
+          cards,
+          idx: Math.min(ctx.studyIdx || 0, cards.length - 1),
+          step: 'learn',
+          chosen: '',
+          answered: false,
+          isRight: false,
+          nextLabel: ''
+        };
+      }
+    } else if (top && top.viewName === 'arenaTrain' && ctx.arenaEventKey && (!ui.arena || ui.arena.eventKey !== ctx.arenaEventKey)) {
+      const defaultSizes = { speed_numbers: 20, speed_cards: 6, random_words: 8, spoken_numbers: 10 };
+      ui.arena = {
+        eventKey: ctx.arenaEventKey,
+        phase: 'setup',
+        targetSize: defaultSizes[ctx.arenaEventKey] || 10,
+        showHint: true,
+        elapsedSec: 0,
+        targetDigits: '',
+        targetCards: [],
+        targetWords: [],
+        recallText: '',
+        recallWords: [],
+        recallCards: [],
+        activeSuit: 'S',
+        spokenIndex: 0,
+        spokenFinished: false,
+        score: 0,
+        diffRows: []
+      };
+    }
+
+    render();
+    window.scrollTo(0, 0);
+    return true;
+  }
+
+  function pushHistoryState() {
+    navSeq += 1;
+    const snap = captureNavSnapshot();
+    const top = ui.stack[ui.stack.length - 1];
+    const hash = top ? `#/${ui.tab}/${top.viewName}` : `#/${ui.tab}`;
+    if (typeof history !== 'undefined' && history.pushState) {
+      try {
+        history.pushState(snap, '', hash);
+      } catch (e) {}
+    }
+  }
+
   function switchTab(tab) {
+    if (ui.tab === tab && ui.stack.length === 0) {
+      window.scrollTo(0, 0);
+      return;
+    }
     clearTimers();
     ui.tab = tab;
     ui.stack = [];
-    if (typeof history !== 'undefined' && history.replaceState) {
-      try {
-        history.replaceState({ tab, depth: 0 }, '', `#/${tab}`);
-      } catch (e) {}
-    }
+    pushHistoryState();
     render();
     window.scrollTo(0, 0);
   }
@@ -106,15 +207,7 @@ window.MemoryApp = (function () {
   function pushView(viewName, payload) {
     clearTimers();
     ui.stack.push({ viewName, payload });
-    if (typeof history !== 'undefined' && history.pushState) {
-      try {
-        history.pushState(
-          { tab: ui.tab, depth: ui.stack.length, viewName },
-          '',
-          `#/${ui.tab}/${viewName}`
-        );
-      } catch (e) {}
-    }
+    pushHistoryState();
     render();
     window.scrollTo(0, 0);
   }
@@ -130,7 +223,7 @@ window.MemoryApp = (function () {
 
   function goBack() {
     if (ui.stack.length === 0) return;
-    if (typeof history !== 'undefined' && history.state && history.state.depth > 0) {
+    if (typeof history !== 'undefined' && history.state && typeof history.state.seq === 'number' && history.state.seq > 0) {
       history.back();
     } else {
       popViewInternal();
@@ -138,8 +231,10 @@ window.MemoryApp = (function () {
   }
 
   if (typeof window !== 'undefined') {
-    window.addEventListener('popstate', function () {
-      if (ui.stack.length > 0) {
+    window.addEventListener('popstate', function (e) {
+      if (e && e.state && e.state.tab) {
+        restoreNavSnapshot(e.state);
+      } else if (ui.stack.length > 0) {
         popViewInternal();
       }
     });
@@ -2097,7 +2192,7 @@ window.MemoryApp = (function () {
     applyTheme(currentTheme, false);
     if (typeof history !== 'undefined' && history.replaceState) {
       try {
-        history.replaceState({ tab: ui.tab, depth: 0 }, '', `#/${ui.tab}`);
+        history.replaceState(captureNavSnapshot(), '', `#/${ui.tab}`);
       } catch (e) {}
     }
     render();

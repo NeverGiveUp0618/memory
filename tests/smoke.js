@@ -82,4 +82,154 @@ const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 assert.ok(swText.includes('fetch(event.request)'), 'SW 必须走网络优先');
 assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSearch');
 
-console.log('ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10), courses, practice, SRS, backup, SW');
+// 6. 全站菜单点击与逐级返回（含浏览器 history.back + 页内 goBack）回归测试
+(function testNavigationAndBack() {
+  const domNodes = {
+    'topbar-title': { textContent: '' },
+    'back-btn': { style: { display: 'none' } },
+    'main-view': { innerHTML: '' },
+    'theme-pill-label': { textContent: '' },
+    'theme-grid': { innerHTML: '' },
+    'theme-mask': { classList: { add() {}, remove() {} } },
+    'toast': { textContent: '', classList: { add() {}, remove() {} } }
+  };
+  const listeners = {};
+  const histStack = [];
+  let histIdx = -1;
+
+  const mockHistory = {
+    get state() {
+      return histIdx >= 0 ? histStack[histIdx].state : null;
+    },
+    replaceState(state, _, url) {
+      if (histIdx < 0) {
+        histStack.push({ state, url });
+        histIdx = 0;
+      } else {
+        histStack[histIdx] = { state, url };
+      }
+    },
+    pushState(state, _, url) {
+      histStack.splice(histIdx + 1);
+      histStack.push({ state, url });
+      histIdx = histStack.length - 1;
+    },
+    back() {
+      assert.ok(histIdx > 0, '不应在站内返回时退到历史栈之外');
+      histIdx -= 1;
+      const fn = listeners.popstate;
+      if (fn) fn({ state: histStack[histIdx].state });
+    }
+  };
+
+  const navBox = vm.createContext({
+    window: null,
+    history: mockHistory,
+    location: { hash: '' },
+    scrollTo() {},
+    setTimeout() {},
+    setInterval() { return 1; },
+    clearInterval() {},
+    addEventListener(ev, fn) { listeners[ev] = fn; },
+    localStorage: {
+      getItem: (k) => (k in memStorage ? memStorage[k] : null),
+      setItem: (k, v) => { memStorage[k] = String(v); }
+    },
+    document: {
+      documentElement: { setAttribute() {}, removeAttribute() {} },
+      getElementById: (id) => domNodes[id] || null,
+      querySelectorAll: () => [],
+      addEventListener(ev, fn) { listeners[ev] = fn; }
+    },
+    Date, Math, JSON, Set, Array, Object, String, Number
+  });
+  navBox.window = navBox;
+
+  loadInSandbox('data/codes.js', navBox);
+  loadInSandbox('data/courses.js', navBox);
+  loadInSandbox('data/practice.js', navBox);
+  loadInSandbox('js/srs.js', navBox);
+  loadInSandbox('js/store.js', navBox);
+  loadInSandbox('js/app.js', navBox);
+
+  // 触发初始 DOMContentLoaded
+  listeners.DOMContentLoaded();
+  const App = navBox.MemoryApp;
+  const title = () => domNodes['topbar-title'].textContent;
+  const hasBack = () => domNodes['back-btn'].style.display !== 'none';
+
+  assert.strictEqual(title(), '学习首页');
+  assert.strictEqual(hasBack(), false);
+
+  // 路径 1: 首页 -> 每日计划 -> 切实战 -> 浏览器返回回每日计划 -> 页内返回回首页
+  App.openHomeSub('homePlan');
+  assert.strictEqual(title(), '每日计划与看板');
+  assert.strictEqual(hasBack(), true);
+  App.switchTab('practice');
+  assert.strictEqual(title(), '实战背诵');
+  mockHistory.back();
+  assert.strictEqual(title(), '每日计划与看板');
+  App.goBack();
+  assert.strictEqual(title(), '学习首页');
+
+  // 路径 2: 首页 -> 复习提醒 -> 立刻复习到期 -> 逐级返回
+  App.openHomeSub('homeReview');
+  assert.strictEqual(title(), '艾宾浩斯复习提醒');
+  App.startAllDuePractice();
+  assert.strictEqual(title(), '拆解记忆与检测');
+  App.goBack();
+  assert.strictEqual(title(), '艾宾浩斯复习提醒');
+  App.goBack();
+  assert.strictEqual(title(), '学习首页');
+
+  // 路径 3: 首页 -> 编码与宫殿 / 助记定制 -> 返回首页
+  App.openCodes();
+  assert.strictEqual(title(), '我的编码库');
+  App.goBack();
+  assert.strictEqual(title(), '学习首页');
+  App.openCourseCustom();
+  assert.strictEqual(title(), '课程内容助记定制');
+  App.goBack();
+  assert.strictEqual(title(), '学习首页');
+
+  // 路径 4: 课程 -> 初中阶段 -> 英语单词 -> 课程详情 -> 逐级返回到课程首页
+  App.switchTab('courses');
+  assert.strictEqual(title(), '记忆法课程');
+  App.openCourseStage('junior');
+  assert.strictEqual(title(), '初中阶段');
+  App.openCourseSubject('j_english', '初中阶段 · 英语单词');
+  assert.strictEqual(title(), '初中阶段 · 英语单词');
+  App.openCourse('course_k12_english');
+  assert.strictEqual(title(), '课程学习');
+  App.goBack();
+  assert.strictEqual(title(), '初中阶段 · 英语单词');
+  App.goBack();
+  assert.strictEqual(title(), '初中阶段');
+  App.goBack();
+  assert.strictEqual(title(), '记忆法课程');
+
+  // 路径 5: 竞技 -> 快速数字 / 记忆宫殿 -> 返回竞技
+  App.switchTab('arena');
+  assert.strictEqual(title(), '竞技记忆');
+  App.startArena('speed_numbers');
+  assert.strictEqual(title(), '竞技训练场');
+  App.goBack();
+  assert.strictEqual(title(), '竞技记忆');
+  App.openPalace();
+  assert.strictEqual(title(), '我的记忆宫殿');
+  App.goBack();
+  assert.strictEqual(title(), '竞技记忆');
+
+  // 路径 6: 实战 -> 语文 -> 拆解检测 -> 逐级返回
+  App.switchTab('practice');
+  App.openPracticeSubject('k12', '语文');
+  assert.strictEqual(title(), '语文');
+  App.openPracticeCard('card_k12_cn_01');
+  assert.strictEqual(title(), '拆解记忆与检测');
+  App.goBack();
+  assert.strictEqual(title(), '语文');
+  App.goBack();
+  assert.strictEqual(title(), '实战背诵');
+})();
+
+console.log('ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10), courses, practice, SRS, backup, SW, navBack(6 routes)');

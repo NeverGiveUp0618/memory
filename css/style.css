@@ -301,12 +301,13 @@ html, body {
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
 }
 
 .topbar-inner {
   max-width: 520px;
   margin: 0 auto;
-  height: 52px;
+  height: 58px;
   padding: 0 18px;
   display: flex;
   align-items: center;
@@ -316,27 +317,41 @@ html, body {
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  background: transparent;
+  gap: 3px;
+  background: var(--primary-soft);
   color: var(--primary);
   border: none;
-  padding: 6px 8px 6px 2px;
-  font-size: 15px;
-  font-weight: 500;
+  border-radius: 999px;
+  padding: 6px 12px 6px 8px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .topbar-title {
-  font-size: 17px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 800;
   letter-spacing: -0.2px;
   color: var(--text);
+}
+
+.topbar-title::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 19px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--primary) 0%, #6366F1 100%);
+  flex-shrink: 0;
 }
 
 .main-view {
@@ -344,21 +359,35 @@ html, body {
 }
 
 .page-lead {
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0 0 16px 4px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-sec);
+  margin: 0 0 16px 2px;
 }
 
 .group-label {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--muted);
-  letter-spacing: 0.3px;
-  margin: 22px 0 10px 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.1px;
+  margin: 24px 0 12px 2px;
+}
+
+.group-label::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  flex-shrink: 0;
 }
 
 .group-label:first-child {
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 /* Apple Bento Grid 纯白极简功能色块 */
@@ -1268,14 +1297,27 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 18px 0 12px 2px;
+  margin: 22px 0 12px 2px;
 }
 
 .section-bar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 16.5px;
   font-weight: 800;
   color: var(--text);
   letter-spacing: -0.2px;
+}
+
+.section-bar-title::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--primary);
+  flex-shrink: 0;
 }
 
 /* 左文右大号彩色立体图标卡片（完全对标参考图） */
@@ -1321,10 +1363,11 @@ html, body {
 }
 
 .app-card-sub {
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 12.5px;
+  color: var(--text-sec);
   margin-top: 5px;
-  line-height: 1.4;
+  line-height: 1.45;
+  opacity: 0.85;
 }
 
 .app-card-art {

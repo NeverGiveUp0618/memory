@@ -8,7 +8,7 @@ window.MemoryApp = (function () {
 
   // 彩色立体多层渐变自绘 SVG 图标库（对标商业 App 视觉，48x48）
   const ART = {
-    heroBrain: '<svg viewBox="0 0 80 80" width="74" height="74" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#2BB673"/></linearGradient><linearGradient id="hb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.85"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="url(#hb1)" opacity="0.16"/><circle cx="40" cy="40" r="25" fill="url(#hb1)"/><path d="M31 37c0-5 4-9 9-9s9 4 9 9c0 3.5-2 6.5-4.5 8v4.5a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5V45C33 43.5 31 40.5 31 37z" fill="url(#hb2)"/><rect x="36" y="53" width="8" height="3" rx="1.5" fill="#FFFFFF" opacity="0.9"/><circle cx="62" cy="19" r="5" fill="#FBBF24"/><circle cx="18" cy="58" r="4" fill="#60A5FA"/></svg>',
+    heroBrain: '<svg viewBox="0 0 80 80" width="74" height="74" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4C78FF"/><stop offset="100%" stop-color="#2D4EC7"/></linearGradient><linearGradient id="hb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/><stop offset="100%" stop-color="#DBEAFE" stop-opacity="0.88"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="url(#hb1)" opacity="0.14"/><circle cx="40" cy="40" r="25" fill="url(#hb1)"/><path d="M31 37c0-5 4-9 9-9s9 4 9 9c0 3.5-2 6.5-4.5 8v4.5a2.5 2.5 0 0 1-2.5 2.5h-4a2.5 2.5 0 0 1-2.5-2.5V45C33 43.5 31 40.5 31 37z" fill="url(#hb2)"/><rect x="36" y="53" width="8" height="3" rx="1.5" fill="#FFFFFF" opacity="0.9"/><circle cx="62" cy="19" r="5" fill="#F59E0B"/><circle cx="18" cy="58" r="4" fill="#60A5FA"/></svg>',
     calendar: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gcal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#2563EB"/></linearGradient></defs><rect x="6" y="10" width="36" height="32" rx="9" fill="#DBEAFE"/><rect x="6" y="10" width="36" height="12" rx="6" fill="url(#gcal)"/><rect x="14" y="6" width="4" height="8" rx="2" fill="#1D4ED8"/><rect x="30" y="6" width="4" height="8" rx="2" fill="#1D4ED8"/><rect x="13" y="27" width="6" height="6" rx="2" fill="#3B82F6"/><rect x="21" y="27" width="6" height="6" rx="2" fill="#93C5FD"/><rect x="29" y="27" width="6" height="6" rx="2" fill="#93C5FD"/></svg>',
     clock: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gclk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ADE80"/><stop offset="100%" stop-color="#16A34A"/></linearGradient></defs><circle cx="24" cy="25" r="18" fill="#DCFCE7"/><circle cx="24" cy="25" r="14" fill="url(#gclk)"/><path d="M24 17v8l5 3" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="20" y="5" width="8" height="3.5" rx="1.7" fill="#15803D"/></svg>',
     bolt: '<svg viewBox="0 0 48 48" width="46" height="46" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gblt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#EA580C"/></linearGradient></defs><rect x="6" y="6" width="36" height="36" rx="12" fill="#FFEDD5"/><path d="M26 10L14 26h9l-2 12 13-17h-9l1-11z" fill="url(#gblt)"/></svg>',
@@ -2029,8 +2029,7 @@ window.MemoryApp = (function () {
   }
 
   const THEMES = [
-    { key: 'app-clean', name: '清透智学App', desc: '默认 · 薄荷柔光商业App', bg: '#E2F5F0', accent: '#2BB673' },
-    { key: 'neumorphism', name: '物理新拟态', desc: '同色浮雕 · 软按键', bg: '#E6EAF0', accent: '#2563EB' },
+    { key: 'neumorphism', name: '物理新拟态', desc: '默认 · 冷瓷浮雕钴蓝', bg: '#E8EDF3', accent: '#3B66F5' },
     { key: 'apple-light', name: '苹果极简白', desc: '大圆角 · 轻留白', bg: '#F5F5F7', accent: '#0071E3' },
     { key: 'apple-dark', name: '苹果深空黑', desc: 'OLED暗黑 · 高对比', bg: '#1C1C1E', accent: '#0A84FF' },
     { key: 'brutalism', name: '新粗野漫画', desc: '粗黑框 · 硬投影', bg: '#FFFBEB', accent: '#FF5722' },
@@ -2038,10 +2037,11 @@ window.MemoryApp = (function () {
     { key: 'guofeng', name: '国风宣纸', desc: '宋体书卷 · 朱砂印', bg: '#F5EFE2', accent: '#9E2A2B' },
     { key: 'cyberpunk', name: '赛博霓虹', desc: '科技发光 · 电竞感', bg: '#070B14', accent: '#00F0FF' },
     { key: 'swiss', name: '瑞士网格', desc: '零圆角 · 报刊极简', bg: '#FFFFFF', accent: '#E60012' },
+    { key: 'app-clean', name: '清透薄荷', desc: '薄荷柔光 · 轻盈感', bg: '#E2F5F0', accent: '#2BB673' },
     { key: 'luxury', name: '商务黑金', desc: '丝绒黑 · 香槟金边', bg: '#101012', accent: '#D4AF37' }
   ];
 
-  let currentTheme = localStorage.getItem('memweb_theme_v3') || 'app-clean';
+  let currentTheme = localStorage.getItem('memweb_theme_v4') || 'neumorphism';
 
   function applyTheme(key, save) {
     const valid = THEMES.find((t) => t.key === key) || THEMES[0];
@@ -2054,7 +2054,7 @@ window.MemoryApp = (function () {
     const label = document.getElementById('theme-pill-label');
     if (label) label.textContent = valid.name;
     if (save) {
-      localStorage.setItem('memweb_theme_v3', valid.key);
+      localStorage.setItem('memweb_theme_v4', valid.key);
       toast(`已切换：${valid.name}`);
     }
     renderThemeGrid();

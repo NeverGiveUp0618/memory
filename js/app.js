@@ -1882,17 +1882,32 @@ window.MemoryApp = (function () {
     } catch (e) {}
   }
 
+  function getAllPalaceFloors() {
+    if (Array.isArray(window.MEMORY_PALACE_FLOORS) && window.MEMORY_PALACE_FLOORS.length) {
+      return window.MEMORY_PALACE_FLOORS;
+    }
+    return window.MEMORY_PALACE_F1 ? [window.MEMORY_PALACE_F1] : [];
+  }
+
+  function getCurrentPalaceFloorAndRoom() {
+    const floors = getAllPalaceFloors();
+    const fl = floors.find((f) => f.floor === palaceState.floor) || floors[0];
+    if (!fl) return { floors, floorObj: null, room: null };
+    const room = fl.rooms.find((r) => r.id === palaceState.roomId) || fl.rooms[0];
+    return { floors, floorObj: fl, room };
+  }
+
   function renderPalaceView() {
-    const f1 = window.MEMORY_PALACE_F1;
+    const { floors, floorObj, room } = getCurrentPalaceFloorAndRoom();
+    const totalLoci = floors.reduce((sum, f) => sum + (f.rooms ? f.rooms.length * 10 : 0), 0);
     const tabBar = `
       <div class="palace-seg-bar">
-        <button class="palace-seg-btn ${palaceState.tab === 'ai' ? 'active' : ''}" onclick="MemoryApp.setPalaceTab('ai')">千桩宫殿 · 一层</button>
+        <button class="palace-seg-btn ${palaceState.tab === 'ai' ? 'active' : ''}" onclick="MemoryApp.setPalaceTab('ai')">千桩宫殿（${totalLoci} 桩）</button>
         <button class="palace-seg-btn ${palaceState.tab === 'custom' ? 'active' : ''}" onclick="MemoryApp.setPalaceTab('custom')">我的自定义宫殿</button>
       </div>
     `;
 
-    if (palaceState.tab === 'ai' && f1 && Array.isArray(f1.rooms)) {
-      const room = f1.rooms.find((r) => r.id === palaceState.roomId) || f1.rooms[0];
+    if (palaceState.tab === 'ai' && floorObj && room) {
       const notes = loadPalaceNotes();
       const revSet = palaceState.revealed[room.id] || new Set();
       const activeLocus = room.loci.find((l) => l.num === palaceState.activeNum) || room.loci[0];
@@ -1903,7 +1918,19 @@ window.MemoryApp = (function () {
       const isZoomed = palaceState.zoomFocus || palaceState.cruising;
       const camTransform = calcPalaceCameraTransform(activeLocus, isZoomed);
 
-      const roomPills = f1.rooms
+      const floorPills =
+        floors.length > 1
+          ? `<div class="palace-floor-bar">${floors
+              .map(
+                (f) => `
+              <button class="palace-floor-pill ${f.floor === floorObj.floor ? 'active' : ''}" onclick="MemoryApp.selectPalaceFloor(${f.floor})">
+                ${f.floor}层
+              </button>`
+              )
+              .join('')}</div>`
+          : '';
+
+      const roomPills = floorObj.rooms
         .map(
           (r) => `
           <button class="palace-room-pill ${r.id === room.id ? 'active' : ''}" onclick="MemoryApp.selectPalaceRoom('${r.id}')">
@@ -1930,7 +1957,7 @@ window.MemoryApp = (function () {
               style="left:${l.x}%;top:${l.y}%;${labelRight ? 'flex-direction:row-reverse;' : ''}"
               onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-pin-dot">${l.num}</span>
-              ${noteObj && noteObj.img ? `<img class="palace-pin-bubble" src="${noteObj.img}?v=35" alt="${esc(noteObj.text || '')}" />` : ''}
+              ${noteObj && noteObj.img ? `<img class="palace-pin-bubble" src="${noteObj.img}?v=36" alt="${esc(noteObj.text || '')}" />` : ''}
               ${showLabel ? `<span class="palace-pin-label">${esc(l.spot)}</span>` : ''}
             </button>
           `;
@@ -1938,7 +1965,7 @@ window.MemoryApp = (function () {
         .join('');
 
       const stageInner = room.img
-        ? `<img class="palace-stage-img" src="${room.img}?v=35" alt="${esc(room.name)}" />${pinsHtml}`
+        ? `<img class="palace-stage-img" src="${room.img}?v=36" alt="${esc(room.name)}" />${pinsHtml}`
         : `
           <div class="palace-blueprint-bg"></div>
           <svg class="palace-blueprint-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -1957,7 +1984,7 @@ window.MemoryApp = (function () {
           return `
             <button type="button" id="palace-chip-${l.num}" class="palace-locus-chip ${isActive ? 'active' : ''}" onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-locus-num">${l.num}</span>
-              ${noteObj && noteObj.img ? `<img src="${noteObj.img}?v=35" style="width:24px;height:24px;border-radius:6px;object-fit:cover;flex:0 0 auto" />` : ''}
+              ${noteObj && noteObj.img ? `<img src="${noteObj.img}?v=36" style="width:24px;height:24px;border-radius:6px;object-fit:cover;flex:0 0 auto" />` : ''}
               <div style="min-width:0;flex:1">
                 <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
                 ${memoText ? `<div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(memoText)}</div>` : ''}
@@ -1975,6 +2002,7 @@ window.MemoryApp = (function () {
 
       return `
         ${tabBar}
+        ${floorPills}
         <div class="palace-room-bar">${roomPills}</div>
         <div class="palace-workspace">
           <div class="palace-mode-row">
@@ -2009,7 +2037,7 @@ window.MemoryApp = (function () {
                 }
               </div>
               <div id="palace-inspector-sub" class="palace-dock-sub">${
-                activeNoteSummary ? '已挂：' + esc(activeNoteSummary) : isMemo ? '点此给当前桩位挂图或文字' : room.index + ' ' + esc(room.name) + ' · 点此挂图'
+                activeNoteSummary ? '已挂：' + esc(activeNoteSummary) : isMemo ? '点此给当前桩位挂图或文字' : floorObj.floor + '层 ' + room.index + ' ' + esc(room.name) + ' · 点此挂图'
               }</div>
             </div>
             <div class="palace-dock-btns">
@@ -2069,9 +2097,7 @@ window.MemoryApp = (function () {
   }
 
   function updatePalaceCameraDOM() {
-    const f1 = window.MEMORY_PALACE_F1;
-    if (!f1) return false;
-    const room = f1.rooms.find((r) => r.id === palaceState.roomId);
+    const { floorObj, room } = getCurrentPalaceFloorAndRoom();
     const cam = document.getElementById('palace-camera-layer');
     if (!room || !cam) return false;
     const activeLocus = room.loci.find((l) => l.num === palaceState.activeNum) || room.loci[0];
@@ -2104,7 +2130,7 @@ window.MemoryApp = (function () {
     if (subEl) {
       subEl.textContent = activeNoteSummary
         ? '已挂：' + activeNoteSummary
-        : `${room.index} ${room.name} · 点此挂图`;
+        : `${floorObj ? floorObj.floor + '层 ' : ''}${room.index} ${room.name} · 点此挂图`;
     }
     // Keep only active pin label visible if showAllLabels is off
     if (!isQuiz && !palaceState.showAllLabels) {
@@ -2129,11 +2155,27 @@ window.MemoryApp = (function () {
 
   function syncPalaceRoomBarScroll() {
     if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
-    const bar = document.querySelector('.palace-room-bar');
-    if (!bar || typeof bar.querySelector !== 'function') return;
-    const active = bar.querySelector('.palace-room-pill.active');
-    if (!active) return;
-    bar.scrollLeft = Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2);
+    [
+      ['.palace-floor-bar', '.palace-floor-pill.active'],
+      ['.palace-room-bar', '.palace-room-pill.active']
+    ].forEach(([barSel, pillSel]) => {
+      const bar = document.querySelector(barSel);
+      if (!bar || typeof bar.querySelector !== 'function') return;
+      const active = bar.querySelector(pillSel);
+      if (!active) return;
+      bar.scrollLeft = Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2);
+    });
+  }
+
+  function selectPalaceFloor(floorNum) {
+    stopPalaceCruise();
+    const floors = getAllPalaceFloors();
+    const fl = floors.find((f) => f.floor === floorNum);
+    if (!fl || !fl.rooms || !fl.rooms.length) return;
+    palaceState.floor = floorNum;
+    palaceState.roomId = fl.rooms[0].id;
+    palaceState.activeNum = 1;
+    render();
   }
 
   function setPalaceTab(t) {
@@ -2220,8 +2262,7 @@ window.MemoryApp = (function () {
       return;
     }
     if (palaceState.mode === 'memo') {
-      const f1 = window.MEMORY_PALACE_F1;
-      const room = f1 && f1.rooms.find((r) => r.id === palaceState.roomId);
+      const { room } = getCurrentPalaceFloorAndRoom();
       const l = room && room.loci.find((x) => x.num === num);
       if (!updatePalaceCameraDOM()) render();
       if (l) openPalaceAttach(l.globalNum, l.spot);
@@ -2367,8 +2408,7 @@ window.MemoryApp = (function () {
   }
 
   function fillRandomPalaceDemo() {
-    const f1 = window.MEMORY_PALACE_F1;
-    const room = f1 && f1.rooms.find((r) => r.id === palaceState.roomId);
+    const { room } = getCurrentPalaceFloorAndRoom();
     if (!room) return;
     const notes = loadPalaceNotes();
     const pool = Object.keys(Codes.DEFAULT_NUMBER_CODES);
@@ -2386,8 +2426,7 @@ window.MemoryApp = (function () {
   }
 
   function clearRoomPalaceNotes() {
-    const f1 = window.MEMORY_PALACE_F1;
-    const room = f1 && f1.rooms.find((r) => r.id === palaceState.roomId);
+    const { room } = getCurrentPalaceFloorAndRoom();
     if (!room) return;
     const notes = loadPalaceNotes();
     room.loci.forEach((l) => {
@@ -2916,6 +2955,7 @@ window.MemoryApp = (function () {
     resetCodes,
     openPalace,
     setPalaceTab,
+    selectPalaceFloor,
     selectPalaceRoom,
     setPalaceMode,
     togglePalaceAllLabels,

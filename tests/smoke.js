@@ -29,7 +29,7 @@ const sandbox = vm.createContext({
 sandbox.window = sandbox;
 
 loadInSandbox('data/codes.js', sandbox);
-loadInSandbox('data/palace_f1.js', sandbox);
+loadInSandbox('data/palace_all.js', sandbox);
 loadInSandbox('data/courses.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
@@ -65,14 +65,18 @@ codes.POKER_DECK.forEach((c) => {
   assert.ok(fs.existsSync(path.join(ROOT, relBack)), `缺少扑克背面编码图片: ${relBack}`);
   assert.ok(fs.existsSync(path.join(ROOT, relFace)), `缺少扑克正面牌面图片: ${relFace}`);
 });
-const palaceF1 = sandbox.MEMORY_PALACE_F1;
-assert.ok(palaceF1 && palaceF1.rooms.length === 10, 'AI 互动记忆宫殿第一层必须有 10 个房间');
-palaceF1.rooms.forEach((r) => {
-  assert.strictEqual(r.loci.length, 10, `房间 ${r.name} 必须满 10 桩`);
-  if (r.img) {
-    assert.ok(fs.existsSync(path.join(ROOT, r.img.replace(/^\.\//, ''))), `缺少宫殿场景图: ${r.img}`);
-  }
+const palaceFloors = sandbox.MEMORY_PALACE_FLOORS;
+assert.ok(Array.isArray(palaceFloors) && palaceFloors.length === 10, 'AI 互动记忆宫殿必须满 10 层');
+let totalPalaceLoci = 0;
+palaceFloors.forEach((fl) => {
+  assert.strictEqual(fl.rooms.length, 10, `第 ${fl.floor} 层必须满 10 间房`);
+  fl.rooms.forEach((r) => {
+    assert.strictEqual(r.loci.length, 10, `房间 ${r.id} 必须满 10 桩`);
+    totalPalaceLoci += r.loci.length;
+    assert.ok(r.img && fs.existsSync(path.join(ROOT, r.img.replace(/^\.\//, ''))), `缺少宫殿场景图: ${r.img}`);
+  });
 });
+assert.strictEqual(totalPalaceLoci, 1000, '千桩记忆大楼总桩数必须满 1000 桩');
 assert.strictEqual(codes.POKER_DECK.length, 52, '扑克牌必须满 52 张');
 assert.strictEqual(Object.keys(codes.DEFAULT_CARD_CODES).length, 52, '扑克编码必须满 52 条');
 assert.strictEqual(codes.WMC_EVENTS.length, 10, 'WMC 竞技项目必须满 10 项');

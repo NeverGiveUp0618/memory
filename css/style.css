@@ -1185,6 +1185,35 @@ html, body {
   cursor: pointer;
 }
 
+.palace-floor-bar {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 2px 6px;
+  margin-bottom: 4px;
+  scrollbar-width: none;
+}
+.palace-floor-bar::-webkit-scrollbar { display: none; }
+
+.palace-floor-pill {
+  flex: 0 0 auto;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: var(--card-border);
+  background: var(--bg);
+  color: var(--text-sec);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.palace-floor-pill.active {
+  background: var(--text);
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
 .palace-room-bar {
   position: relative;
   display: flex;

@@ -25,44 +25,58 @@ window.MEMORY_CODES_DATA = (function () {
   });
 
   const SUITS = [
-    { code: 'S', symbol: '♠', name: '黑桃', prefix: '黑' },
-    { code: 'H', symbol: '♥', name: '红桃', prefix: '红' },
-    { code: 'C', symbol: '♣', name: '梅花', prefix: '梅' },
-    { code: 'D', symbol: '♦', name: '方块', prefix: '方' }
+    { code: 'S', num: 1, symbol: '♠', name: '黑桃', prefix: '黑' },
+    { code: 'H', num: 2, symbol: '♥', name: '红桃', prefix: '红' },
+    { code: 'C', num: 3, symbol: '♣', name: '梅花', prefix: '梅' },
+    { code: 'D', num: 4, symbol: '♦', name: '方块', prefix: '方' }
   ];
 
   const RANKS = [
-    { code: 'A', label: 'A', base: '箭头' },
-    { code: '2', label: '2', base: '天鹅' },
-    { code: '3', label: '3', base: '耳朵' },
-    { code: '4', label: '4', base: '帆船' },
-    { code: '5', label: '5', base: '钩子' },
-    { code: '6', label: '6', base: '勺子' },
-    { code: '7', label: '7', base: '拐杖' },
-    { code: '8', label: '8', base: '葫芦' },
-    { code: '9', label: '9', base: '气球' },
-    { code: '10', label: '10', base: '棒球' },
-    { code: 'J', label: 'J', base: '骑士' },
-    { code: 'Q', label: 'Q', base: '王后' },
-    { code: 'K', label: 'K', base: '国王' }
+    { code: 'A', label: 'A', rankNum: 1 },
+    { code: '2', label: '2', rankNum: 2 },
+    { code: '3', label: '3', rankNum: 3 },
+    { code: '4', label: '4', rankNum: 4 },
+    { code: '5', label: '5', rankNum: 5 },
+    { code: '6', label: '6', rankNum: 6 },
+    { code: '7', label: '7', rankNum: 7 },
+    { code: '8', label: '8', rankNum: 8 },
+    { code: '9', label: '9', rankNum: 9 },
+    { code: '10', label: '10', tensPrefix: 5 },
+    { code: 'J', label: 'J', tensPrefix: 6 },
+    { code: 'Q', label: 'Q', tensPrefix: 7 },
+    { code: 'K', label: 'K', tensPrefix: 8 }
   ];
 
   const POKER_DECK = [];
   const DEFAULT_CARD_CODES = {};
+  let pokerSeq = 0;
   SUITS.forEach((s) => {
     RANKS.forEach((r) => {
+      pokerSeq += 1;
       const key = `${s.code}-${r.code}`;
+      const numCode = r.tensPrefix ? `${r.tensPrefix}${s.num}` : `${s.num}${r.rankNum}`;
+      const isSpecial71 = numCode === '71';
+      const word = isSpecial71 ? '奇异果' : DEFAULT_NUMBER_CODES[numCode].word;
+      const img = isSpecial71 ? './img/card/71.webp' : `./img/num/${numCode}.webp`;
+      const faceImg = `./img/poker/${key}.webp`;
       POKER_DECK.push({
+        seq: pokerSeq,
         key,
+        numCode,
         suit: s.code,
         symbol: s.symbol,
         suitName: s.name,
         rank: r.label,
-        isRed: s.code === 'H' || s.code === 'D'
+        isRed: s.code === 'H' || s.code === 'D',
+        faceImg
       });
       DEFAULT_CARD_CODES[key] = {
-        word: `${s.prefix}${r.base}`,
-        hint: `${s.name}${r.label} → ${s.prefix}${r.base}`
+        seq: pokerSeq,
+        numCode,
+        word,
+        img,
+        faceImg,
+        hint: `${s.name}${r.label}（${numCode}）→ ${word}`
       };
     });
   });

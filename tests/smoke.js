@@ -48,6 +48,22 @@ for (let i = 0; i < 100; i++) {
   const k = String(i).padStart(2, '0');
   assert.ok(fs.existsSync(path.join(ROOT, `img/num/${k}.webp`)), `缺少数字编码图片: img/num/${k}.webp`);
 }
+assert.strictEqual(codes.DEFAULT_CARD_CODES['S-A'].numCode, '11');
+assert.strictEqual(codes.DEFAULT_CARD_CODES['S-A'].word, '筷子');
+assert.strictEqual(codes.DEFAULT_CARD_CODES['H-A'].numCode, '21');
+assert.strictEqual(codes.DEFAULT_CARD_CODES['H-A'].word, '鳄鱼');
+assert.strictEqual(codes.DEFAULT_CARD_CODES['S-10'].numCode, '51');
+assert.strictEqual(codes.DEFAULT_CARD_CODES['S-Q'].numCode, '71');
+assert.strictEqual(codes.DEFAULT_CARD_CODES['S-Q'].word, '奇异果');
+assert.strictEqual(codes.DEFAULT_CARD_CODES['D-K'].numCode, '84');
+codes.POKER_DECK.forEach((c) => {
+  const item = codes.DEFAULT_CARD_CODES[c.key];
+  assert.ok(item && item.img && item.faceImg, `缺少扑克编码配图配置: ${c.key}`);
+  const relBack = item.img.replace(/^\.\//, '');
+  const relFace = item.faceImg.replace(/^\.\//, '');
+  assert.ok(fs.existsSync(path.join(ROOT, relBack)), `缺少扑克背面编码图片: ${relBack}`);
+  assert.ok(fs.existsSync(path.join(ROOT, relFace)), `缺少扑克正面牌面图片: ${relFace}`);
+});
 assert.strictEqual(codes.POKER_DECK.length, 52, '扑克牌必须满 52 张');
 assert.strictEqual(Object.keys(codes.DEFAULT_CARD_CODES).length, 52, '扑克编码必须满 52 条');
 assert.strictEqual(codes.WMC_EVENTS.length, 10, 'WMC 竞技项目必须满 10 项');

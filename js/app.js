@@ -1876,7 +1876,7 @@ window.MemoryApp = (function () {
           (r) => `
           <button class="palace-room-pill ${r.id === room.id ? 'active' : ''}" onclick="MemoryApp.selectPalaceRoom('${r.id}')">
             <span>${r.index} ${esc(r.name)}</span>
-            ${r.img ? '<span class="palace-3d-tag">3D</span>' : ''}
+            ${r.img ? '<span class="palace-3d-tag">实景</span>' : ''}
           </button>`
         )
         .join('');
@@ -1904,7 +1904,7 @@ window.MemoryApp = (function () {
         .join('');
 
       const stageHtml = room.img
-        ? `<img class="palace-stage-img" src="${room.img}?v=30" alt="${esc(room.name)}" />${pinsHtml}`
+        ? `<img class="palace-stage-img" src="${room.img}?v=32" alt="${esc(room.name)}" />${pinsHtml}`
         : `
           <div class="palace-blueprint-bg"></div>
           <svg class="palace-blueprint-svg" viewBox="0 0 100 100" preserveAspectRatio="none">

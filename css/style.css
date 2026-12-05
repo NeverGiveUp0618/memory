@@ -1002,6 +1002,7 @@ html, body {
 
 /* AI 互动记忆宫殿 */
 .palace-room-bar {
+  position: relative;
   display: flex;
   gap: 8px;
   overflow-x: auto;

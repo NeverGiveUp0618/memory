@@ -296,6 +296,7 @@ window.MemoryApp = (function () {
     } else if (top.viewName === 'palace') {
       setHeader('我的记忆宫殿', true);
       container.innerHTML = renderPalaceView();
+      syncPalaceRoomBarScroll();
     } else if (top.viewName === 'practiceList') {
       setHeader(ui.practiceSubject || '实战背诵', true);
       container.innerHTML = renderPracticeList();
@@ -2117,6 +2118,15 @@ window.MemoryApp = (function () {
         : '点「+ 挂图/词」可把数字/扑克编码图贴到该桩位上';
     }
     return true;
+  }
+
+  function syncPalaceRoomBarScroll() {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') return;
+    const bar = document.querySelector('.palace-room-bar');
+    if (!bar || typeof bar.querySelector !== 'function') return;
+    const active = bar.querySelector('.palace-room-pill.active');
+    if (!active) return;
+    bar.scrollLeft = Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2);
   }
 
   function setPalaceTab(t) {

@@ -44,6 +44,10 @@ assert.strictEqual(codes.DEFAULT_NUMBER_CODES['50'].word, '武林高手');
 assert.strictEqual(codes.DEFAULT_NUMBER_CODES['70'].word, '冰激凌');
 assert.strictEqual(codes.DEFAULT_NUMBER_CODES['97'].word, '香港脚');
 assert.strictEqual(codes.DEFAULT_NUMBER_CODES['99'].word, '舅舅');
+for (let i = 0; i < 100; i++) {
+  const k = String(i).padStart(2, '0');
+  assert.ok(fs.existsSync(path.join(ROOT, `img/num/${k}.webp`)), `缺少数字编码图片: img/num/${k}.webp`);
+}
 assert.strictEqual(codes.POKER_DECK.length, 52, '扑克牌必须满 52 张');
 assert.strictEqual(Object.keys(codes.DEFAULT_CARD_CODES).length, 52, '扑克编码必须满 52 条');
 assert.strictEqual(codes.WMC_EVENTS.length, 10, 'WMC 竞技项目必须满 10 项');

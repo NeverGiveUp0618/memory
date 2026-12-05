@@ -687,12 +687,22 @@ html, body {
 }
 
 .pair-cell {
-  width: 66px;
-  padding: 9px 4px;
+  width: 72px;
+  padding: 8px 6px;
   text-align: center;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #F5F5F7;
+  background: var(--surface);
+}
+
+.pair-thumb {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 5px auto 3px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #FFFFFF;
 }
 
 .pair-num {
@@ -739,16 +749,27 @@ html, body {
 }
 
 .code-cell {
-  background: #FFFFFF;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 6px;
+  background: var(--card);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 14px;
+  padding: 8px 8px 10px;
   text-align: center;
   cursor: pointer;
 }
 
-.code-key { font-size: 16px; font-weight: 700; color: var(--primary); }
-.code-word { font-size: 13px; color: var(--text-sec); margin-top: 3px; }
+.code-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #FFFFFF;
+  margin-bottom: 6px;
+}
+
+.code-key { font-size: 16px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+.code-word { font-size: 13px; font-weight: 600; color: var(--text-sec); margin-top: 2px; }
 
 .stats-grid, .kpi-grid {
   display: grid;

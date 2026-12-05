@@ -1334,9 +1334,12 @@ window.MemoryApp = (function () {
         for (let i = 0; i < a.targetDigits.length; i += 2) pairs.push(a.targetDigits.slice(i, i + 2));
         content = `<div class="pair-grid">${pairs
           .map((p) => {
-            const code = tools.numberCodes[p.padStart(2, '0')];
+            const pk = p.padStart(2, '0');
+            const code = tools.numberCodes[pk];
             return `<div class="pair-cell"><div class="pair-num">${p}</div>${
-              a.showHint && code ? `<div class="pair-hint">${esc(code.word)}</div>` : ''
+              a.showHint && code
+                ? `<img class="pair-thumb" src="./img/num/${pk}.webp" alt="${esc(code.word)}" loading="lazy" /><div class="pair-hint">${esc(code.word)}</div>`
+                : ''
             }</div>`;
           })
           .join('')}</div>`;
@@ -1612,13 +1615,19 @@ window.MemoryApp = (function () {
     if (ui.codeTab === 'number') {
       list = Object.keys(tools.numberCodes)
         .sort()
-        .map((k) => ({ key: k, label: k, word: tools.numberCodes[k].word }))
+        .map((k) => ({
+          key: k,
+          label: k,
+          word: tools.numberCodes[k].word,
+          img: `./img/num/${k}.webp`
+        }))
         .filter((x) => !kw || x.label.includes(kw) || x.word.toLowerCase().includes(kw));
     } else {
       list = Codes.POKER_DECK.map((c) => ({
         key: c.key,
         label: `${c.symbol}${c.rank}`,
         word: (tools.cardCodes[c.key] || {}).word || '',
+        img: '',
         search: `${c.suitName}${c.rank} ${c.symbol}${c.rank} ${(tools.cardCodes[c.key] || {}).word || ''}`.toLowerCase()
       })).filter((x) => !kw || x.search.includes(kw));
     }
@@ -1636,7 +1645,9 @@ window.MemoryApp = (function () {
         ${list
           .map(
             (x) =>
-              `<div class="code-cell" onclick="MemoryApp.editCode('${x.key}', '${esc(x.label)}')"><div class="code-key">${esc(x.label)}</div><div class="code-word">${esc(x.word)}</div></div>`
+              `<div class="code-cell" onclick="MemoryApp.editCode('${x.key}', '${esc(x.label)}')">${
+                x.img ? `<img class="code-thumb" src="${x.img}" alt="${esc(x.word)}" loading="lazy" />` : ''
+              }<div class="code-key">${esc(x.label)}</div><div class="code-word">${esc(x.word)}</div></div>`
           )
           .join('')}
       </div>

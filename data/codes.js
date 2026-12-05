@@ -17,7 +17,11 @@ window.MEMORY_CODES_DATA = (function () {
   const DEFAULT_NUMBER_CODES = {};
   RAW_NUMBER_WORDS.forEach((word, idx) => {
     const key = String(idx).padStart(2, '0');
-    DEFAULT_NUMBER_CODES[key] = { word, hint: `数字 ${key} → ${word}` };
+    DEFAULT_NUMBER_CODES[key] = {
+      word,
+      img: `./img/num/${key}.webp`,
+      hint: `数字 ${key} → ${word}`
+    };
   });
 
   const SUITS = [

@@ -1338,7 +1338,7 @@ window.MemoryApp = (function () {
             const code = tools.numberCodes[pk];
             return `<div class="pair-cell"><div class="pair-num">${p}</div>${
               a.showHint && code
-                ? `<img class="pair-thumb" src="./img/num/${pk}.webp" alt="${esc(code.word)}" loading="lazy" /><div class="pair-hint">${esc(code.word)}</div>`
+                ? `<img class="pair-thumb" src="./img/num/${pk}.webp?v=28" alt="${esc(code.word)}" loading="lazy" onclick="MemoryApp.openCodeZoom('${pk}')" style="cursor:pointer" /><div class="pair-hint">${esc(code.word)}</div>`
                 : ''
             }</div>`;
           })
@@ -1613,13 +1613,13 @@ window.MemoryApp = (function () {
     const kw = ui.codeSearch.trim().toLowerCase();
     let list = [];
     if (ui.codeTab === 'number') {
-      list = Object.keys(tools.numberCodes)
+      list = Object.keys(Codes.DEFAULT_NUMBER_CODES)
         .sort()
         .map((k) => ({
           key: k,
           label: k,
-          word: tools.numberCodes[k].word,
-          img: `./img/num/${k}.webp`
+          word: Codes.DEFAULT_NUMBER_CODES[k].word,
+          img: `./img/num/${k}.webp?v=28`
         }))
         .filter((x) => !kw || x.label.includes(kw) || x.word.toLowerCase().includes(kw));
     } else {
@@ -1639,20 +1639,71 @@ window.MemoryApp = (function () {
           <button class="chip ${ui.codeTab === 'card' ? 'active' : ''}" onclick="MemoryApp.setCodeTab('card')">52 张扑克编码</button>
         </div>
         <input class="input" value="${esc(ui.codeSearch)}" placeholder="搜索编码或图像词（如 14、钥匙、黑桃）" oninput="MemoryApp.setCodeSearch(this.value)" />
-        <div class="muted" style="margin-top:8px">点击任意编码格子即可修改为你顺手的画面词，自动联动竞技训练。</div>
+        <div class="muted" style="margin-top:8px">${
+          ui.codeTab === 'number'
+            ? '点击任意数字编码图片即可放大查看。'
+            : '点击任意扑克编码格子可修改为你顺手的画面词。'
+        }</div>
       </div>
       <div class="code-grid">
         ${list
           .map(
             (x) =>
-              `<div class="code-cell" onclick="MemoryApp.editCode('${x.key}', '${esc(x.label)}')">${
+              `<div class="code-cell" onclick="${
+                ui.codeTab === 'number'
+                  ? `MemoryApp.openCodeZoom('${x.key}')`
+                  : `MemoryApp.editCode('${x.key}', '${esc(x.label)}')`
+              }">${
                 x.img ? `<img class="code-thumb" src="${x.img}" alt="${esc(x.word)}" loading="lazy" />` : ''
               }<div class="code-key">${esc(x.label)}</div><div class="code-word">${esc(x.word)}</div></div>`
           )
           .join('')}
       </div>
-      <button class="btn btn-outline" style="margin-top:16px" onclick="MemoryApp.resetCodes()">恢复系统默认编码</button>
+      ${
+        ui.codeTab === 'card'
+          ? '<button class="btn btn-outline" style="margin-top:16px" onclick="MemoryApp.resetCodes()">恢复系统默认扑克编码</button>'
+          : ''
+      }
     `;
+  }
+
+  let currentZoomKey = null;
+
+  function openCodeZoom(key) {
+    const item = Codes.DEFAULT_NUMBER_CODES[key];
+    if (!item) return;
+    currentZoomKey = key;
+    const mask = document.getElementById('code-lightbox');
+    const img = document.getElementById('code-lightbox-img');
+    const keyEl = document.getElementById('code-lightbox-key');
+    const wordEl = document.getElementById('code-lightbox-word');
+    if (!mask || !img || !keyEl || !wordEl) return;
+    img.src = `./img/num/${key}.webp?v=28`;
+    img.alt = item.word;
+    keyEl.textContent = key;
+    wordEl.textContent = item.word;
+    mask.classList.add('open');
+  }
+
+  function stepCodeZoom(delta) {
+    if (currentZoomKey === null) return;
+    const nextNum = (Number(currentZoomKey) + delta + 100) % 100;
+    openCodeZoom(String(nextNum).padStart(2, '0'));
+  }
+
+  function closeCodeZoom() {
+    currentZoomKey = null;
+    const mask = document.getElementById('code-lightbox');
+    if (mask) mask.classList.remove('open');
+  }
+
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('keydown', (e) => {
+      if (currentZoomKey === null) return;
+      if (e.key === 'Escape') closeCodeZoom();
+      else if (e.key === 'ArrowLeft') stepCodeZoom(-1);
+      else if (e.key === 'ArrowRight') stepCodeZoom(1);
+    });
   }
 
   function setCodeTab(t) {
@@ -2242,6 +2293,9 @@ window.MemoryApp = (function () {
     openCodes,
     setCodeTab,
     setCodeSearch,
+    openCodeZoom,
+    stepCodeZoom,
+    closeCodeZoom,
     editCode,
     resetCodes,
     openPalace,

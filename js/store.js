@@ -1,7 +1,8 @@
 // 本地存储、自定义编码/宫殿、学习进度、兑换码体验与一键备份恢复
 window.MemoryStore = (function () {
   const KEYS = {
-    TOOLS: 'memweb_tools_v1',
+    TOOLS: 'memweb_tools_v2',
+    LEGACY_TOOLS: 'memweb_tools_v1',
     PROGRESS: 'memweb_progress_v1',
     STUDY_PLAN: 'memweb_study_plan_v1'
   };
@@ -23,11 +24,20 @@ window.MemoryStore = (function () {
     const saved = safeParse(localStorage.getItem(KEYS.TOOLS), null);
     if (saved) return saved;
     const base = window.MEMORY_CODES_DATA;
-    return {
+    const legacy = safeParse(localStorage.getItem(KEYS.LEGACY_TOOLS), null);
+    const fresh = {
       numberCodes: JSON.parse(JSON.stringify(base.DEFAULT_NUMBER_CODES)),
-      cardCodes: JSON.parse(JSON.stringify(base.DEFAULT_CARD_CODES)),
-      palaces: JSON.parse(JSON.stringify(base.DEFAULT_PALACES))
+      cardCodes:
+        legacy && legacy.cardCodes
+          ? legacy.cardCodes
+          : JSON.parse(JSON.stringify(base.DEFAULT_CARD_CODES)),
+      palaces:
+        legacy && Array.isArray(legacy.palaces)
+          ? legacy.palaces
+          : JSON.parse(JSON.stringify(base.DEFAULT_PALACES))
     };
+    saveTools(fresh);
+    return fresh;
   }
 
   function saveTools(tools) {

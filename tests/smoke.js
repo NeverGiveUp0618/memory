@@ -37,6 +37,13 @@ loadInSandbox('js/store.js', sandbox);
 // 1. 校验 00-99、52 扑克与 WMC 10 项完整性
 const codes = sandbox.MEMORY_CODES_DATA;
 assert.strictEqual(Object.keys(codes.DEFAULT_NUMBER_CODES).length, 100, '数字编码必须满 100 条');
+assert.strictEqual(codes.DEFAULT_NUMBER_CODES['01'].word, '衣服');
+assert.strictEqual(codes.DEFAULT_NUMBER_CODES['05'].word, '老虎');
+assert.strictEqual(codes.DEFAULT_NUMBER_CODES['23'].word, '乔丹');
+assert.strictEqual(codes.DEFAULT_NUMBER_CODES['50'].word, '武林高手');
+assert.strictEqual(codes.DEFAULT_NUMBER_CODES['70'].word, '冰激凌');
+assert.strictEqual(codes.DEFAULT_NUMBER_CODES['97'].word, '香港脚');
+assert.strictEqual(codes.DEFAULT_NUMBER_CODES['99'].word, '舅舅');
 assert.strictEqual(codes.POKER_DECK.length, 52, '扑克牌必须满 52 张');
 assert.strictEqual(Object.keys(codes.DEFAULT_CARD_CODES).length, 52, '扑克编码必须满 52 条');
 assert.strictEqual(codes.WMC_EVENTS.length, 10, 'WMC 竞技项目必须满 10 项');

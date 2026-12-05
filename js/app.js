@@ -1830,10 +1830,11 @@ window.MemoryApp = (function () {
 
   const palaceState = {
     tab: 'ai', // 'ai' | 'custom'
+    floor: 1,
     roomId: 'f1_r01',
     mode: 'learn', // 'learn' | 'quiz' | 'memo'
     activeNum: 1,
-    showAllLabels: true,
+    showAllLabels: false,
     zoomFocus: false,
     cruising: false,
     cruiseMs: 1500,
@@ -1884,11 +1885,9 @@ window.MemoryApp = (function () {
   function renderPalaceView() {
     const f1 = window.MEMORY_PALACE_F1;
     const tabBar = `
-      <div class="card" style="padding:12px 14px">
-        <div class="chip-row" style="margin-bottom:0">
-          <button class="chip ${palaceState.tab === 'ai' ? 'active' : ''}" onclick="MemoryApp.setPalaceTab('ai')">AI 互动宫殿（一层 100 桩）</button>
-          <button class="chip ${palaceState.tab === 'custom' ? 'active' : ''}" onclick="MemoryApp.setPalaceTab('custom')">我的自定义宫殿</button>
-        </div>
+      <div class="palace-seg-bar">
+        <button class="palace-seg-btn ${palaceState.tab === 'ai' ? 'active' : ''}" onclick="MemoryApp.setPalaceTab('ai')">千桩宫殿 · 一层</button>
+        <button class="palace-seg-btn ${palaceState.tab === 'custom' ? 'active' : ''}" onclick="MemoryApp.setPalaceTab('custom')">我的自定义宫殿</button>
       </div>
     `;
 
@@ -1908,8 +1907,7 @@ window.MemoryApp = (function () {
         .map(
           (r) => `
           <button class="palace-room-pill ${r.id === room.id ? 'active' : ''}" onclick="MemoryApp.selectPalaceRoom('${r.id}')">
-            <span>${r.index} ${esc(r.name)}</span>
-            ${r.img ? '<span class="palace-3d-tag">实景</span>' : ''}
+            ${r.index} ${esc(r.name)}
           </button>`
         )
         .join('');
@@ -1932,7 +1930,7 @@ window.MemoryApp = (function () {
               style="left:${l.x}%;top:${l.y}%;${labelRight ? 'flex-direction:row-reverse;' : ''}"
               onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-pin-dot">${l.num}</span>
-              ${noteObj && noteObj.img ? `<img class="palace-pin-bubble" src="${noteObj.img}?v=33" alt="${esc(noteObj.text || '')}" />` : ''}
+              ${noteObj && noteObj.img ? `<img class="palace-pin-bubble" src="${noteObj.img}?v=35" alt="${esc(noteObj.text || '')}" />` : ''}
               ${showLabel ? `<span class="palace-pin-label">${esc(l.spot)}</span>` : ''}
             </button>
           `;
@@ -1940,13 +1938,12 @@ window.MemoryApp = (function () {
         .join('');
 
       const stageInner = room.img
-        ? `<img class="palace-stage-img" src="${room.img}?v=33" alt="${esc(room.name)}" />${pinsHtml}`
+        ? `<img class="palace-stage-img" src="${room.img}?v=35" alt="${esc(room.name)}" />${pinsHtml}`
         : `
           <div class="palace-blueprint-bg"></div>
           <svg class="palace-blueprint-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
             <polyline points="${pathPoints}" fill="none" stroke="rgba(59,102,245,0.45)" stroke-width="0.9" stroke-dasharray="2.2,1.6" />
           </svg>
-          <div class="palace-blueprint-badge">${room.index} ${esc(room.name)}（${room.range}）· 交互桩点已就绪</div>
           ${pinsHtml}
         `;
 
@@ -1956,15 +1953,16 @@ window.MemoryApp = (function () {
           const isRev = revSet.has(l.num);
           const noteObj = normalizePalaceNote(notes[l.globalNum]);
           const memoText = noteObj ? [noteObj.codeLabel, noteObj.text].filter(Boolean).join(' ') : '';
-          const title = !isQuiz || isRev ? l.spot : '点击点亮回忆';
+          const title = !isQuiz || isRev ? l.spot : '点圆点揭晓';
           return `
             <button type="button" id="palace-chip-${l.num}" class="palace-locus-chip ${isActive ? 'active' : ''}" onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-locus-num">${l.num}</span>
-              ${noteObj && noteObj.img ? `<img src="${noteObj.img}?v=33" style="width:26px;height:26px;border-radius:6px;object-fit:cover;flex:0 0 auto" />` : ''}
+              ${noteObj && noteObj.img ? `<img src="${noteObj.img}?v=35" style="width:24px;height:24px;border-radius:6px;object-fit:cover;flex:0 0 auto" />` : ''}
               <div style="min-width:0;flex:1">
-                <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.globalNum} · ${esc(title)}</div>
-                ${memoText ? `<div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">挂：${esc(memoText)}</div>` : ''}
+                <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
+                ${memoText ? `<div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(memoText)}</div>` : ''}
               </div>
+              <span class="muted" style="font-size:11px;flex:0 0 auto">${l.globalNum}</span>
             </button>
           `;
         })
@@ -1973,64 +1971,57 @@ window.MemoryApp = (function () {
       const activeNoteSummary = activeNoteObj
         ? [activeNoteObj.codeLabel, activeNoteObj.text].filter(Boolean).join(' ')
         : '';
+      const speedLabel = palaceState.cruiseMs === 600 ? '0.6s' : palaceState.cruiseMs === 2500 ? '2.5s' : '1.5s';
 
       return `
         ${tabBar}
         <div class="palace-room-bar">${roomPills}</div>
-        <div class="card" style="padding:12px 14px">
-          <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
-            <div class="chip-row" style="margin:0">
-              <button class="chip ${palaceState.mode === 'learn' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('learn')">看桩学习</button>
-              <button class="chip ${palaceState.mode === 'quiz' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('quiz')">自测遮挡 (${revSet.size}/10)</button>
-              <button class="chip ${palaceState.mode === 'memo' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('memo')">图挂桩</button>
+        <div class="palace-workspace">
+          <div class="palace-mode-row">
+            <div class="palace-mode-seg">
+              <button class="palace-mode-btn ${palaceState.mode === 'learn' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('learn')">看桩</button>
+              <button class="palace-mode-btn ${palaceState.mode === 'quiz' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('quiz')">自测 ${revSet.size}/10</button>
+              <button class="palace-mode-btn ${palaceState.mode === 'memo' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('memo')">挂图</button>
             </div>
-            ${
-              palaceState.mode === 'learn'
-                ? `<button class="btn btn-outline btn-sm" onclick="MemoryApp.togglePalaceAllLabels()">${palaceState.showAllLabels ? '看净图' : '显名称'}</button>`
-                : palaceState.mode === 'quiz'
-                ? `<button class="btn btn-outline btn-sm" onclick="MemoryApp.resetPalaceQuiz()">重置自测</button>`
-                : `<button class="btn btn-outline btn-sm" onclick="MemoryApp.fillRandomPalaceDemo()">随机挂10图</button>`
-            }
-          </div>
-          <div class="palace-cruise-bar">
-            <div style="display:flex;gap:6px;align-items:center">
-              <button id="palace-cruise-btn" class="btn ${palaceState.cruising ? 'btn-accent' : 'btn-primary'} btn-sm" onclick="MemoryApp.togglePalaceCruise()">${palaceState.cruising ? '⏸ 暂停走桩' : '▶ 自动巡航走桩'}</button>
-              <button class="btn btn-outline btn-sm" onclick="MemoryApp.togglePalaceZoom()">${isZoomed ? '恢复全景' : '镜头特写'}</button>
-            </div>
-            <div class="palace-speed-group">
-              <span class="muted" style="font-size:11px">节奏:</span>
-              <button class="palace-speed-btn ${palaceState.cruiseMs === 600 ? 'active' : ''}" onclick="MemoryApp.setPalaceSpeed(600)">0.6s</button>
-              <button class="palace-speed-btn ${palaceState.cruiseMs === 1500 ? 'active' : ''}" onclick="MemoryApp.setPalaceSpeed(1500)">1.5s</button>
-              <button class="palace-speed-btn ${palaceState.cruiseMs === 2500 ? 'active' : ''}" onclick="MemoryApp.setPalaceSpeed(2500)">2.5s</button>
+            <div class="palace-mode-actions">
+              ${
+                palaceState.mode === 'learn'
+                  ? `<button class="palace-mini-btn" onclick="MemoryApp.togglePalaceAllLabels()">${palaceState.showAllLabels ? '仅显当前' : '全部名称'}</button>`
+                  : palaceState.mode === 'quiz'
+                  ? `<button class="palace-mini-btn" onclick="MemoryApp.resetPalaceQuiz()">重置</button>`
+                  : `<button class="palace-mini-btn" onclick="MemoryApp.fillRandomPalaceDemo()">随机10图</button><button class="palace-mini-btn" onclick="MemoryApp.clearRoomPalaceNotes()">清空</button>`
+              }
             </div>
           </div>
+
           <div class="palace-stage">
             <div id="palace-camera-layer" class="palace-camera-layer ${isZoomed ? 'zoomed' : ''}" style="transform:${camTransform}">
               ${stageInner}
             </div>
+            <button type="button" class="palace-stage-float-btn" onclick="MemoryApp.togglePalaceZoom()">${isZoomed ? '全景' : '特写'}</button>
           </div>
-          <div class="palace-inspector">
-            <div class="row" style="gap:8px;align-items:center">
-              <div style="min-width:0;flex:1">
-                <div id="palace-inspector-title" style="font-size:15px;font-weight:800;color:var(--text)">
-                  第 ${room.index} 房「${esc(room.name)}」· ${activeLocus.globalNum} 号桩：${
-                    activeVisible ? `<span style="color:var(--primary)">${esc(activeLocus.spot)}</span>` : '<span class="muted">（先回忆物体，再点圆点揭晓）</span>'
-                  }
-                </div>
-                <div id="palace-inspector-sub" class="muted" style="margin-top:4px">${
-                  activeNoteSummary ? '当前挂载：' + esc(activeNoteSummary) : isMemo ? '点右侧按钮，直接选数字/扑克图贴到这个家具上' : '点「自动巡航走桩」可按顺时针镜头推进演练'
-                }</div>
+
+          <div class="palace-dock">
+            <div class="palace-dock-info" onclick="MemoryApp.openPalaceAttach('${activeLocus.globalNum}', '${esc(activeLocus.spot)}')">
+              <div id="palace-inspector-title" class="palace-dock-title">
+                ${activeLocus.globalNum} · ${
+                  activeVisible ? esc(activeLocus.spot) : '点圆点揭晓'
+                }
               </div>
-              <button class="btn btn-primary btn-sm" onclick="MemoryApp.openPalaceAttach('${activeLocus.globalNum}', '${esc(activeLocus.spot)}')">${activeNoteObj ? '改挂图' : '+ 挂图/词'}</button>
+              <div id="palace-inspector-sub" class="palace-dock-sub">${
+                activeNoteSummary ? '已挂：' + esc(activeNoteSummary) : isMemo ? '点此给当前桩位挂图或文字' : room.index + ' ' + esc(room.name) + ' · 点此挂图'
+              }</div>
             </div>
-            <div class="row" style="margin-top:10px;gap:8px">
-              <button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.stepPalacePin(-1)">← 上一桩</button>
-              <button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.stepPalacePin(1)">下一桩 →</button>
-              <button class="btn btn-outline btn-sm" onclick="MemoryApp.clearRoomPalaceNotes()">清本房</button>
+            <div class="palace-dock-btns">
+              <button class="palace-icon-btn" title="上一桩" onclick="MemoryApp.stepPalacePin(-1)">‹</button>
+              <button id="palace-cruise-btn" class="palace-play-btn ${palaceState.cruising ? 'playing' : ''}" onclick="MemoryApp.togglePalaceCruise()">${palaceState.cruising ? '暂停' : '▶ 走桩'}</button>
+              <button class="palace-icon-btn" title="下一桩" onclick="MemoryApp.stepPalacePin(1)">›</button>
+              <button class="palace-speed-pill" title="切换速度" onclick="MemoryApp.cyclePalaceSpeed()">${speedLabel}</button>
             </div>
           </div>
-          <div class="palace-loci-grid">${lociGrid}</div>
         </div>
+
+        <div class="palace-loci-grid">${lociGrid}</div>
       `;
     }
 
@@ -2108,14 +2099,30 @@ window.MemoryApp = (function () {
     const titleEl = document.getElementById('palace-inspector-title');
     const subEl = document.getElementById('palace-inspector-sub');
     if (titleEl) {
-      titleEl.innerHTML = `第 ${room.index} 房「${esc(room.name)}」· ${activeLocus.globalNum} 号桩：${
-        activeVisible ? `<span style="color:var(--primary)">${esc(activeLocus.spot)}</span>` : '<span class="muted">（先回忆物体，再点圆点揭晓）</span>'
-      }`;
+      titleEl.textContent = `${activeLocus.globalNum} · ${activeVisible ? activeLocus.spot : '点圆点揭晓'}`;
     }
     if (subEl) {
       subEl.textContent = activeNoteSummary
-        ? '当前挂载：' + activeNoteSummary
-        : '点「+ 挂图/词」可把数字/扑克编码图贴到该桩位上';
+        ? '已挂：' + activeNoteSummary
+        : `${room.index} ${room.name} · 点此挂图`;
+    }
+    // Keep only active pin label visible if showAllLabels is off
+    if (!isQuiz && !palaceState.showAllLabels) {
+      room.loci.forEach((l) => {
+        const pinEl = document.getElementById(`palace-pin-${l.num}`);
+        if (!pinEl) return;
+        let lbl = pinEl.querySelector('.palace-pin-label');
+        if (l.num === palaceState.activeNum) {
+          if (!lbl) {
+            lbl = document.createElement('span');
+            lbl.className = 'palace-pin-label';
+            lbl.textContent = l.spot;
+            pinEl.appendChild(lbl);
+          }
+        } else if (lbl) {
+          lbl.remove();
+        }
+      });
     }
     return true;
   }
@@ -2167,6 +2174,12 @@ window.MemoryApp = (function () {
     } else {
       render();
     }
+  }
+
+  function cyclePalaceSpeed() {
+    const order = [1500, 2500, 600];
+    const idx = order.indexOf(palaceState.cruiseMs);
+    setPalaceSpeed(order[(idx + 1) % order.length]);
   }
 
   function togglePalaceCruise() {
@@ -2908,6 +2921,7 @@ window.MemoryApp = (function () {
     togglePalaceAllLabels,
     togglePalaceZoom,
     setPalaceSpeed,
+    cyclePalaceSpeed,
     togglePalaceCruise,
     selectPalacePin,
     stepPalacePin,

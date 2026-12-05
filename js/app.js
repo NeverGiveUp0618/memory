@@ -1833,8 +1833,38 @@ window.MemoryApp = (function () {
     mode: 'learn', // 'learn' | 'quiz' | 'memo'
     activeNum: 1,
     showAllLabels: true,
+    zoomFocus: false,
+    cruising: false,
+    cruiseMs: 1500,
+    cruiseTimer: null,
+    attachTarget: null, // { globalNum, spot }
+    attachTab: 'number',
     revealed: {} // { 'f1_r01': Set([1, 2]) }
   };
+
+  function stopPalaceCruise() {
+    if (palaceState.cruiseTimer) {
+      clearInterval(palaceState.cruiseTimer);
+      palaceState.cruiseTimer = null;
+    }
+    palaceState.cruising = false;
+  }
+
+  function normalizePalaceNote(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'string') return { text: raw, img: '', codeLabel: '' };
+    if (typeof raw === 'object') return raw;
+    return null;
+  }
+
+  function calcPalaceCameraTransform(locus, zoomed) {
+    if (!zoomed || !locus) return 'scale(1) translate(0%, 0%)';
+    const scale = 1.85;
+    const maxShift = 50 * (1 - 1 / scale) - 0.5; // ~22.47%
+    const tx = Math.max(-maxShift, Math.min(maxShift, 50 - locus.x));
+    const ty = Math.max(-maxShift, Math.min(maxShift, 50 - locus.y));
+    return `scale(${scale}) translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+  }
 
   function loadPalaceNotes() {
     try {
@@ -1866,10 +1896,12 @@ window.MemoryApp = (function () {
       const notes = loadPalaceNotes();
       const revSet = palaceState.revealed[room.id] || new Set();
       const activeLocus = room.loci.find((l) => l.num === palaceState.activeNum) || room.loci[0];
-      const activeNote = notes[activeLocus.globalNum] || '';
+      const activeNoteObj = normalizePalaceNote(notes[activeLocus.globalNum]);
       const isQuiz = palaceState.mode === 'quiz';
       const isMemo = palaceState.mode === 'memo';
       const activeVisible = !isQuiz || revSet.has(activeLocus.num);
+      const isZoomed = palaceState.zoomFocus || palaceState.cruising;
+      const camTransform = calcPalaceCameraTransform(activeLocus, isZoomed);
 
       const roomPills = f1.rooms
         .map(
@@ -1886,31 +1918,34 @@ window.MemoryApp = (function () {
         .map((l) => {
           const isActive = l.num === palaceState.activeNum;
           const isRev = revSet.has(l.num);
-          const hasNote = !!notes[l.globalNum];
+          const noteObj = normalizePalaceNote(notes[l.globalNum]);
+          const hasNote = !!(noteObj && (noteObj.text || noteObj.img));
           const showLabel =
             (!isQuiz && (palaceState.showAllLabels || isActive)) ||
             (isQuiz && isRev);
           const labelRight = l.x > 72;
           return `
             <button type="button"
+              id="palace-pin-${l.num}"
               class="palace-pin ${isActive ? 'active' : ''} ${isQuiz && isRev ? 'revealed' : ''} ${hasNote ? 'has-note' : ''}"
               style="left:${l.x}%;top:${l.y}%;${labelRight ? 'flex-direction:row-reverse;' : ''}"
               onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-pin-dot">${l.num}</span>
+              ${noteObj && noteObj.img ? `<img class="palace-pin-bubble" src="${noteObj.img}?v=33" alt="${esc(noteObj.text || '')}" />` : ''}
               ${showLabel ? `<span class="palace-pin-label">${esc(l.spot)}</span>` : ''}
             </button>
           `;
         })
         .join('');
 
-      const stageHtml = room.img
-        ? `<img class="palace-stage-img" src="${room.img}?v=32" alt="${esc(room.name)}" />${pinsHtml}`
+      const stageInner = room.img
+        ? `<img class="palace-stage-img" src="${room.img}?v=33" alt="${esc(room.name)}" />${pinsHtml}`
         : `
           <div class="palace-blueprint-bg"></div>
           <svg class="palace-blueprint-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
             <polyline points="${pathPoints}" fill="none" stroke="rgba(59,102,245,0.45)" stroke-width="0.9" stroke-dasharray="2.2,1.6" />
           </svg>
-          <div class="palace-blueprint-badge">${room.index} ${esc(room.name)}（${room.range}）· 3D 场景图待补绘，交互桩点已就绪</div>
+          <div class="palace-blueprint-badge">${room.index} ${esc(room.name)}（${room.range}）· 交互桩点已就绪</div>
           ${pinsHtml}
         `;
 
@@ -1918,56 +1953,79 @@ window.MemoryApp = (function () {
         .map((l) => {
           const isActive = l.num === palaceState.activeNum;
           const isRev = revSet.has(l.num);
-          const memo = notes[l.globalNum] || '';
+          const noteObj = normalizePalaceNote(notes[l.globalNum]);
+          const memoText = noteObj ? [noteObj.codeLabel, noteObj.text].filter(Boolean).join(' ') : '';
           const title = !isQuiz || isRev ? l.spot : '点击点亮回忆';
           return `
-            <button type="button" class="palace-locus-chip ${isActive ? 'active' : ''}" onclick="MemoryApp.selectPalacePin(${l.num})">
+            <button type="button" id="palace-chip-${l.num}" class="palace-locus-chip ${isActive ? 'active' : ''}" onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-locus-num">${l.num}</span>
+              ${noteObj && noteObj.img ? `<img src="${noteObj.img}?v=33" style="width:26px;height:26px;border-radius:6px;object-fit:cover;flex:0 0 auto" />` : ''}
               <div style="min-width:0;flex:1">
                 <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.globalNum} · ${esc(title)}</div>
-                ${memo ? `<div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">挂：${esc(memo)}</div>` : ''}
+                ${memoText ? `<div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">挂：${esc(memoText)}</div>` : ''}
               </div>
             </button>
           `;
         })
         .join('');
 
+      const activeNoteSummary = activeNoteObj
+        ? [activeNoteObj.codeLabel, activeNoteObj.text].filter(Boolean).join(' ')
+        : '';
+
       return `
         ${tabBar}
         <div class="palace-room-bar">${roomPills}</div>
         <div class="card" style="padding:12px 14px">
-          <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <div class="chip-row" style="margin:0">
               <button class="chip ${palaceState.mode === 'learn' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('learn')">看桩学习</button>
               <button class="chip ${palaceState.mode === 'quiz' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('quiz')">自测遮挡 (${revSet.size}/10)</button>
-              <button class="chip ${palaceState.mode === 'memo' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('memo')">挂载记忆</button>
+              <button class="chip ${palaceState.mode === 'memo' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('memo')">图挂桩</button>
             </div>
             ${
               palaceState.mode === 'learn'
-                ? `<button class="btn btn-outline btn-sm" onclick="MemoryApp.togglePalaceAllLabels()">${palaceState.showAllLabels ? '隐藏名称看净图' : '显示全部名称'}</button>`
+                ? `<button class="btn btn-outline btn-sm" onclick="MemoryApp.togglePalaceAllLabels()">${palaceState.showAllLabels ? '看净图' : '显名称'}</button>`
                 : palaceState.mode === 'quiz'
                 ? `<button class="btn btn-outline btn-sm" onclick="MemoryApp.resetPalaceQuiz()">重置自测</button>`
-                : ''
+                : `<button class="btn btn-outline btn-sm" onclick="MemoryApp.fillRandomPalaceDemo()">随机挂10图</button>`
             }
           </div>
-          <div class="palace-stage">${stageHtml}</div>
+          <div class="palace-cruise-bar">
+            <div style="display:flex;gap:6px;align-items:center">
+              <button id="palace-cruise-btn" class="btn ${palaceState.cruising ? 'btn-accent' : 'btn-primary'} btn-sm" onclick="MemoryApp.togglePalaceCruise()">${palaceState.cruising ? '⏸ 暂停走桩' : '▶ 自动巡航走桩'}</button>
+              <button class="btn btn-outline btn-sm" onclick="MemoryApp.togglePalaceZoom()">${isZoomed ? '恢复全景' : '镜头特写'}</button>
+            </div>
+            <div class="palace-speed-group">
+              <span class="muted" style="font-size:11px">节奏:</span>
+              <button class="palace-speed-btn ${palaceState.cruiseMs === 600 ? 'active' : ''}" onclick="MemoryApp.setPalaceSpeed(600)">0.6s</button>
+              <button class="palace-speed-btn ${palaceState.cruiseMs === 1500 ? 'active' : ''}" onclick="MemoryApp.setPalaceSpeed(1500)">1.5s</button>
+              <button class="palace-speed-btn ${palaceState.cruiseMs === 2500 ? 'active' : ''}" onclick="MemoryApp.setPalaceSpeed(2500)">2.5s</button>
+            </div>
+          </div>
+          <div class="palace-stage">
+            <div id="palace-camera-layer" class="palace-camera-layer ${isZoomed ? 'zoomed' : ''}" style="transform:${camTransform}">
+              ${stageInner}
+            </div>
+          </div>
           <div class="palace-inspector">
             <div class="row" style="gap:8px;align-items:center">
-              <div>
-                <div style="font-size:15px;font-weight:800;color:var(--text)">
+              <div style="min-width:0;flex:1">
+                <div id="palace-inspector-title" style="font-size:15px;font-weight:800;color:var(--text)">
                   第 ${room.index} 房「${esc(room.name)}」· ${activeLocus.globalNum} 号桩：${
                     activeVisible ? `<span style="color:var(--primary)">${esc(activeLocus.spot)}</span>` : '<span class="muted">（先回忆物体，再点圆点揭晓）</span>'
                   }
                 </div>
-                <div class="muted" style="margin-top:4px">${
-                  activeNote ? '当前挂载：' + esc(activeNote) : isMemo ? '点右侧按钮，把你要背的词/古诗挂在这个桩位上' : '顺时针路线：' + esc(f1.routeHint)
+                <div id="palace-inspector-sub" class="muted" style="margin-top:4px">${
+                  activeNoteSummary ? '当前挂载：' + esc(activeNoteSummary) : isMemo ? '点右侧按钮，直接选数字/扑克图贴到这个家具上' : '点「自动巡航走桩」可按顺时针镜头推进演练'
                 }</div>
               </div>
-              <button class="btn btn-primary btn-sm" onclick="MemoryApp.editPalaceNote('${activeLocus.globalNum}', '${esc(activeLocus.spot)}')">${activeNote ? '改挂载' : '+ 挂载'}</button>
+              <button class="btn btn-primary btn-sm" onclick="MemoryApp.openPalaceAttach('${activeLocus.globalNum}', '${esc(activeLocus.spot)}')">${activeNoteObj ? '改挂图' : '+ 挂图/词'}</button>
             </div>
             <div class="row" style="margin-top:10px;gap:8px">
               <button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.stepPalacePin(-1)">← 上一桩</button>
               <button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.stepPalacePin(1)">下一桩 →</button>
+              <button class="btn btn-outline btn-sm" onclick="MemoryApp.clearRoomPalaceNotes()">清本房</button>
             </div>
           </div>
           <div class="palace-loci-grid">${lociGrid}</div>
@@ -2018,18 +2076,64 @@ window.MemoryApp = (function () {
     `;
   }
 
+  function updatePalaceCameraDOM() {
+    const f1 = window.MEMORY_PALACE_F1;
+    if (!f1) return false;
+    const room = f1.rooms.find((r) => r.id === palaceState.roomId);
+    const cam = document.getElementById('palace-camera-layer');
+    if (!room || !cam) return false;
+    const activeLocus = room.loci.find((l) => l.num === palaceState.activeNum) || room.loci[0];
+    const isZoomed = palaceState.zoomFocus || palaceState.cruising;
+    cam.classList.toggle('zoomed', isZoomed);
+    cam.style.transform = calcPalaceCameraTransform(activeLocus, isZoomed);
+
+    room.loci.forEach((l) => {
+      const pinEl = document.getElementById(`palace-pin-${l.num}`);
+      const chipEl = document.getElementById(`palace-chip-${l.num}`);
+      const active = l.num === palaceState.activeNum;
+      if (pinEl) pinEl.classList.toggle('active', active);
+      if (chipEl) chipEl.classList.toggle('active', active);
+    });
+
+    const notes = loadPalaceNotes();
+    const activeNoteObj = normalizePalaceNote(notes[activeLocus.globalNum]);
+    const activeNoteSummary = activeNoteObj
+      ? [activeNoteObj.codeLabel, activeNoteObj.text].filter(Boolean).join(' ')
+      : '';
+    const revSet = palaceState.revealed[room.id] || new Set();
+    const isQuiz = palaceState.mode === 'quiz';
+    const activeVisible = !isQuiz || revSet.has(activeLocus.num);
+
+    const titleEl = document.getElementById('palace-inspector-title');
+    const subEl = document.getElementById('palace-inspector-sub');
+    if (titleEl) {
+      titleEl.innerHTML = `第 ${room.index} 房「${esc(room.name)}」· ${activeLocus.globalNum} 号桩：${
+        activeVisible ? `<span style="color:var(--primary)">${esc(activeLocus.spot)}</span>` : '<span class="muted">（先回忆物体，再点圆点揭晓）</span>'
+      }`;
+    }
+    if (subEl) {
+      subEl.textContent = activeNoteSummary
+        ? '当前挂载：' + activeNoteSummary
+        : '点「+ 挂图/词」可把数字/扑克编码图贴到该桩位上';
+    }
+    return true;
+  }
+
   function setPalaceTab(t) {
+    stopPalaceCruise();
     palaceState.tab = t;
     render();
   }
 
   function selectPalaceRoom(roomId) {
+    stopPalaceCruise();
     palaceState.roomId = roomId;
     palaceState.activeNum = 1;
     render();
   }
 
   function setPalaceMode(mode) {
+    stopPalaceCruise();
     palaceState.mode = mode;
     render();
   }
@@ -2039,6 +2143,49 @@ window.MemoryApp = (function () {
     render();
   }
 
+  function togglePalaceZoom() {
+    if (palaceState.cruising) stopPalaceCruise();
+    palaceState.zoomFocus = !palaceState.zoomFocus;
+    render();
+  }
+
+  function setPalaceSpeed(ms) {
+    palaceState.cruiseMs = ms;
+    if (palaceState.cruising) {
+      stopPalaceCruise();
+      togglePalaceCruise();
+    } else {
+      render();
+    }
+  }
+
+  function togglePalaceCruise() {
+    if (palaceState.cruising) {
+      stopPalaceCruise();
+      render();
+      return;
+    }
+    palaceState.cruising = true;
+    palaceState.zoomFocus = true;
+    render();
+    palaceState.cruiseTimer = setInterval(() => {
+      if (ui.subView !== 'palace' || palaceState.tab !== 'ai') {
+        stopPalaceCruise();
+        return;
+      }
+      palaceState.activeNum = (palaceState.activeNum % 10) + 1;
+      if (palaceState.mode === 'quiz') {
+        if (!palaceState.revealed[palaceState.roomId]) {
+          palaceState.revealed[palaceState.roomId] = new Set();
+        }
+        palaceState.revealed[palaceState.roomId].add(palaceState.activeNum);
+        render();
+      } else {
+        if (!updatePalaceCameraDOM()) render();
+      }
+    }, palaceState.cruiseMs);
+  }
+
   function selectPalacePin(num) {
     palaceState.activeNum = num;
     if (palaceState.mode === 'quiz') {
@@ -2046,17 +2193,22 @@ window.MemoryApp = (function () {
         palaceState.revealed[palaceState.roomId] = new Set();
       }
       palaceState.revealed[palaceState.roomId].add(num);
-    } else if (palaceState.mode === 'memo') {
+      render();
+      return;
+    }
+    if (palaceState.mode === 'memo') {
       const f1 = window.MEMORY_PALACE_F1;
       const room = f1 && f1.rooms.find((r) => r.id === palaceState.roomId);
       const l = room && room.loci.find((x) => x.num === num);
-      if (l) {
-        render();
-        editPalaceNote(l.globalNum, l.spot);
-        return;
-      }
+      if (!updatePalaceCameraDOM()) render();
+      if (l) openPalaceAttach(l.globalNum, l.spot);
+      return;
     }
-    render();
+    if (!palaceState.showAllLabels) {
+      render();
+      return;
+    }
+    if (!updatePalaceCameraDOM()) render();
   }
 
   function stepPalacePin(delta) {
@@ -2065,24 +2217,166 @@ window.MemoryApp = (function () {
   }
 
   function resetPalaceQuiz() {
+    stopPalaceCruise();
     palaceState.revealed[palaceState.roomId] = new Set();
     render();
   }
 
-  function editPalaceNote(globalNum, spot) {
+  function openPalaceAttach(globalNum, spot) {
+    stopPalaceCruise();
+    palaceState.attachTarget = { globalNum, spot };
+    const mask = document.getElementById('palace-attach-mask');
+    const titleEl = document.getElementById('palace-attach-title');
+    const textEl = document.getElementById('palace-attach-text');
+    const searchEl = document.getElementById('palace-attach-search');
+    if (!mask) return;
     const notes = loadPalaceNotes();
-    const cur = notes[globalNum] || '';
-    const val = window.prompt(`在 ${globalNum} 号桩「${spot}」挂载记忆内容（留空清除）：`, cur);
-    if (val === null) return;
-    if (val.trim()) {
-      notes[globalNum] = val.trim();
-      toast('已挂载到桩位');
+    const cur = normalizePalaceNote(notes[globalNum]);
+    if (titleEl) titleEl.textContent = `${globalNum} 号桩「${spot}」挂图/词`;
+    if (textEl) textEl.value = (cur && cur.text) || '';
+    if (searchEl) searchEl.value = '';
+    setPalaceAttachTab(palaceState.attachTab);
+    mask.classList.add('open');
+  }
+
+  function closePalaceAttach() {
+    const mask = document.getElementById('palace-attach-mask');
+    if (mask) mask.classList.remove('open');
+  }
+
+  function setPalaceAttachTab(t) {
+    palaceState.attachTab = t;
+    const bNum = document.getElementById('pa-tab-num');
+    const bCard = document.getElementById('pa-tab-card');
+    if (bNum) bNum.classList.toggle('active', t === 'number');
+    if (bCard) bCard.classList.toggle('active', t === 'card');
+    const searchEl = document.getElementById('palace-attach-search');
+    renderPalaceAttachGrid(searchEl ? searchEl.value : '');
+  }
+
+  function renderPalaceAttachGrid(kw) {
+    const grid = document.getElementById('palace-attach-grid');
+    if (!grid) return;
+    const q = (kw || '').trim().toLowerCase();
+    let items = [];
+    if (palaceState.attachTab === 'number') {
+      items = Object.keys(Codes.DEFAULT_NUMBER_CODES)
+        .sort()
+        .map((k) => ({
+          type: 'number',
+          key: k,
+          label: k,
+          word: Codes.DEFAULT_NUMBER_CODES[k].word,
+          img: `./img/num/${k}.webp`
+        }))
+        .filter((x) => !q || x.label.includes(q) || x.word.toLowerCase().includes(q));
     } else {
-      delete notes[globalNum];
-      toast('已清除挂载内容');
+      items = Codes.POKER_DECK.map((c) => {
+        const cc = Codes.DEFAULT_CARD_CODES[c.key] || {};
+        return {
+          type: 'card',
+          key: c.key,
+          label: `${c.symbol}${c.rank}`,
+          word: cc.word || '',
+          img: cc.img || `./img/num/${c.numCode}.webp`,
+          search: `${c.suitName}${c.rank} ${c.symbol}${c.rank} ${c.numCode} ${cc.word || ''}`.toLowerCase()
+        };
+      }).filter((x) => !q || x.search.includes(q));
+    }
+    grid.innerHTML = items
+      .map(
+        (x) => `
+        <div class="palace-attach-item" onclick="MemoryApp.pickPalaceAttachCode('${x.type}', '${x.key}')">
+          <img src="${x.img}?v=33" alt="${esc(x.word)}" loading="lazy" />
+          <div class="pa-key">${esc(x.label)}</div>
+          <div class="pa-word">${esc(x.word)}</div>
+        </div>`
+      )
+      .join('');
+  }
+
+  function pickPalaceAttachCode(type, key) {
+    if (!palaceState.attachTarget) return;
+    const notes = loadPalaceNotes();
+    const { globalNum } = palaceState.attachTarget;
+    if (type === 'number') {
+      const item = Codes.DEFAULT_NUMBER_CODES[key];
+      if (!item) return;
+      notes[globalNum] = { codeLabel: key, text: item.word, img: `./img/num/${key}.webp` };
+    } else {
+      const card = Codes.POKER_DECK.find((c) => c.key === key);
+      const cc = Codes.DEFAULT_CARD_CODES[key];
+      if (!card || !cc) return;
+      notes[globalNum] = { codeLabel: `${card.symbol}${card.rank}(${cc.numCode})`, text: cc.word, img: cc.img };
     }
     savePalaceNotes(notes);
+    closePalaceAttach();
+    toast('已将编码图挂到桩位');
     render();
+  }
+
+  function savePalaceAttachText() {
+    if (!palaceState.attachTarget) return;
+    const textEl = document.getElementById('palace-attach-text');
+    const val = textEl ? textEl.value.trim() : '';
+    const notes = loadPalaceNotes();
+    const { globalNum } = palaceState.attachTarget;
+    const prev = normalizePalaceNote(notes[globalNum]) || { codeLabel: '', text: '', img: '' };
+    if (!val && !prev.img) {
+      delete notes[globalNum];
+    } else {
+      notes[globalNum] = { codeLabel: prev.codeLabel || '', text: val, img: prev.img || '' };
+    }
+    savePalaceNotes(notes);
+    closePalaceAttach();
+    toast('桩位内容已保存');
+    render();
+  }
+
+  function clearPalaceAttach() {
+    if (!palaceState.attachTarget) return;
+    const notes = loadPalaceNotes();
+    delete notes[palaceState.attachTarget.globalNum];
+    savePalaceNotes(notes);
+    closePalaceAttach();
+    toast('已清除该桩挂载');
+    render();
+  }
+
+  function fillRandomPalaceDemo() {
+    const f1 = window.MEMORY_PALACE_F1;
+    const room = f1 && f1.rooms.find((r) => r.id === palaceState.roomId);
+    if (!room) return;
+    const notes = loadPalaceNotes();
+    const pool = Object.keys(Codes.DEFAULT_NUMBER_CODES);
+    const used = new Set();
+    room.loci.forEach((l) => {
+      let k = pool[Math.floor(Math.random() * pool.length)];
+      while (used.has(k)) k = pool[Math.floor(Math.random() * pool.length)];
+      used.add(k);
+      const item = Codes.DEFAULT_NUMBER_CODES[k];
+      notes[l.globalNum] = { codeLabel: k, text: item.word, img: `./img/num/${k}.webp` };
+    });
+    savePalaceNotes(notes);
+    toast('已为本房随机挂满 10 张数字编码图，点巡航试试！');
+    render();
+  }
+
+  function clearRoomPalaceNotes() {
+    const f1 = window.MEMORY_PALACE_F1;
+    const room = f1 && f1.rooms.find((r) => r.id === palaceState.roomId);
+    if (!room) return;
+    const notes = loadPalaceNotes();
+    room.loci.forEach((l) => {
+      delete notes[l.globalNum];
+    });
+    savePalaceNotes(notes);
+    toast('已清空本房挂载');
+    render();
+  }
+
+  function editPalaceNote(globalNum, spot) {
+    openPalaceAttach(globalNum, spot);
   }
 
   function addPalace() {
@@ -2602,9 +2896,21 @@ window.MemoryApp = (function () {
     selectPalaceRoom,
     setPalaceMode,
     togglePalaceAllLabels,
+    togglePalaceZoom,
+    setPalaceSpeed,
+    togglePalaceCruise,
     selectPalacePin,
     stepPalacePin,
     resetPalaceQuiz,
+    openPalaceAttach,
+    closePalaceAttach,
+    setPalaceAttachTab,
+    renderPalaceAttachGrid,
+    pickPalaceAttachCode,
+    savePalaceAttachText,
+    clearPalaceAttach,
+    fillRandomPalaceDemo,
+    clearRoomPalaceNotes,
     editPalaceNote,
     addPalace,
     addLocus,

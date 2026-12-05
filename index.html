@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#E8EDF3" />
   <title>记忆大师 · 竞技与实战记忆训练</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./css/style.css?v=32" />
+  <link rel="stylesheet" href="./css/style.css?v=33" />
 </head>
 <body>
   <header class="topbar">
@@ -91,15 +91,37 @@
     </div>
   </div>
 
+  <div id="palace-attach-mask" class="theme-mask" onclick="MemoryApp.closePalaceAttach()">
+    <div class="theme-sheet palace-attach-sheet" onclick="event.stopPropagation()">
+      <div class="row" style="margin-bottom:10px">
+        <strong id="palace-attach-title" style="font-size:15px">挂载记忆内容</strong>
+        <button class="btn btn-outline btn-sm" onclick="MemoryApp.closePalaceAttach()">关闭</button>
+      </div>
+      <div class="row" style="gap:8px;margin-bottom:10px">
+        <input id="palace-attach-text" class="input" style="margin:0;flex:1" placeholder="输入自定义记忆词（可留空只挂图）" />
+        <button class="btn btn-primary btn-sm" onclick="MemoryApp.savePalaceAttachText()">保存文字</button>
+      </div>
+      <div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap">
+        <div class="chip-row" style="margin:0">
+          <button id="pa-tab-num" class="chip active" onclick="MemoryApp.setPalaceAttachTab('number')">00–99 数字图</button>
+          <button id="pa-tab-card" class="chip" onclick="MemoryApp.setPalaceAttachTab('card')">52 扑克图</button>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="MemoryApp.clearPalaceAttach()">清除本桩</button>
+      </div>
+      <input id="palace-attach-search" class="input" style="margin-bottom:10px" placeholder="搜索编码或词（如 03、大山、71、黑桃）" oninput="MemoryApp.renderPalaceAttachGrid(this.value)" />
+      <div id="palace-attach-grid" class="palace-attach-grid"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
-  <script src="./data/codes.js?v=32"></script>
-  <script src="./data/palace_f1.js?v=32"></script>
-  <script src="./data/courses.js?v=32"></script>
-  <script src="./data/practice.js?v=32"></script>
-  <script src="./js/srs.js?v=32"></script>
-  <script src="./js/store.js?v=32"></script>
-  <script src="./js/app.js?v=32"></script>
+  <script src="./data/codes.js?v=33"></script>
+  <script src="./data/palace_f1.js?v=33"></script>
+  <script src="./data/courses.js?v=33"></script>
+  <script src="./data/practice.js?v=33"></script>
+  <script src="./js/srs.js?v=33"></script>
+  <script src="./js/store.js?v=33"></script>
+  <script src="./js/app.js?v=33"></script>
   <script>
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       window.addEventListener('load', function () {

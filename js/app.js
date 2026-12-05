@@ -1682,12 +1682,12 @@ window.MemoryApp = (function () {
               <div class="poker-flip-card ${isFlipped ? 'flipped' : ''}" data-card-key="${x.key}" onclick="MemoryApp.togglePokerFlip('${x.key}', this)">
                 <div class="poker-flip-inner">
                   <div class="poker-flip-front">
-                    <span class="poker-seq-badge">${x.seq}</span>
+                    <span class="poker-seq-badge">${esc(x.numCode)}</span>
                     <img class="poker-face-img" src="${x.faceImg}" alt="${esc(x.label)}" loading="lazy" />
                   </div>
                   <div class="poker-flip-back">
                     <div class="poker-back-top">
-                      <span class="poker-back-seq">${x.seq}</span>
+                      <span class="poker-back-seq">${esc(x.numCode)}</span>
                       <span class="poker-back-suit ${x.isRed ? 'red' : ''}">${esc(x.label)}</span>
                     </div>
                     <img class="poker-back-thumb" src="${x.backImg}" alt="${esc(x.word)}" loading="lazy" />

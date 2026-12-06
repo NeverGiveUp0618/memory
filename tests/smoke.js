@@ -37,6 +37,7 @@ loadInSandbox('data/practice_cn_jh.js', sandbox);
 loadInSandbox('data/practice_en_p46.js', sandbox);
 loadInSandbox('data/practice_en_jh.js', sandbox);
 loadInSandbox('data/practice_en_syllabus.js', sandbox);
+loadInSandbox('data/practice_math_k12.js', sandbox);
 loadInSandbox('data/practice_daofa_p46.js', sandbox);
 loadInSandbox('data/practice_pol_jh.js', sandbox);
 loadInSandbox('data/practice_his_jh.js', sandbox);
@@ -53,6 +54,8 @@ loadInSandbox('data/practice_ky_en.js', sandbox);
 loadInSandbox('data/practice_ky_pol1.js', sandbox);
 loadInSandbox('data/practice_ky_pol2.js', sandbox);
 loadInSandbox('data/practice_ky_pol_ext.js', sandbox);
+loadInSandbox('data/practice_cet46.js', sandbox);
+loadInSandbox('data/practice_ielts_toefl.js', sandbox);
 loadInSandbox('data/practice_fakao1.js', sandbox);
 loadInSandbox('data/practice_fakao2.js', sandbox);
 loadInSandbox('data/practice_fakao3.js', sandbox);
@@ -65,6 +68,9 @@ loadInSandbox('data/practice_med1.js', sandbox);
 loadInSandbox('data/practice_med2.js', sandbox);
 loadInSandbox('data/practice_med3.js', sandbox);
 loadInSandbox('data/practice_med4.js', sandbox);
+loadInSandbox('data/practice_jiangong.js', sandbox);
+loadInSandbox('data/practice_caikuai.js', sandbox);
+loadInSandbox('data/practice_yaohu.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -146,7 +152,7 @@ pData.forEach((card) => {
     assert.ok(Array.isArray(card.quiz.options) && card.quiz.options.includes(card.quiz.answer), `选择题答案不在选项中: ${card.id}`);
   }
 });
-['语文', '英语', '道德与法治'].forEach((subj) => {
+['语文', '数学', '英语', '道德与法治'].forEach((subj) => {
   ['小学', '初中', '高中'].forEach((ph) => {
     const cnt = pData.filter((c) => c.subject === subj && c.phase === ph).length;
     assert.ok(cnt >= 18, `${subj} ${ph} 题量不足: ${cnt}`);
@@ -179,6 +185,23 @@ const medCards = pData.filter((c) => c.track === 'adult' && c.subject === '中�
 assert.strictEqual(medCards.length, 460, `中西医执业医师全考纲应满 460 条，当前 ${medCards.length}`);
 ['中基中诊', '中药学', '方剂学', '针灸与中医内科', '中医外妇儿', '生理与生化', '病理与药理', '西医内科', '外科妇儿与诊断', '医学人文与法规', '解剖微免'].forEach((mod) => {
   assert.ok(medCards.some((c) => c.grade === mod), `中西医缺少模块: ${mod}`);
+});
+assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '四六级').length >= 3800, '四六级词库应 >= 3800 词');
+assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '雅思托福').length >= 5500, '雅思托福词库应 >= 5500 词');
+const jgCards = pData.filter((c) => c.track === 'adult' && c.subject === '建工消防');
+assert.ok(jgCards.length >= 175, `建工消防考点应 >= 175 条，当前 ${jgCards.length}`);
+['工程法规', '项目管理', '建筑实务', '消防技术'].forEach((mod) => {
+  assert.ok(jgCards.some((c) => c.grade === mod), `建工消防缺少模块: ${mod}`);
+});
+const ckCards = pData.filter((c) => c.track === 'adult' && c.subject === '财会会计');
+assert.ok(ckCards.length >= 155, `财会会计考点应 >= 155 条，当前 ${ckCards.length}`);
+['初级会计实务', '经济法基础', '税法与税率', '财管与审计'].forEach((mod) => {
+  assert.ok(ckCards.some((c) => c.grade === mod), `财会会计缺少模块: ${mod}`);
+});
+const yhCards = pData.filter((c) => c.track === 'adult' && c.subject === '药师护理');
+assert.ok(yhCards.length >= 145, `药师护理考点应 >= 145 条，当前 ${yhCards.length}`);
+['药事管理法规', '临床药物核心', '基础护理核心', '临床专科护理'].forEach((mod) => {
+  assert.ok(yhCards.some((c) => c.grade === mod), `药师护理缺少模块: ${mod}`);
 });
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
@@ -275,6 +298,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_en_p46.js', navBox);
   loadInSandbox('data/practice_en_jh.js', navBox);
   loadInSandbox('data/practice_en_syllabus.js', navBox);
+  loadInSandbox('data/practice_math_k12.js', navBox);
   loadInSandbox('data/practice_daofa_p46.js', navBox);
   loadInSandbox('data/practice_pol_jh.js', navBox);
   loadInSandbox('data/practice_his_jh.js', navBox);
@@ -291,6 +315,8 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_ky_pol1.js', navBox);
   loadInSandbox('data/practice_ky_pol2.js', navBox);
   loadInSandbox('data/practice_ky_pol_ext.js', navBox);
+  loadInSandbox('data/practice_cet46.js', navBox);
+  loadInSandbox('data/practice_ielts_toefl.js', navBox);
   loadInSandbox('data/practice_fakao1.js', navBox);
   loadInSandbox('data/practice_fakao2.js', navBox);
   loadInSandbox('data/practice_fakao3.js', navBox);
@@ -303,6 +329,9 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_med2.js', navBox);
   loadInSandbox('data/practice_med3.js', navBox);
   loadInSandbox('data/practice_med4.js', navBox);
+  loadInSandbox('data/practice_jiangong.js', navBox);
+  loadInSandbox('data/practice_caikuai.js', navBox);
+  loadInSandbox('data/practice_yaohu.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);

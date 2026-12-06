@@ -1,7 +1,7 @@
-// 实战记忆卡片数据（统一汇总人教/统编版 K12 与大陆六大成人考证考纲题库）
+// 实战记忆卡片数据（统一汇总人教/统编版 K12 九科与大陆成人考证/职业资格全考纲题库）
 window.MEMORY_PRACTICE_DATA = [];
 
-// 自动合并人教版小学(4-6年级) + 初中(7-9年级) + 高中(高1-3)全学科 + 成人六大考证考纲题库
+// 自动合并人教版小学(4-6年级) + 初中(7-9年级) + 高中(高1-3)全 9 科 + 成人 11 大考证/语言考纲题库
 (function mergeAllK12Practice() {
   const extra = [
     ...(window.MEMORY_PRACTICE_CN_P46 || []),
@@ -9,6 +9,7 @@ window.MEMORY_PRACTICE_DATA = [];
     ...(window.MEMORY_PRACTICE_EN_P46 || []),
     ...(window.MEMORY_PRACTICE_EN_JH || []),
     ...(window.MEMORY_PRACTICE_EN_SYLLABUS || []),
+    ...(window.MEMORY_PRACTICE_MATH_K12 || []),
     ...(window.MEMORY_PRACTICE_DAOFA_P46 || []),
     ...(window.MEMORY_PRACTICE_POL_JH || []),
     ...(window.MEMORY_PRACTICE_HIS_JH || []),
@@ -25,6 +26,8 @@ window.MEMORY_PRACTICE_DATA = [];
     ...(window.MEMORY_PRACTICE_KY_POL1 || []),
     ...(window.MEMORY_PRACTICE_KY_POL2 || []),
     ...(window.MEMORY_PRACTICE_KY_POL_EXT || []),
+    ...(window.MEMORY_PRACTICE_CET46 || []),
+    ...(window.MEMORY_PRACTICE_IELTS_TOEFL || []),
     ...(window.MEMORY_PRACTICE_FAKAO1 || []),
     ...(window.MEMORY_PRACTICE_FAKAO2 || []),
     ...(window.MEMORY_PRACTICE_FAKAO3 || []),
@@ -36,7 +39,10 @@ window.MEMORY_PRACTICE_DATA = [];
     ...(window.MEMORY_PRACTICE_MED1 || []),
     ...(window.MEMORY_PRACTICE_MED2 || []),
     ...(window.MEMORY_PRACTICE_MED3 || []),
-    ...(window.MEMORY_PRACTICE_MED4 || [])
+    ...(window.MEMORY_PRACTICE_MED4 || []),
+    ...(window.MEMORY_PRACTICE_JIANGONG || []),
+    ...(window.MEMORY_PRACTICE_CAIKUAI || []),
+    ...(window.MEMORY_PRACTICE_YAOHU || [])
   ];
 
   // 移除非考纲应试套话/答题模板/忘词急救类条目，保持纯考纲知识点

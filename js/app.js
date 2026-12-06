@@ -2232,6 +2232,7 @@ window.MemoryApp = (function () {
 
     const k12Tiles = [
       { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 小初高必背古诗文`, glow: 'glow-pink', art: ART.book },
+      { subject: '数学', sub: `${countBy('k12', '数学')} 条 · 小初高公式与定理`, glow: 'glow-indigo', art: ART.bolt },
       { subject: '英语', sub: `${countBy('k12', '英语')} 条 · 小初高人教核心词`, glow: 'glow-blue', art: ART.calendar },
       { subject: '道德与法治', sub: `${countBy('k12', '道德与法治')} 条 · 小初道法 + 高中政治`, glow: 'glow-green', art: ART.bulb },
       { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 初高中年代事件主线`, glow: 'glow-amber', art: ART.clock },
@@ -2243,11 +2244,16 @@ window.MemoryApp = (function () {
 
     const adultTiles = [
       { subject: '考公', sub: `${countBy('adult', '考公')} 条 · 政治理论/法律/公文/常识/申论`, glow: 'glow-indigo', art: ART.bolt },
-      { subject: '考研英语', sub: countBy('adult', '考研英语') ? `${countBy('adult', '考研英语')} 词 · 完整考研大纲词库` : '待填充审核', glow: 'glow-blue', art: ART.calendar },
-      { subject: '考研政治', sub: countBy('adult', '考研政治') ? `${countBy('adult', '考研政治')} 条 · 马原/毛中特/史纲/思修` : '待填充审核', glow: 'glow-purple', art: ART.grad },
-      { subject: '法考', sub: countBy('adult', '法考') ? `${countBy('adult', '法考')} 条 · 刑法/民法/行政/诉讼` : '待填充审核', glow: 'glow-amber', art: ART.book },
-      { subject: '教师资格证', sub: countBy('adult', '教师资格证') ? `${countBy('adult', '教师资格证')} 条 · 综合素质/教育知识` : '待填充审核', glow: 'glow-teal', art: ART.spark },
-      { subject: '中西医', sub: countBy('adult', '中西医') ? `${countBy('adult', '中西医')} 条 · 中药/方剂/西医综合` : '筹备中', glow: 'glow-green', art: ART.palace }
+      { subject: '考研英语', sub: `${countBy('adult', '考研英语')} 词 · 完整考研大纲词库`, glow: 'glow-blue', art: ART.calendar },
+      { subject: '考研政治', sub: `${countBy('adult', '考研政治')} 条 · 马原/毛中特/习思想/史纲`, glow: 'glow-purple', art: ART.grad },
+      { subject: '四六级', sub: `${countBy('adult', '四六级')} 词 · CET-4 / CET-6 核心词库`, glow: 'glow-blue', art: ART.book },
+      { subject: '雅思托福', sub: `${countBy('adult', '雅思托福')} 词 · IELTS / TOEFL 高频词库`, glow: 'glow-teal', art: ART.spark },
+      { subject: '法考', sub: `${countBy('adult', '法考')} 条 · 八科十八法核心考点`, glow: 'glow-amber', art: ART.book },
+      { subject: '教师资格证', sub: `${countBy('adult', '教师资格证')} 条 · 综素/教育学/心理学`, glow: 'glow-teal', art: ART.spark },
+      { subject: '中西医', sub: `${countBy('adult', '中西医')} 条 · 执业医师全科考纲`, glow: 'glow-green', art: ART.palace },
+      { subject: '建工消防', sub: `${countBy('adult', '建工消防')} 条 · 一二建法规/管理/实务/消防`, glow: 'glow-amber', art: ART.bolt },
+      { subject: '财会会计', sub: `${countBy('adult', '财会会计')} 条 · 初级会计/税法/CPA 核心`, glow: 'glow-purple', art: ART.grad },
+      { subject: '药师护理', sub: `${countBy('adult', '药师护理')} 条 · 执业药师/护考临床核心`, glow: 'glow-pink', art: ART.bulb }
     ];
 
     return `
@@ -2267,7 +2273,7 @@ window.MemoryApp = (function () {
         <button class="btn btn-primary btn-sm" onclick="MemoryApp.startAllDuePractice()">去复习</button>
       </div>
 
-      <div class="group-label">中小学学科（V1 主打）</div>
+      <div class="group-label">中小学学科（小初高 9 科）</div>
       <div class="app-grid">
         ${k12Tiles
           .map(
@@ -2284,7 +2290,7 @@ window.MemoryApp = (function () {
           .join('')}
       </div>
 
-      <div class="group-label">成人考证（考公 · 考研 · 法考 · 教资）</div>
+      <div class="group-label">成人考证与职业资格（11 大考纲）</div>
       <div class="app-grid">
         ${adultTiles
           .map(
@@ -2653,7 +2659,7 @@ window.MemoryApp = (function () {
     }
 
     // 2. 英语单词专属对齐排版（释义 / 搭配分行对齐）
-    if (card && (card.subject === '英语' || card.subject === '考研英语')) {
+    if (card && ['英语', '考研英语', '四六级', '雅思托福'].includes(card.subject)) {
       const parts = raw.split(/\s*[｜|]\s*/).map((s) => s.trim()).filter(Boolean);
       return `<div class="study-prose">${parts
         .map((p, idx) => {
@@ -2784,7 +2790,7 @@ window.MemoryApp = (function () {
       return `<div class="study-poem-head"><div class="study-poem-title">${esc(front)}</div></div>`;
     }
     // 英语单词：word /phonetic/ 拆成单词 + 音标
-    if (card.subject === '英语' || card.subject === '考研英语') {
+    if (['英语', '考研英语', '四六级', '雅思托福'].includes(card.subject)) {
       const m = front.match(/^([^\s/]+)\s+(\/[^/]+\/)$/);
       if (m) {
         return `

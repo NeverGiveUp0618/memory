@@ -51,6 +51,9 @@ loadInSandbox('data/practice_ky_pol1.js', sandbox);
 loadInSandbox('data/practice_ky_pol2.js', sandbox);
 loadInSandbox('data/practice_fakao1.js', sandbox);
 loadInSandbox('data/practice_fakao2.js', sandbox);
+loadInSandbox('data/practice_fakao3.js', sandbox);
+loadInSandbox('data/practice_fakao4.js', sandbox);
+loadInSandbox('data/practice_fakao5.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -152,7 +155,7 @@ assert.ok(kyPolCards.length >= 170, `考研政治五科考点应 >= 170 条，�
   assert.ok(kyPolCards.some((c) => c.grade === mod), `考研政治缺少模块: ${mod}`);
 });
 const fakaoCards = pData.filter((c) => c.track === 'adult' && c.subject === '法考');
-assert.strictEqual(fakaoCards.length, 210, `法考八科考点应满 210 条，当前 ${fakaoCards.length}`);
+assert.strictEqual(fakaoCards.length, 460, `法考八科完整考点应满 460 条，当前 ${fakaoCards.length}`);
 ['民法', '刑法', '民诉法', '刑诉法', '行政法', '商经知', '理论法', '三国法'].forEach((mod) => {
   assert.ok(fakaoCards.some((c) => c.grade === mod), `法考缺少学科模块: ${mod}`);
 });
@@ -265,6 +268,9 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_ky_pol2.js', navBox);
   loadInSandbox('data/practice_fakao1.js', navBox);
   loadInSandbox('data/practice_fakao2.js', navBox);
+  loadInSandbox('data/practice_fakao3.js', navBox);
+  loadInSandbox('data/practice_fakao4.js', navBox);
+  loadInSandbox('data/practice_fakao5.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);

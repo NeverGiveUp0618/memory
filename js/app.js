@@ -47,6 +47,9 @@ window.MemoryApp = (function () {
     courseTrack: '',
     practiceTrack: 'k12',
     practiceSubject: '语文',
+    practiceGrade: '全部',
+    practiceSearch: '',
+    practiceOpenGroups: {},
     codeTab: 'number',
     codeSearch: '',
     arena: null,
@@ -2227,10 +2230,10 @@ window.MemoryApp = (function () {
       PracticeData.filter((c) => c.track === track && c.subject === subject).length;
 
     const k12Tiles = [
-      { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 古诗文实词`, glow: 'glow-pink', art: ART.book },
-      { subject: '英语', sub: `${countBy('k12', '英语')} 条 · 核心单词`, glow: 'glow-blue', art: ART.calendar },
-      { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 年代事件`, glow: 'glow-amber', art: ART.clock },
-      { subject: '政地生', sub: '筹备中', glow: 'glow-green', art: ART.bulb }
+      { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 人教版4–6年级古诗词`, glow: 'glow-pink', art: ART.book },
+      { subject: '英语', sub: `${countBy('k12', '英语')} 条 · PEP 4–6年级核心词`, glow: 'glow-blue', art: ART.calendar },
+      { subject: '道德与法治', sub: `${countBy('k12', '道德与法治')} 条 · 人教版4–6年级考纲`, glow: 'glow-green', art: ART.bulb },
+      { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 年代事件`, glow: 'glow-amber', art: ART.clock }
     ];
 
     const adultTiles = [
@@ -2296,7 +2299,44 @@ window.MemoryApp = (function () {
   function openPracticeSubject(track, subject) {
     ui.practiceTrack = track;
     ui.practiceSubject = subject;
+    ui.practiceGrade = '全部';
+    ui.practiceSearch = '';
+    ui.practiceOpenGroups = {};
     pushView('practiceList');
+  }
+
+  function setPracticeGrade(grade) {
+    ui.practiceGrade = grade || '全部';
+    ui.practiceOpenGroups = {};
+    render();
+  }
+
+  function setPracticeSearch(val) {
+    ui.practiceSearch = String(val || '');
+    render();
+  }
+
+  function togglePracticeGroup(termKey) {
+    ui.practiceOpenGroups[termKey] = !ui.practiceOpenGroups[termKey];
+    render();
+  }
+
+  function startPracticeGroup(termKey) {
+    const pool = getCurrentPracticePool().filter((c) => (c.term || c.stage || '默认分组') === termKey);
+    if (!pool.length) return;
+    const srsMap = Store.getProgress().srsMap || {};
+    const firstDue = pool.find((c) => SRS.isDue(srsMap[c.id])) || pool[0];
+    const idx = Math.max(0, pool.findIndex((c) => c.id === firstDue.id));
+    ui.studyView = {
+      cards: pool,
+      idx,
+      step: 'learn',
+      chosen: '',
+      answered: false,
+      isRight: false,
+      nextLabel: ''
+    };
+    pushView('practiceStudy');
   }
 
   function startAllDuePractice() {
@@ -2318,9 +2358,9 @@ window.MemoryApp = (function () {
   function renderPracticeList() {
     const progress = Store.getProgress();
     const srsMap = progress.srsMap || {};
-    const cards = getCurrentPracticePool();
+    const allSubjectCards = getCurrentPracticePool();
 
-    if (!cards.length) {
+    if (!allSubjectCards.length) {
       return `
         <div class="card" style="text-align:center;padding:34px 18px">
           <div style="font-weight:700;font-size:16px;margin-bottom:6px">${esc(ui.practiceSubject)}题库筹备中</div>
@@ -2329,31 +2369,119 @@ window.MemoryApp = (function () {
       `;
     }
 
-    const dueCount = cards.filter((c) => SRS.isDue(srsMap[c.id])).length;
+    const gradeOrder = ['四年级', '五年级', '六年级', '初中', '高中', '其他'];
+    const gradeSet = new Set(allSubjectCards.map((c) => c.grade || '其他'));
+    const grades = ['全部'].concat(
+      Array.from(gradeSet).sort((a, b) => {
+        const ia = gradeOrder.indexOf(a);
+        const ib = gradeOrder.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      })
+    );
+    if (!grades.includes(ui.practiceGrade)) ui.practiceGrade = '全部';
+
+    const kw = (ui.practiceSearch || '').trim().toLowerCase();
+    const filtered = allSubjectCards.filter((c) => {
+      if (ui.practiceGrade !== '全部' && (c.grade || '其他') !== ui.practiceGrade) return false;
+      if (kw) {
+        const hay = `${c.front || ''} ${c.detail || ''} ${c.term || ''} ${c.mnemonic || ''}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    // 按学期/单元分组（保持原顺序：四上→四下→五上→五下→六上→六下）
+    const groupOrder = [];
+    const groupMap = {};
+    filtered.forEach((c) => {
+      const key = c.term || c.stage || '默认分组';
+      if (!groupMap[key]) {
+        groupMap[key] = [];
+        groupOrder.push(key);
+      }
+      groupMap[key].push(c);
+    });
+
+    // 若尚未手动操作过折叠，默认只展开第一个分组；搜索时自动展开全部命中分组
+    const hasManualToggle = Object.keys(ui.practiceOpenGroups || {}).length > 0;
+    const dueCount = filtered.filter((c) => SRS.isDue(srsMap[c.id])).length;
+
+    const groupsHtml = groupOrder.length
+      ? groupOrder
+          .map((termKey, gIdx) => {
+            const items = groupMap[termKey];
+            const gDue = items.filter((c) => SRS.isDue(srsMap[c.id])).length;
+            const gMastered = items.filter((c) => srsMap[c.id] && srsMap[c.id].level >= 2).length;
+            const isOpen = kw
+              ? true
+              : hasManualToggle
+              ? Boolean(ui.practiceOpenGroups[termKey])
+              : gIdx === 0;
+            const safeKey = esc(termKey).replace(/'/g, "\\'");
+
+            const cardsHtml = isOpen
+              ? `<div class="prac-group-body">${items
+                  .map((c) => {
+                    const st = srsMap[c.id];
+                    const srsText = st ? `Lv.${st.level} · ${SRS.formatNext(st.nextReviewAt)}` : '新知识点';
+                    return `
+                      <div class="prac-item" onclick="MemoryApp.openPracticeCard('${c.id}')">
+                        <div class="row" style="margin-bottom:4px">
+                          <span class="tag tag-gold" style="margin:0">${esc(c.methodType)}</span>
+                          <span style="font-size:11.5px;color:var(--teal);font-weight:600">${srsText}</span>
+                        </div>
+                        <div style="font-size:15px;font-weight:700;margin-bottom:3px">${esc(c.front)}</div>
+                        <div class="muted" style="font-size:12.5px;line-height:1.5">${esc(c.detail)}</div>
+                      </div>
+                    `;
+                  })
+                  .join('')}</div>`
+              : '';
+
+            return `
+              <div class="prac-group ${isOpen ? 'open' : ''}">
+                <div class="prac-group-head" onclick="MemoryApp.togglePracticeGroup('${safeKey}')">
+                  <div class="prac-group-left">
+                    <span class="prac-arrow">${isOpen ? '▾' : '▸'}</span>
+                    <div>
+                      <div class="prac-group-title">${esc(termKey)}</div>
+                      <div class="muted" style="font-size:11.5px">共 ${items.length} 条 · 待复习 ${gDue} · 已掌握 ${gMastered}</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="event.stopPropagation();MemoryApp.startPracticeGroup('${safeKey}')">本册开背</button>
+                </div>
+                ${cardsHtml}
+              </div>
+            `;
+          })
+          .join('')
+      : '<div class="card" style="text-align:center;padding:24px"><div class="muted">没有找到匹配的知识点，换个关键词试试</div></div>';
+
     return `
-      <div class="card row">
+      <div class="card row" style="margin-bottom:10px">
         <div>
-          <div style="font-size:15px;font-weight:700">待复习 ${dueCount} / 共 ${cards.length} 条</div>
-          <div class="muted">点击任意卡片开始拆解与客观检测</div>
+          <div style="font-size:15px;font-weight:700">${esc(ui.practiceSubject)} · 待复习 ${dueCount} / 共 ${filtered.length} 条</div>
+          <div class="muted">人教版考纲必背（四年级起）· 点击学期标题可折叠/展开</div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="MemoryApp.startPracticeBatch()">开始背诵</button>
       </div>
-      ${cards
-        .map((c) => {
-          const st = srsMap[c.id];
-          const srsText = st ? `Lv.${st.level} · ${SRS.formatNext(st.nextReviewAt)}` : '新知识点';
-          return `
-            <div class="card" style="cursor:pointer" onclick="MemoryApp.openPracticeCard('${c.id}')">
-              <div class="row" style="margin-bottom:6px">
-                <span class="tag tag-gold">${esc(c.methodType)}</span>
-                <span style="font-size:12px;color:var(--teal);font-weight:600">${srsText}</span>
-              </div>
-              <div style="font-size:16px;font-weight:700;margin-bottom:4px">${esc(c.front)}</div>
-              <div class="muted">${esc(c.detail)}</div>
-            </div>
-          `;
-        })
-        .join('')}
+
+      ${
+        grades.length > 2
+          ? `<div class="chip-row" style="margin-bottom:10px">
+               ${grades
+                 .map((g) => {
+                   const cnt = g === '全部' ? allSubjectCards.length : allSubjectCards.filter((c) => (c.grade || '其他') === g).length;
+                   return `<button class="chip ${ui.practiceGrade === g ? 'active' : ''}" onclick="MemoryApp.setPracticeGrade('${esc(g)}')">${esc(g)} (${cnt})</button>`;
+                 })
+                 .join('')}
+             </div>`
+          : ''
+      }
+
+      <input class="input" style="margin-bottom:12px" value="${esc(ui.practiceSearch)}" placeholder="搜索本学科诗名、单词或考点关键词..." oninput="MemoryApp.setPracticeSearch(this.value)" />
+
+      ${groupsHtml}
     `;
   }
 
@@ -2729,6 +2857,10 @@ window.MemoryApp = (function () {
     addLocus,
     editLocus,
     openPracticeSubject,
+    setPracticeGrade,
+    setPracticeSearch,
+    togglePracticeGroup,
+    startPracticeGroup,
     startAllDuePractice,
     startPracticeBatch,
     openPracticeCard,

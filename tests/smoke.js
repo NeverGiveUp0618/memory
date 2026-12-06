@@ -32,6 +32,9 @@ loadInSandbox('data/codes.js', sandbox);
 loadInSandbox('data/arena_data.js', sandbox);
 loadInSandbox('data/palace_all.js', sandbox);
 loadInSandbox('data/courses.js', sandbox);
+loadInSandbox('data/practice_cn_p46.js', sandbox);
+loadInSandbox('data/practice_en_p46.js', sandbox);
+loadInSandbox('data/practice_daofa_p46.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -100,11 +103,23 @@ cData.lessons.forEach((l) => {
   assert.ok(Array.isArray(l.blocks) && l.blocks.length > 0, `课时正文为空: ${l.id}`);
 });
 
-// 3. 校验实战卡片客观题与 SRS 调度
+// 3. 校验实战卡片客观题（含人教版 4-6 年级语/英/道法全量校验）与 SRS 调度
 const pData = sandbox.MEMORY_PRACTICE_DATA;
-assert.ok(pData.length >= 6, '至少应有 6 条中小学实战样板卡');
+assert.ok(pData.length >= 250, `实战卡总数应 >= 250，当前 ${pData.length}`);
+const pIdSet = new Set();
 pData.forEach((card) => {
-  assert.ok(card.front && card.mnemonic && card.quiz && card.quiz.answer, `实战卡不完整: ${card.id}`);
+  assert.ok(card.id && !pIdSet.has(card.id), `实战卡 ID 缺失或重复: ${card.id}`);
+  pIdSet.add(card.id);
+  assert.ok(card.front && card.detail && card.mnemonic && card.quiz && card.quiz.answer, `实战卡不完整: ${card.id}`);
+  if (card.quiz.type === 'choice') {
+    assert.ok(Array.isArray(card.quiz.options) && card.quiz.options.includes(card.quiz.answer), `选择题答案不在选项中: ${card.id}`);
+  }
+});
+['语文', '英语', '道德与法治'].forEach((subj) => {
+  ['四年级', '五年级', '六年级'].forEach((gr) => {
+    const cnt = pData.filter((c) => c.subject === subj && c.grade === gr).length;
+    assert.ok(cnt >= 14, `${subj} ${gr} 题量不足: ${cnt}`);
+  });
 });
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
@@ -196,6 +211,9 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/codes.js', navBox);
   loadInSandbox('data/arena_data.js', navBox);
   loadInSandbox('data/courses.js', navBox);
+  loadInSandbox('data/practice_cn_p46.js', navBox);
+  loadInSandbox('data/practice_en_p46.js', navBox);
+  loadInSandbox('data/practice_daofa_p46.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
@@ -294,16 +312,30 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.goBack();
   assert.strictEqual(title(), '竞技记忆');
 
-  // 路径 6: 实战 -> 语文 -> 拆解检测 -> 逐级返回
+  // 路径 6: 实战 -> 语文/道德与法治 -> 年级筛选与学期折叠 -> 拆解检测 -> 逐级返回
   App.switchTab('practice');
   App.openPracticeSubject('k12', '语文');
   assert.strictEqual(title(), '语文');
+  assert.ok(domNodes['main-view'].innerHTML.includes('四年级上册'), '语文应显示人教版四年级上册分组');
+  App.setPracticeGrade('五年级');
+  assert.ok(domNodes['main-view'].innerHTML.includes('五年级上册'), '语文切五年级应显示五年级上册');
+  App.togglePracticeGroup('五年级下册');
+  App.setPracticeGrade('全部');
   App.openPracticeCard('card_k12_cn_01');
   assert.strictEqual(title(), '拆解记忆与检测');
   App.goBack();
   assert.strictEqual(title(), '语文');
   App.goBack();
   assert.strictEqual(title(), '实战背诵');
+  App.openPracticeSubject('k12', '道德与法治');
+  assert.strictEqual(title(), '道德与法治');
+  assert.ok(domNodes['main-view'].innerHTML.includes('四年级上册'), '道法应显示四年级上册');
+  App.startPracticeGroup('六年级上册');
+  assert.strictEqual(title(), '拆解记忆与检测');
+  App.goBack();
+  assert.strictEqual(title(), '道德与法治');
+  App.goBack();
+  assert.strictEqual(title(), '实战背诵');
 })();
 
-console.log('ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10/10+3drills), courses, practice, SRS, backup, SW, navBack(6 routes)');
+console.log(`ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10/10+3drills), practice(${pData.length}: CN/EN/DF p4-6), courses, SRS, backup, SW, navBack(6 routes)`);

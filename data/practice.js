@@ -4,6 +4,8 @@ window.MEMORY_PRACTICE_DATA = [
     id: 'card_k12_cn_01',
     track: 'k12',
     subject: '语文',
+    grade: '四年级',
+    term: '课外拓展经典',
     stage: '小学必背',
     front: '《静夜思》· 李白',
     detail: '床前明月光，疑是地上霜。举头望明月，低头思故乡。',
@@ -21,6 +23,8 @@ window.MEMORY_PRACTICE_DATA = [
     id: 'card_k12_cn_02',
     track: 'k12',
     subject: '语文',
+    grade: '初中',
+    term: '初中文言实词',
     stage: '初中必背',
     front: '文言实词：走',
     detail: '古义：跑（如“双兔傍地走”“弃甲曳兵而走”）；今义：行走。',
@@ -38,6 +42,8 @@ window.MEMORY_PRACTICE_DATA = [
     id: 'card_k12_en_01',
     track: 'k12',
     subject: '英语',
+    grade: '初中',
+    term: '初中核心拓展词',
     stage: '中小学核心词',
     front: 'ambition',
     detail: 'n. 雄心，野心，抱负',
@@ -55,6 +61,8 @@ window.MEMORY_PRACTICE_DATA = [
     id: 'card_k12_en_02',
     track: 'k12',
     subject: '英语',
+    grade: '初中',
+    term: '初中核心拓展词',
     stage: '中小学核心词',
     front: 'hesitate',
     detail: 'v. 犹豫，踌躇',
@@ -71,6 +79,8 @@ window.MEMORY_PRACTICE_DATA = [
     id: 'card_k12_his_01',
     track: 'k12',
     subject: '历史',
+    grade: '初中',
+    term: '初中历史年代',
     stage: '初中历史',
     front: '秦朝建立时间：公元前 221 年',
     detail: '公元前 221 年，嬴政统一六国，建立中国历史上第一个统一的中央集权封建国家——秦朝。',
@@ -87,6 +97,8 @@ window.MEMORY_PRACTICE_DATA = [
     id: 'card_k12_his_02',
     track: 'k12',
     subject: '历史',
+    grade: '初中',
+    term: '初中历史年代',
     stage: '初中历史',
     front: '郑和首次下西洋：1405 年',
     detail: '1405 年（明成祖永乐三年），郑和率庞大船队首次从刘家港出发下西洋。',
@@ -101,3 +113,14 @@ window.MEMORY_PRACTICE_DATA = [
     }
   }
 ];
+
+// 自动合并人教版四～六年级语文、英语、道德与法治考纲必背题库（小学从四年级开始）
+(function mergePrimaryP46() {
+  const extra = [
+    ...(window.MEMORY_PRACTICE_CN_P46 || []),
+    ...(window.MEMORY_PRACTICE_EN_P46 || []),
+    ...(window.MEMORY_PRACTICE_DAOFA_P46 || [])
+  ];
+  // 优先展示人教版 4-6 年级考纲必背，再接拓展/初中样板卡
+  window.MEMORY_PRACTICE_DATA = extra.concat(window.MEMORY_PRACTICE_DATA);
+})();

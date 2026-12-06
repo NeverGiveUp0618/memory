@@ -138,7 +138,10 @@ window.MEMORY_PRACTICE_DATA = [
     ...(window.MEMORY_PRACTICE_FAKAO2 || []),
     ...(window.MEMORY_PRACTICE_FAKAO3 || []),
     ...(window.MEMORY_PRACTICE_FAKAO4 || []),
-    ...(window.MEMORY_PRACTICE_FAKAO5 || [])
+    ...(window.MEMORY_PRACTICE_FAKAO5 || []),
+    ...(window.MEMORY_PRACTICE_JIAOZI1 || []),
+    ...(window.MEMORY_PRACTICE_JIAOZI2 || []),
+    ...(window.MEMORY_PRACTICE_JIAOZI3 || [])
   ];
   const all = extra.concat(window.MEMORY_PRACTICE_DATA);
   all.forEach((c) => {

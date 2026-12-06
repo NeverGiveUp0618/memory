@@ -54,6 +54,9 @@ loadInSandbox('data/practice_fakao2.js', sandbox);
 loadInSandbox('data/practice_fakao3.js', sandbox);
 loadInSandbox('data/practice_fakao4.js', sandbox);
 loadInSandbox('data/practice_fakao5.js', sandbox);
+loadInSandbox('data/practice_jiaozi1.js', sandbox);
+loadInSandbox('data/practice_jiaozi2.js', sandbox);
+loadInSandbox('data/practice_jiaozi3.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -158,6 +161,11 @@ const fakaoCards = pData.filter((c) => c.track === 'adult' && c.subject === '法
 assert.strictEqual(fakaoCards.length, 460, `法考八科完整考点应满 460 条，当前 ${fakaoCards.length}`);
 ['民法', '刑法', '民诉法', '刑诉法', '行政法', '商经知', '理论法', '三国法'].forEach((mod) => {
   assert.ok(fakaoCards.some((c) => c.grade === mod), `法考缺少学科模块: ${mod}`);
+});
+const jiaoziCards = pData.filter((c) => c.track === 'adult' && c.subject === '教师资格证');
+assert.strictEqual(jiaoziCards.length, 300, `教师资格证完整考点应满 300 条，当前 ${jiaoziCards.length}`);
+['综合素质', '教育学与教学', '教育心理学', '保教与面试'].forEach((mod) => {
+  assert.ok(jiaoziCards.some((c) => c.grade === mod), `教师资格证缺少模块: ${mod}`);
 });
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
@@ -271,6 +279,9 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_fakao3.js', navBox);
   loadInSandbox('data/practice_fakao4.js', navBox);
   loadInSandbox('data/practice_fakao5.js', navBox);
+  loadInSandbox('data/practice_jiaozi1.js', navBox);
+  loadInSandbox('data/practice_jiaozi2.js', navBox);
+  loadInSandbox('data/practice_jiaozi3.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
@@ -414,6 +425,11 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.openPracticeSubject('adult', '法考');
   assert.strictEqual(title(), '法考');
   assert.ok(domNodes['main-view'].innerHTML.includes('民法·总则与民事权利'), '法考应显示民法模块分组');
+  App.goBack();
+  assert.strictEqual(title(), '实战背诵');
+  App.openPracticeSubject('adult', '教师资格证');
+  assert.strictEqual(title(), '教师资格证');
+  assert.ok(domNodes['main-view'].innerHTML.includes('综素·职业理念（三观）'), '教资应显示综合素质职业理念分组');
   App.goBack();
   assert.strictEqual(title(), '实战背诵');
 })();

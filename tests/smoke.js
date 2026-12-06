@@ -49,6 +49,8 @@ loadInSandbox('data/practice_gongkao_detail2.js', sandbox);
 loadInSandbox('data/practice_ky_en.js', sandbox);
 loadInSandbox('data/practice_ky_pol1.js', sandbox);
 loadInSandbox('data/practice_ky_pol2.js', sandbox);
+loadInSandbox('data/practice_fakao1.js', sandbox);
+loadInSandbox('data/practice_fakao2.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -148,6 +150,11 @@ const kyPolCards = pData.filter((c) => c.track === 'adult' && c.subject === '考
 assert.ok(kyPolCards.length >= 170, `考研政治五科考点应 >= 170 条，当前 ${kyPolCards.length}`);
 ['马原', '毛中特', '习思想', '史纲', '思修法基'].forEach((mod) => {
   assert.ok(kyPolCards.some((c) => c.grade === mod), `考研政治缺少模块: ${mod}`);
+});
+const fakaoCards = pData.filter((c) => c.track === 'adult' && c.subject === '法考');
+assert.strictEqual(fakaoCards.length, 210, `法考八科考点应满 210 条，当前 ${fakaoCards.length}`);
+['民法', '刑法', '民诉法', '刑诉法', '行政法', '商经知', '理论法', '三国法'].forEach((mod) => {
+  assert.ok(fakaoCards.some((c) => c.grade === mod), `法考缺少学科模块: ${mod}`);
 });
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
@@ -256,6 +263,8 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_ky_en.js', navBox);
   loadInSandbox('data/practice_ky_pol1.js', navBox);
   loadInSandbox('data/practice_ky_pol2.js', navBox);
+  loadInSandbox('data/practice_fakao1.js', navBox);
+  loadInSandbox('data/practice_fakao2.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
@@ -394,6 +403,11 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.openPracticeSubject('adult', '考研政治');
   assert.strictEqual(title(), '考研政治');
   assert.ok(domNodes['main-view'].innerHTML.includes('马原·导论与唯物论'), '考研政治应显示马原模块分组');
+  App.goBack();
+  assert.strictEqual(title(), '实战背诵');
+  App.openPracticeSubject('adult', '法考');
+  assert.strictEqual(title(), '法考');
+  assert.ok(domNodes['main-view'].innerHTML.includes('民法·总则与民事权利'), '法考应显示民法模块分组');
   App.goBack();
   assert.strictEqual(title(), '实战背诵');
 })();

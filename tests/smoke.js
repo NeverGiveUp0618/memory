@@ -47,6 +47,8 @@ loadInSandbox('data/practice_gongkao_idioms.js', sandbox);
 loadInSandbox('data/practice_gongkao_detail1.js', sandbox);
 loadInSandbox('data/practice_gongkao_detail2.js', sandbox);
 loadInSandbox('data/practice_ky_en.js', sandbox);
+loadInSandbox('data/practice_ky_pol1.js', sandbox);
+loadInSandbox('data/practice_ky_pol2.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -142,6 +144,11 @@ pData.forEach((card) => {
 });
 assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考公').length >= 560, '考公完整题库应满 560 条');
 assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考研英语').length >= 5500, '考研英语应覆盖完整 5500+ 大纲词库');
+const kyPolCards = pData.filter((c) => c.track === 'adult' && c.subject === '考研政治');
+assert.ok(kyPolCards.length >= 170, `考研政治五科考点应 >= 170 条，当前 ${kyPolCards.length}`);
+['马原', '毛中特', '习思想', '史纲', '思修法基'].forEach((mod) => {
+  assert.ok(kyPolCards.some((c) => c.grade === mod), `考研政治缺少模块: ${mod}`);
+});
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
 assert.strictEqual(s1.level, 1, '首次答对升级为 Lv.1');
@@ -247,6 +254,8 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_gongkao_detail1.js', navBox);
   loadInSandbox('data/practice_gongkao_detail2.js', navBox);
   loadInSandbox('data/practice_ky_en.js', navBox);
+  loadInSandbox('data/practice_ky_pol1.js', navBox);
+  loadInSandbox('data/practice_ky_pol2.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
@@ -380,6 +389,11 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.openPracticeSubject('adult', '考研英语');
   assert.strictEqual(title(), '考研英语');
   assert.ok(domNodes['main-view'].innerHTML.includes('大纲 A–D'), '考研英语应显示大纲 A–D 分组');
+  App.goBack();
+  assert.strictEqual(title(), '实战背诵');
+  App.openPracticeSubject('adult', '考研政治');
+  assert.strictEqual(title(), '考研政治');
+  assert.ok(domNodes['main-view'].innerHTML.includes('马原·导论与唯物论'), '考研政治应显示马原模块分组');
   App.goBack();
   assert.strictEqual(title(), '实战背诵');
 })();

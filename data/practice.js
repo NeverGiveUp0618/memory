@@ -131,7 +131,9 @@ window.MEMORY_PRACTICE_DATA = [
     ...(window.MEMORY_PRACTICE_GONGKAO_IDIOMS || []),
     ...(window.MEMORY_PRACTICE_GONGKAO_DETAIL1 || []),
     ...(window.MEMORY_PRACTICE_GONGKAO_DETAIL2 || []),
-    ...(window.MEMORY_PRACTICE_KY_EN || [])
+    ...(window.MEMORY_PRACTICE_KY_EN || []),
+    ...(window.MEMORY_PRACTICE_KY_POL1 || []),
+    ...(window.MEMORY_PRACTICE_KY_POL2 || [])
   ];
   const all = extra.concat(window.MEMORY_PRACTICE_DATA);
   all.forEach((c) => {

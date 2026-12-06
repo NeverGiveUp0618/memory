@@ -2456,13 +2456,19 @@ window.MemoryApp = (function () {
                   .map((c) => {
                     const st = srsMap[c.id];
                     const srsText = st ? `Lv.${st.level} · ${SRS.formatNext(st.nextReviewAt)}` : '待学';
+                    const previewHtml = isPoemCard(c)
+                      ? formatPoemLines(c.detail)
+                          .slice(0, 2)
+                          .map((ln) => `<div class="prac-poem-line">${esc(ln)}</div>`)
+                          .join('')
+                      : `<div class="prac-item-preview">${esc(c.detail)}</div>`;
                     return `
                       <div class="prac-item" onclick="MemoryApp.openPracticeCard('${c.id}')">
                         <div class="prac-item-head">
                           <div class="prac-item-title">${esc(c.front)}</div>
                           <span class="prac-item-srs ${st ? 'learned' : ''}">${srsText}</span>
                         </div>
-                        <div class="prac-item-preview">${esc(c.detail)}</div>
+                        ${previewHtml}
                       </div>
                     `;
                   })
@@ -2571,50 +2577,161 @@ window.MemoryApp = (function () {
     pushView('practiceStudy');
   }
 
-  function formatStudyDetail(raw) {
-    const text = String(raw || '').trim();
-    if (!text) return '';
+  function isPoemCard(card) {
+    if (!card || card.subject !== '语文') return false;
+    const f = String(card.front || '');
+    const d = String(card.detail || '');
+    if (!f.includes('《')) return false;
+    if (d.length > 160) return false;
+    return /[，。！？；]/.test(d);
+  }
 
-    // 1. 先按显式换行或竖线分隔符拆分大段
-    let chunks = text
+  function formatPoemLines(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return [];
+    const lines = [];
+    // 按 ｜ 或换行分节
+    const sections = text.split(/\n+|\s*[｜|]\s*/).map((s) => s.trim()).filter(Boolean);
+    sections.forEach((sec, sIdx) => {
+      if (sIdx > 0) lines.push('---');
+      // 先按句末标点切分，再把“短问/感叹+紧跟一句句号”（如“乡书何处达？归雁洛阳边。”）合并为一联，保证五言/七言逐联等长对齐
+      const rawSents = sec.match(/[^。！？；]+[。！？；]?/g) || [sec];
+      const merged = [];
+      for (let i = 0; i < rawSents.length; i++) {
+        const cur = rawSents[i].trim();
+        if (!cur) continue;
+        const next = rawSents[i + 1] ? rawSents[i + 1].trim() : '';
+        if (
+          /[？！]$/.test(cur) &&
+          !cur.includes('，') &&
+          cur.length <= 10 &&
+          next &&
+          /[。！？]$/.test(next) &&
+          !next.includes('，') &&
+          next.length <= 10
+        ) {
+          merged.push(cur + next);
+          i += 1;
+        } else {
+          merged.push(cur);
+        }
+      }
+      merged.forEach((m) => lines.push(m));
+    });
+    return lines;
+  }
+
+  function highlightLeadKey(text) {
+    // 将“关键词：正文”的短标签加粗，保持整齐
+    const m = text.match(/^([^：:]{2,14}[：:])\s*(.+)$/);
+    if (m) {
+      return `<strong class="study-key">${esc(m[1])}</strong>${esc(m[2])}`;
+    }
+    return esc(text);
+  }
+
+  function formatStudyDetail(card) {
+    const raw = String((card && card.detail) || '').trim();
+    if (!raw) return '';
+
+    // 1. 古诗词专属居中对齐排版（逐联规范换行）
+    if (isPoemCard(card)) {
+      const lines = formatPoemLines(raw);
+      return `<div class="study-poem">${lines
+        .map((ln) => (ln === '---' ? '<div class="poem-sep"></div>' : `<div class="poem-line">${esc(ln)}</div>`))
+        .join('')}</div>`;
+    }
+
+    // 2. 英语单词专属对齐排版（释义 / 搭配分行对齐）
+    if (card && (card.subject === '英语' || card.subject === '考研英语')) {
+      const parts = raw.split(/\s*[｜|]\s*/).map((s) => s.trim()).filter(Boolean);
+      return `<div class="study-prose">${parts
+        .map((p, idx) => {
+          if (idx === 0 && !/^常用搭配/.test(p)) {
+            return `<div class="study-kv"><span class="study-kv-label">释义</span><span class="study-kv-val">${esc(p)}</span></div>`;
+          }
+          const clean = p.replace(/^常用搭配[：:]\s*/, '');
+          return `<div class="study-kv"><span class="study-kv-label">搭配</span><span class="study-kv-val">${esc(clean)}</span></div>`;
+        })
+        .join('')}</div>`;
+    }
+
+    // 3. 通用考点：全部严格左对齐，①②③ 用双列网格对齐序号与正文，绝不参差错位
+    const chunks = raw
       .split(/\n+|\s*[｜|]\s*/)
       .map((s) => s.trim())
       .filter(Boolean);
 
-    // 2. 对每个大段做智能分段（①②③编号 / 分号并列 / 长段句号换行）
-    const blocks = [];
+    const htmlParts = [];
     chunks.forEach((seg) => {
       if (/[①②③④⑤⑥⑦⑧⑨⑩]/.test(seg)) {
         const parts = seg
           .split(/(?=[①②③④⑤⑥⑦⑧⑨⑩])/)
           .map((s) => s.trim())
           .filter(Boolean);
+        const listItems = [];
         parts.forEach((p) => {
-          blocks.push({ isPoint: /^[①②③④⑤⑥⑦⑧⑨⑩]/.test(p), text: p });
+          const m = p.match(/^([①②③④⑤⑥⑦⑧⑨⑩])\s*(.+)$/);
+          if (m) {
+            listItems.push(
+              `<div class="study-ol-item"><span class="study-ol-num">${esc(m[1])}</span><span class="study-ol-txt">${highlightLeadKey(m[2])}</span></div>`
+            );
+          } else {
+            if (listItems.length) {
+              htmlParts.push(`<div class="study-ol">${listItems.join('')}</div>`);
+              listItems.length = 0;
+            }
+            htmlParts.push(`<p class="study-para">${highlightLeadKey(p)}</p>`);
+          }
         });
+        if (listItems.length) {
+          htmlParts.push(`<div class="study-ol">${listItems.join('')}</div>`);
+        }
       } else if (seg.includes('；') && seg.split('；').filter((x) => x.trim()).length >= 2) {
-        const parts = seg
-          .split('；')
-          .map((s) => s.trim())
-          .filter(Boolean);
+        const parts = seg.split('；').map((s) => s.trim()).filter(Boolean);
         parts.forEach((p, i) => {
           const ended = /[。！？.]$/.test(p) ? p : p + (i === parts.length - 1 ? '' : '；');
-          blocks.push({ isPoint: true, text: ended });
+          htmlParts.push(`<p class="study-para">${highlightLeadKey(ended)}</p>`);
         });
-      } else if (seg.length > 52 && seg.includes('。')) {
-        const sents = seg
-          .split(/(?<=。)/)
-          .map((s) => s.trim())
-          .filter(Boolean);
-        sents.forEach((p) => blocks.push({ isPoint: false, text: p }));
+      } else if (seg.length > 48 && seg.includes('。')) {
+        const sents = seg.split(/(?<=。)/).map((s) => s.trim()).filter(Boolean);
+        sents.forEach((p) => htmlParts.push(`<p class="study-para">${highlightLeadKey(p)}</p>`));
       } else {
-        blocks.push({ isPoint: false, text: seg });
+        htmlParts.push(`<p class="study-para">${highlightLeadKey(seg)}</p>`);
       }
     });
 
-    return blocks
-      .map((b) => `<p class="${b.isPoint ? 'study-point' : 'study-para'}">${esc(b.text)}</p>`)
-      .join('');
+    return `<div class="study-prose">${htmlParts.join('')}</div>`;
+  }
+
+  function renderStudyHeader(card) {
+    const front = String(card.front || '').trim();
+    // 古诗词：《标题》· 作者 拆成居中标题 + 作者行
+    if (isPoemCard(card)) {
+      const m = front.match(/^(.+?)\s*[·・]\s*(.+)$/);
+      if (m) {
+        return `
+          <div class="study-poem-head">
+            <div class="study-poem-title">${esc(m[1])}</div>
+            <div class="study-poem-author">${esc(m[2])}</div>
+          </div>
+        `;
+      }
+      return `<div class="study-poem-head"><div class="study-poem-title">${esc(front)}</div></div>`;
+    }
+    // 英语单词：word /phonetic/ 拆成单词 + 音标
+    if (card.subject === '英语' || card.subject === '考研英语') {
+      const m = front.match(/^([^\s/]+)\s+(\/[^/]+\/)$/);
+      if (m) {
+        return `
+          <div class="study-en-head">
+            <div class="study-title" style="margin-bottom:4px">${esc(m[1])}</div>
+            <div class="study-phonetic">${esc(m[2])}</div>
+          </div>
+        `;
+      }
+    }
+    return `<div class="study-title">${esc(front)}</div>`;
   }
 
   function renderPracticeStudy() {
@@ -2625,12 +2742,13 @@ window.MemoryApp = (function () {
     let body = '';
     if (s.step === 'learn') {
       const metaLabel = [card.grade, card.term].filter(Boolean).join(' · ');
+      const poemCls = isPoemCard(card) ? 'is-poem' : '';
       body = `
-        <div class="card study-card">
+        <div class="card study-card ${poemCls}">
           ${metaLabel ? `<div class="study-meta">${esc(metaLabel)}</div>` : ''}
-          <div class="study-title">${esc(card.front)}</div>
+          ${renderStudyHeader(card)}
           <div class="study-body">
-            ${formatStudyDetail(card.detail)}
+            ${formatStudyDetail(card)}
           </div>
           <button class="btn btn-primary" style="margin-top:18px" onclick="MemoryApp.goStudyQuiz()">记住了，进入客观检测</button>
         </div>

@@ -2761,6 +2761,9 @@ html, body {
   border-radius: 13px;
   padding: 13px 14px;
   cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   transition: transform 0.12s ease, border-color 0.12s ease;
 }
 .prac-item:hover {
@@ -2768,16 +2771,17 @@ html, body {
 }
 .prac-item-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 .prac-item-title {
   font-size: 15px;
   font-weight: 700;
   color: var(--text);
   line-height: 1.4;
+  min-width: 0;
 }
 .prac-item-srs {
   flex-shrink: 0;
@@ -2801,42 +2805,155 @@ html, body {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  text-align: left;
+}
+.prac-poem-line {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-align: left;
 }
 
-/* 实战详情页：极简分段阅读排版 */
+/* 实战详情页：严格对齐的分段阅读排版 */
 .study-card {
-  padding: 20px 18px;
+  padding: 22px 18px;
 }
 .study-meta {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
   letter-spacing: 0.02em;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+}
+.study-card.is-poem .study-meta {
+  text-align: center;
 }
 .study-title {
   font-size: 20px;
   font-weight: 800;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--text);
   margin-bottom: 16px;
+  text-align: left;
+}
+.study-en-head {
+  margin-bottom: 16px;
+}
+.study-phonetic {
+  font-size: 14px;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.study-poem-head {
+  text-align: center;
+  margin-bottom: 16px;
+}
+.study-poem-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+.study-poem-author {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 5px;
+  letter-spacing: 0.08em;
 }
 .study-body {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 16px 16px 6px;
+  padding: 18px 16px;
 }
-.study-para,
-.study-point {
+.study-poem {
+  text-align: center;
+  padding: 6px 0;
+}
+.poem-line {
+  font-size: 18px;
+  line-height: 2.15;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  font-weight: 500;
+}
+.poem-sep {
+  width: 48px;
+  height: 1px;
+  background: var(--border);
+  margin: 12px auto;
+}
+.study-prose {
+  text-align: left;
+}
+.study-para {
   margin: 0 0 11px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--text);
+  text-align: left;
+}
+.study-para:last-child {
+  margin-bottom: 0;
+}
+.study-key {
+  color: var(--text);
+  font-weight: 700;
+}
+.study-ol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+.study-ol:last-child {
+  margin-bottom: 0;
+}
+.study-ol-item {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: start;
+  gap: 4px;
   font-size: 15px;
   line-height: 1.82;
   color: var(--text);
 }
-.study-point {
-  padding-left: 11px;
-  border-left: 2.5px solid rgba(59, 130, 246, 0.35);
+.study-ol-num {
+  color: var(--primary);
+  font-weight: 700;
+  text-align: left;
+}
+.study-ol-txt {
+  min-width: 0;
+  text-align: left;
+}
+.study-kv {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  line-height: 1.78;
+}
+.study-kv:last-child {
+  margin-bottom: 0;
+}
+.study-kv-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-align: center;
+  padding: 1px 0;
+}
+.study-kv-val {
+  color: var(--text);
+  min-width: 0;
 }
 .study-quiz-prompt {
   font-size: 16px;

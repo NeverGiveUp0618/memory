@@ -415,7 +415,8 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.setPracticeGrade('全部');
   App.openPracticeCard('card_k12_cn_01');
   assert.strictEqual(title(), '拆解记忆与检测');
-  assert.ok(domNodes['main-view'].innerHTML.includes('study-body'), '实战学习页应采用分段阅读容器');
+  assert.ok(domNodes['main-view'].innerHTML.includes('study-poem'), '古诗词详情页应使用居中逐联排版');
+  assert.strictEqual((domNodes['main-view'].innerHTML.match(/class="poem-line"/g) || []).length, 2, '《静夜思》应整齐拆成 2 联独立行');
   assert.ok(!domNodes['main-view'].innerHTML.includes('记忆法拆解画面'), '实战学习页应已移除旧助记模块');
   App.goBack();
   assert.strictEqual(title(), '语文');

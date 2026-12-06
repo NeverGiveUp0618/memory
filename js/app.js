@@ -1957,7 +1957,7 @@ window.MemoryApp = (function () {
               style="left:${l.x}%;top:${l.y}%;${labelRight ? 'flex-direction:row-reverse;' : ''}"
               onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-pin-dot">${l.num}</span>
-              ${noteObj && noteObj.img ? `<img class="palace-pin-bubble" src="${noteObj.img}?v=36" alt="${esc(noteObj.text || '')}" />` : ''}
+              ${noteObj && noteObj.img ? `<img class="palace-pin-bubble" src="${noteObj.img}?v=37" alt="${esc(noteObj.text || '')}" />` : ''}
               ${showLabel ? `<span class="palace-pin-label">${esc(l.spot)}</span>` : ''}
             </button>
           `;
@@ -1965,7 +1965,7 @@ window.MemoryApp = (function () {
         .join('');
 
       const stageInner = room.img
-        ? `<img class="palace-stage-img" src="${room.img}?v=36" alt="${esc(room.name)}" />${pinsHtml}`
+        ? `<img class="palace-stage-img" src="${room.img}?v=37" alt="${esc(room.name)}" />${pinsHtml}`
         : `
           <div class="palace-blueprint-bg"></div>
           <svg class="palace-blueprint-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -1984,7 +1984,7 @@ window.MemoryApp = (function () {
           return `
             <button type="button" id="palace-chip-${l.num}" class="palace-locus-chip ${isActive ? 'active' : ''}" onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-locus-num">${l.num}</span>
-              ${noteObj && noteObj.img ? `<img src="${noteObj.img}?v=36" style="width:24px;height:24px;border-radius:6px;object-fit:cover;flex:0 0 auto" />` : ''}
+              ${noteObj && noteObj.img ? `<img src="${noteObj.img}?v=37" style="width:24px;height:24px;border-radius:6px;object-fit:cover;flex:0 0 auto" />` : ''}
               <div style="min-width:0;flex:1">
                 <div style="font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
                 ${memoText ? `<div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(memoText)}</div>` : ''}

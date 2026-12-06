@@ -6,6 +6,8 @@ window.MemoryApp = (function () {
   const Arena = window.MemoryArena;
   const CoursesData = window.MEMORY_COURSES_DATA;
   const PracticeData = window.MEMORY_PRACTICE_DATA;
+  const PracticeLoader = window.MemoryPracticeLoader;
+  const Guard = window.MemoryGuard;
 
   // 彩色立体多层渐变自绘 SVG 图标库（对标商业 App 视觉，48x48）
   const ART = {
@@ -51,6 +53,12 @@ window.MemoryApp = (function () {
     practiceGrade: '全部',
     practiceSearch: '',
     practiceOpenGroups: {},
+    practiceLoading: false,
+    practiceShowAll: false,
+    focusPickerOpen: false,
+    studyShowCodes: false,
+    backupDismissed: false,
+    quickPalaceModal: null,
     codeTab: 'number',
     codeSearch: '',
     arena: null,
@@ -475,13 +483,38 @@ window.MemoryApp = (function () {
     const todayLog = (progress.dailyLog && progress.dailyLog[todayKey]) || { cards: 0, arena: 0, lessons: 0, total: 0 };
     const streak = Store.getStreakDays(progress);
     const srsMap = progress.srsMap || {};
-    const dueNow = PracticeData.filter((c) => !srsMap[c.id] || SRS.isDue(srsMap[c.id])).length;
+    const focusKeys = Store.getFocusSubjects();
+    const scopedCards = focusKeys.length
+      ? PracticeData.filter((c) => focusKeys.includes(`${c.track}|${c.subject}`))
+      : PracticeData;
+    const dueNow = scopedCards.filter((c) => !srsMap[c.id] || SRS.isDue(srsMap[c.id])).length;
+    const dueHint =
+      dueNow > 0
+        ? `今日待复习 ${dueNow} 条`
+        : focusKeys.length
+        ? '主攻学科今日已清零'
+        : '点进任意学科按需加载开背';
+    const backupBanner =
+      Store.needsBackupReminder() && !ui.backupDismissed
+        ? `
+          <div class="card row backup-remind-card" style="padding:11px 14px;margin-bottom:12px">
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;font-weight:700">学习进度守护提醒</div>
+              <div class="muted" style="font-size:11.5px">已自动开启本地双写镜像，建议顺手导出备份防微信清缓存</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <button class="btn btn-primary btn-sm" onclick="MemoryApp.downloadBackup()">导出备份</button>
+              <button class="btn btn-outline btn-sm" onclick="MemoryApp.dismissBackupReminder()">稍后</button>
+            </div>
+          </div>
+        `
+        : '';
 
     const gridCards = [
       { title: '每日计划', sub: `今日活跃 ${todayLog.total} 次 · 7天看板`, glow: 'glow-blue', art: ART.calendar, action: `MemoryApp.openHomeSub('homePlan')` },
-      { title: '复习提醒', sub: dueNow > 0 ? `${dueNow} 条到期待巩固` : '今日复习已清零', glow: 'glow-green', art: ART.clock, action: `MemoryApp.openHomeSub('homeReview')` },
+      { title: '复习提醒', sub: dueNow > 0 ? `${dueNow} 条到期待巩固` : '查看间隔复习队列', glow: 'glow-green', art: ART.clock, action: `MemoryApp.openHomeSub('homeReview')` },
       { title: '竞技练内功', sub: '世界脑力 10 项训练', glow: 'glow-amber', art: ART.bolt, action: `MemoryApp.switchTab('arena')` },
-      { title: '实战背考点', sub: '中小学与考证刚需', glow: 'glow-purple', art: ART.book, action: `MemoryApp.switchTab('practice')` },
+      { title: '实战背考点', sub: '20 学科按需秒开', glow: 'glow-purple', art: ART.book, action: `MemoryApp.switchTab('practice')` },
       { title: '人生轨迹课', sub: '按阶段系统学方法', glow: 'glow-teal', art: ART.grad, action: `MemoryApp.switchTab('courses')` },
       { title: '编码与宫殿', sub: '00-99 与个人地点桩', glow: 'glow-pink', art: ART.palace, action: `MemoryApp.openCodes()` },
       { title: '专注背诵', sub: `${focusState.minutes} 分钟番茄倒计时`, glow: 'glow-yellow', art: ART.bulb, action: `MemoryApp.openHomeSub('homeFocus')` },
@@ -489,6 +522,7 @@ window.MemoryApp = (function () {
     ];
 
     return `
+      ${backupBanner}
       <div class="welcome-card">
         <div class="welcome-top">
           <div style="flex:1">
@@ -499,7 +533,7 @@ window.MemoryApp = (function () {
         </div>
         <div class="welcome-bar">
           <div>
-            <div class="welcome-bar-title">今日待复习 ${dueNow} 条</div>
+            <div class="welcome-bar-title">${dueHint}</div>
             <div class="welcome-bar-sub">已连续学习 ${streak} 天 · 随时一键开练</div>
           </div>
           <button class="welcome-cta" onclick="MemoryApp.startAllDuePractice()">开始背诵</button>
@@ -1621,6 +1655,7 @@ window.MemoryApp = (function () {
   function savePalaceNotes(notes) {
     try {
       localStorage.setItem('memweb_palace_notes_v1', JSON.stringify(notes));
+      if (Guard && typeof Guard.mirror === 'function') Guard.mirror();
     } catch (e) {}
   }
 
@@ -2222,80 +2257,69 @@ window.MemoryApp = (function () {
   }
 
   /* ==================== 3. 实战背诵模块（商业 App 学科彩色图标卡） ==================== */
+  function dismissBackupReminder() {
+    ui.backupDismissed = true;
+    render();
+  }
+
+  function toggleFocusPicker() {
+    ui.focusPickerOpen = !ui.focusPickerOpen;
+    render();
+  }
+
+  function togglePracticeShowAll() {
+    ui.practiceShowAll = !ui.practiceShowAll;
+    render();
+  }
+
+  function toggleFocusSubject(key) {
+    const list = Store.toggleFocusSubject(key);
+    if (PracticeLoader && list.includes(key)) {
+      const [track, subject] = key.split('|');
+      PracticeLoader.loadSubject(track, subject).then(() => render()).catch(() => {});
+    }
+    render();
+  }
+
   function renderPracticeHome() {
     const progress = Store.getProgress();
     const srsMap = progress.srsMap || {};
-    const totalDue = PracticeData.filter((c) => SRS.isDue(srsMap[c.id])).length;
+    const focusKeys = Store.getFocusSubjects();
+    const manifest = window.MEMORY_PRACTICE_MANIFEST || [];
 
-    const countBy = (track, subject) =>
-      PracticeData.filter((c) => c.track === track && c.subject === subject).length;
+    const scopedCards = focusKeys.length
+      ? PracticeData.filter((c) => focusKeys.includes(`${c.track}|${c.subject}`))
+      : PracticeData;
+    const totalDue = scopedCards.filter((c) => SRS.isDue(srsMap[c.id])).length;
 
-    const k12Tiles = [
-      { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 小初高必背古诗文`, glow: 'glow-pink', art: ART.book },
-      { subject: '数学', sub: `${countBy('k12', '数学')} 条 · 小初高公式与定理`, glow: 'glow-indigo', art: ART.bolt },
-      { subject: '英语', sub: `${countBy('k12', '英语')} 条 · 小初高人教核心词`, glow: 'glow-blue', art: ART.calendar },
-      { subject: '道德与法治', sub: `${countBy('k12', '道德与法治')} 条 · 小初道法 + 高中政治`, glow: 'glow-green', art: ART.bulb },
-      { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 初高中年代事件主线`, glow: 'glow-amber', art: ART.clock },
-      { subject: '地理', sub: `${countBy('k12', '地理')} 条 · 初高中自然与人文`, glow: 'glow-teal', art: ART.palace },
-      { subject: '生物', sub: `${countBy('k12', '生物')} 条 · 初高中细胞遗传生态`, glow: 'glow-green', art: ART.spark },
-      { subject: '物理', sub: `${countBy('k12', '物理')} 条 · 初高中公式与定律`, glow: 'glow-indigo', art: ART.bolt },
-      { subject: '化学', sub: `${countBy('k12', '化学')} 条 · 初高中方程式与原理`, glow: 'glow-purple', art: ART.grad }
-    ];
+    const toTile = (m) => {
+      const loadedCnt = PracticeData.filter((c) => c.track === m.track && c.subject === m.subject).length;
+      const cnt = loadedCnt || m.count || 0;
+      const unit = ['英语', '考研英语', '四六级', '雅思托福'].includes(m.subject) ? '词' : '条';
+      const tail = (m.sub || '').split('·')[1] ? ' ·' + (m.sub || '').split('·')[1] : '';
+      return {
+        track: m.track,
+        subject: m.subject,
+        key: `${m.track}|${m.subject}`,
+        sub: `${cnt} ${unit}${tail}`,
+        glow: m.glow,
+        art: ART[m.art] || ART.book
+      };
+    };
 
-    const adultTiles = [
-      { subject: '考公', sub: `${countBy('adult', '考公')} 条 · 政治理论/法律/公文/常识/申论`, glow: 'glow-indigo', art: ART.bolt },
-      { subject: '考研英语', sub: `${countBy('adult', '考研英语')} 词 · 完整考研大纲词库`, glow: 'glow-blue', art: ART.calendar },
-      { subject: '考研政治', sub: `${countBy('adult', '考研政治')} 条 · 马原/毛中特/习思想/史纲`, glow: 'glow-purple', art: ART.grad },
-      { subject: '四六级', sub: `${countBy('adult', '四六级')} 词 · CET-4 / CET-6 核心词库`, glow: 'glow-blue', art: ART.book },
-      { subject: '雅思托福', sub: `${countBy('adult', '雅思托福')} 词 · IELTS / TOEFL 高频词库`, glow: 'glow-teal', art: ART.spark },
-      { subject: '法考', sub: `${countBy('adult', '法考')} 条 · 八科十八法核心考点`, glow: 'glow-amber', art: ART.book },
-      { subject: '教师资格证', sub: `${countBy('adult', '教师资格证')} 条 · 综素/教育学/心理学`, glow: 'glow-teal', art: ART.spark },
-      { subject: '中西医', sub: `${countBy('adult', '中西医')} 条 · 执业医师全科考纲`, glow: 'glow-green', art: ART.palace },
-      { subject: '建工消防', sub: `${countBy('adult', '建工消防')} 条 · 一二建法规/管理/实务/消防`, glow: 'glow-amber', art: ART.bolt },
-      { subject: '财会会计', sub: `${countBy('adult', '财会会计')} 条 · 初级会计/税法/CPA 核心`, glow: 'glow-purple', art: ART.grad },
-      { subject: '药师护理', sub: `${countBy('adult', '药师护理')} 条 · 执业药师/护考临床核心`, glow: 'glow-pink', art: ART.bulb }
-    ];
+    const allTiles = manifest.map(toTile);
+    const k12Tiles = allTiles.filter((t) => t.track === 'k12');
+    const adultTiles = allTiles.filter((t) => t.track === 'adult');
+    const focusTiles = focusKeys
+      .map((k) => allTiles.find((t) => t.key === k))
+      .filter(Boolean);
 
-    return `
-      <div class="card row" style="padding:14px 16px;margin-bottom:12px">
-        <div>
-          <div style="font-size:15px;font-weight:700">实战记忆为刚需</div>
-          <div class="muted">把方法直接落地到学科与考证背诵 · 练脑力上限请进「竞技」</div>
-        </div>
-        <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="MemoryApp.switchTab('arena')">去练内功</button>
-      </div>
-
-      <div class="card row" style="padding:14px 16px">
-        <div>
-          <div style="font-size:15px;font-weight:700">今日待复习 ${totalDue} 条</div>
-          <div class="muted">艾宾浩斯间隔复习队列</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="MemoryApp.startAllDuePractice()">去复习</button>
-      </div>
-
-      <div class="group-label">中小学学科（小初高 9 科）</div>
+    const renderTileGrid = (tiles) => `
       <div class="app-grid">
-        ${k12Tiles
+        ${tiles
           .map(
             (t) => `
-            <div class="app-card ${t.glow}" onclick="MemoryApp.openPracticeSubject('k12', '${t.subject}')">
-              <div class="app-card-text">
-                <div class="app-card-title">${esc(t.subject)}</div>
-                <div class="app-card-sub">${esc(t.sub)}</div>
-              </div>
-              <div class="app-card-art">${t.art}</div>
-            </div>
-          `
-          )
-          .join('')}
-      </div>
-
-      <div class="group-label">成人考证与职业资格（11 大考纲）</div>
-      <div class="app-grid">
-        ${adultTiles
-          .map(
-            (t) => `
-            <div class="app-card ${t.glow}" onclick="MemoryApp.openPracticeSubject('adult', '${t.subject}')">
+            <div class="app-card ${t.glow}" onclick="MemoryApp.openPracticeSubject('${t.track}', '${t.subject}')">
               <div class="app-card-text">
                 <div class="app-card-title">${esc(t.subject)}</div>
                 <div class="app-card-sub">${esc(t.sub)}</div>
@@ -2307,6 +2331,78 @@ window.MemoryApp = (function () {
           .join('')}
       </div>
     `;
+
+    const focusPickerHtml = ui.focusPickerOpen
+      ? `
+        <div class="card" style="margin-bottom:12px;padding:12px 14px">
+          <div class="row" style="margin-bottom:8px">
+            <strong style="font-size:13.5px">勾选你的主攻学科（首页置顶并优先统计复习）</strong>
+            <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleFocusPicker()">完成</button>
+          </div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:6px">中小学 9 科</div>
+          <div class="chip-row" style="margin-bottom:8px">
+            ${k12Tiles
+              .map((t) => `<button class="chip ${focusKeys.includes(t.key) ? 'active' : ''}" onclick="MemoryApp.toggleFocusSubject('${t.key}')">${esc(t.subject)}</button>`)
+              .join('')}
+          </div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:6px">成人考证 11 大考纲</div>
+          <div class="chip-row" style="margin:0">
+            ${adultTiles
+              .map((t) => `<button class="chip ${focusKeys.includes(t.key) ? 'active' : ''}" onclick="MemoryApp.toggleFocusSubject('${t.key}')">${esc(t.subject)}</button>`)
+              .join('')}
+          </div>
+        </div>
+      `
+      : '';
+
+    const showFullCatalog = !focusTiles.length || ui.practiceShowAll;
+
+    return `
+      <div class="card row" style="padding:14px 16px;margin-bottom:10px">
+        <div>
+          <div style="font-size:15px;font-weight:700">${
+            focusTiles.length ? `主攻待复习 ${totalDue} 条` : totalDue > 0 ? `已加载待复习 ${totalDue} 条` : '20 学科按需秒开'
+          }</div>
+          <div class="muted">${
+            focusTiles.length
+              ? `已锁定 ${focusTiles.length} 个主攻学科 · 艾宾浩斯间隔复习`
+              : '点进任意学科即自动加载，或先设定你的主攻学科'
+          }</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleFocusPicker()">${focusTiles.length ? '管理主攻' : '选主攻科'}</button>
+          <button class="btn btn-primary btn-sm" onclick="MemoryApp.startAllDuePractice()">去复习</button>
+        </div>
+      </div>
+
+      ${focusPickerHtml}
+
+      ${
+        focusTiles.length
+          ? `
+            <div class="group-label">我的主攻学科（${focusTiles.length}）</div>
+            ${renderTileGrid(focusTiles)}
+            <div style="margin:12px 0 6px;text-align:center">
+              <button class="btn btn-outline btn-sm" onclick="MemoryApp.togglePracticeShowAll()">
+                ${showFullCatalog ? '收起全部 20 学科目录 ▴' : '展开全部 20 学科目录 ▾'}
+              </button>
+            </div>
+          `
+          : ''
+      }
+
+      ${
+        showFullCatalog
+          ? `
+            <div class="group-label">中小学学科（小初高 9 科）</div>
+            ${renderTileGrid(k12Tiles)}
+
+            <div class="group-label">成人考证与职业资格（11 大考纲）</div>
+            ${renderTileGrid(adultTiles)}
+          `
+          : ''
+      }
+    `;
   }
 
   function openPracticeSubject(track, subject) {
@@ -2316,7 +2412,21 @@ window.MemoryApp = (function () {
     ui.practiceGrade = '全部';
     ui.practiceSearch = '';
     ui.practiceOpenGroups = {};
+    const needLoad = PracticeLoader && !PracticeLoader.isSubjectLoaded(track, subject);
+    ui.practiceLoading = Boolean(needLoad);
     pushView('practiceList');
+    if (needLoad) {
+      PracticeLoader.loadSubject(track, subject)
+        .then(() => {
+          ui.practiceLoading = false;
+          render();
+        })
+        .catch(() => {
+          ui.practiceLoading = false;
+          toast('题库加载失败，请检查网络后重试');
+          render();
+        });
+    }
   }
 
   function setPracticePhase(phase) {
@@ -2361,12 +2471,61 @@ window.MemoryApp = (function () {
   }
 
   function startAllDuePractice() {
-    if (!PracticeData.length) return;
+    const focusKeys = Store.getFocusSubjects();
+    const launch = () => {
+      const pool = focusKeys.length
+        ? PracticeData.filter((c) => focusKeys.includes(`${c.track}|${c.subject}`))
+        : PracticeData;
+      if (!pool.length) {
+        toast('请先点进一个学科开始背诵');
+        switchTab('practice');
+        return;
+      }
+      const srsMap = Store.getProgress().srsMap || {};
+      const due = pool.filter((c) => SRS.isDue(srsMap[c.id]));
+      const batch = (due.length ? due : pool).slice(0, 50);
+      ui.studyShowCodes = false;
+      ui.studyView = {
+        cards: batch,
+        idx: 0,
+        step: 'learn',
+        chosen: '',
+        answered: false,
+        isRight: false,
+        nextLabel: ''
+      };
+      pushView('practiceStudy');
+    };
+    if (focusKeys.length && PracticeLoader) {
+      const unloaded = focusKeys.filter((k) => {
+        const [tr, su] = k.split('|');
+        return !PracticeLoader.isSubjectLoaded(tr, su);
+      });
+      if (unloaded.length) {
+        toast('正在按需加载主攻学科题库...');
+        PracticeLoader.loadSubjects(unloaded).then(launch);
+        return;
+      }
+    } else if (!PracticeData.length && PracticeLoader) {
+      toast('正在加载默认题库...');
+      PracticeLoader.loadSubject('k12', '语文').then(launch);
+      return;
+    }
+    launch();
+  }
+
+  function startSubjectWrongPractice() {
     const srsMap = Store.getProgress().srsMap || {};
-    const due = PracticeData.filter((c) => SRS.isDue(srsMap[c.id]));
-    const batch = (due.length ? due : PracticeData).slice(0, 50);
+    const wrongs = getCurrentPracticePool().filter(
+      (c) => srsMap[c.id] && srsMap[c.id].wrongCount > 0
+    );
+    if (!wrongs.length) {
+      toast('本学科暂无错题记录');
+      return;
+    }
+    ui.studyShowCodes = false;
     ui.studyView = {
-      cards: batch,
+      cards: wrongs,
       idx: 0,
       step: 'learn',
       chosen: '',
@@ -2381,6 +2540,15 @@ window.MemoryApp = (function () {
     const progress = Store.getProgress();
     const srsMap = progress.srsMap || {};
     const allSubjectCards = getCurrentPracticePool();
+
+    if (ui.practiceLoading && !allSubjectCards.length) {
+      return `
+        <div class="card" style="text-align:center;padding:42px 18px">
+          <div style="font-weight:700;font-size:15px;margin-bottom:6px">正在按需加载「${esc(ui.practiceSubject)}」考纲题库...</div>
+          <div class="muted">首次加载后将自动离线缓存，后续打开秒开</div>
+        </div>
+      `;
+    }
 
     if (!allSubjectCards.length) {
       return `
@@ -2500,13 +2668,27 @@ window.MemoryApp = (function () {
           .join('')
       : '<div class="card" style="text-align:center;padding:24px"><div class="muted">没有找到匹配的知识点，换个关键词试试</div></div>';
 
+    const wrongCount = allSubjectCards.filter((c) => srsMap[c.id] && srsMap[c.id].wrongCount > 0).length;
+    const subjKey = `${ui.practiceTrack}|${ui.practiceSubject}`;
+    const isFocused = Store.getFocusSubjects().includes(subjKey);
+
     return `
-      <div class="card row" style="margin-bottom:10px">
-        <div>
-          <div style="font-size:15px;font-weight:700">${esc(ui.practiceSubject)} · 待复习 ${dueCount} / 共 ${filtered.length} 条</div>
-          <div class="muted">${ui.practiceTrack === 'adult' ? '考纲高频必背 · 点击专题标题可折叠/展开' : '人教版考纲必背（四年级起至高三）· 点击学期标题可折叠/展开'}</div>
+      <div class="card" style="margin-bottom:10px;padding:13px 15px">
+        <div class="row">
+          <div>
+            <div style="font-size:15px;font-weight:700">${esc(ui.practiceSubject)} · 待复习 ${dueCount} / 共 ${filtered.length} 条</div>
+            <div class="muted">${ui.practiceTrack === 'adult' ? '考纲高频必背 · 点击专题标题可折叠/展开' : '人教版考纲必背（四年级起至高三）· 点击学期标题可折叠/展开'}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="MemoryApp.startPracticeBatch()">开始背诵</button>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="MemoryApp.startPracticeBatch()">开始背诵</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleFocusSubject('${subjKey}')">${isFocused ? '已设为首页主攻' : '设为主攻学科'}</button>
+          ${
+            wrongCount > 0
+              ? `<button class="btn btn-outline btn-sm" style="color:#DC2626;border-color:rgba(220,38,38,0.35)" onclick="MemoryApp.startSubjectWrongPractice()">本学科错题本 (${wrongCount})</button>`
+              : ''
+          }
+        </div>
       </div>
 
       ${
@@ -2774,6 +2956,176 @@ window.MemoryApp = (function () {
     return `<div class="study-prose">${htmlParts.join('')}</div>`;
   }
 
+  let ttsAudio = null;
+  function speakEnglishWord(rawWord) {
+    const clean = String(rawWord || '').replace(/\/[^/]+\//g, '').trim();
+    if (!clean) return;
+    const tryWebSpeech = () => {
+      try {
+        if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = 'en-US';
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+          return;
+        }
+      } catch (e) {}
+      toast('当前浏览器暂不支持离线朗读');
+    };
+    try {
+      if (typeof Audio !== 'undefined') {
+        if (ttsAudio) {
+          ttsAudio.pause();
+          ttsAudio.currentTime = 0;
+        }
+        const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(clean)}&type=2`;
+        ttsAudio = new Audio(url);
+        ttsAudio.onerror = tryWebSpeech;
+        const p = ttsAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(tryWebSpeech);
+        return;
+      }
+    } catch (e) {}
+    tryWebSpeech();
+  }
+
+  function extractCardNumberCodes(card) {
+    const text = `${(card && card.front) || ''} ${(card && card.detail) || ''}`;
+    const matches = text.match(/\d{2,4}/g) || [];
+    const seen = new Set();
+    const nums = [];
+    for (let i = 0; i < matches.length; i++) {
+      const m = matches[i];
+      if (!seen.has(m)) {
+        seen.add(m);
+        nums.push(m);
+      }
+      if (nums.length >= 6) break;
+    }
+    if (!nums.length) return [];
+    const numCodes = (Store.getTools() && Store.getTools().numberCodes) || Codes.DEFAULT_NUMBER_CODES;
+    return nums.map((numStr) => {
+      const pairs = [];
+      let s = numStr;
+      if (s.length % 2 === 1) s = '0' + s;
+      for (let i = 0; i < s.length; i += 2) {
+        const pair = s.slice(i, i + 2);
+        const info = numCodes[pair] || Codes.DEFAULT_NUMBER_CODES[pair] || { word: pair };
+        pairs.push({ code: pair, word: info.word || pair, img: `./img/num/${pair}.webp` });
+      }
+      return { raw: numStr, pairs };
+    });
+  }
+
+  function toggleStudyNumberCodes() {
+    ui.studyShowCodes = !ui.studyShowCodes;
+    render();
+  }
+
+  function openQuickPalaceMount() {
+    const s = ui.studyView;
+    const card = s && s.cards[s.idx];
+    if (!card) return;
+    const floors = getAllPalaceFloors();
+    if (!floors.length) {
+      toast('记忆宫殿数据未加载');
+      return;
+    }
+    ui.quickPalaceModal = {
+      floor: palaceState.floor || 1,
+      roomIdx: palaceState.roomIdx || 0,
+      text: String(card.front || '').replace(/\/[^/]+\//g, '').trim()
+    };
+    render();
+  }
+
+  function closeQuickPalaceMount() {
+    ui.quickPalaceModal = null;
+    render();
+  }
+
+  function setQuickPalaceFloor(fl) {
+    if (!ui.quickPalaceModal) return;
+    ui.quickPalaceModal.floor = Number(fl) || 1;
+    ui.quickPalaceModal.roomIdx = 0;
+    render();
+  }
+
+  function setQuickPalaceRoom(rIdx) {
+    if (!ui.quickPalaceModal) return;
+    ui.quickPalaceModal.roomIdx = Number(rIdx) || 0;
+    render();
+  }
+
+  function confirmQuickPalaceMount(locusIdx) {
+    if (!ui.quickPalaceModal) return;
+    const floors = getAllPalaceFloors();
+    const fl = floors.find((f) => f.floor === ui.quickPalaceModal.floor) || floors[0];
+    const room = fl && fl.rooms[ui.quickPalaceModal.roomIdx];
+    const locus = room && room.loci[locusIdx];
+    if (!room || !locus) return;
+    const globalNum = (fl.floor - 1) * 100 + ui.quickPalaceModal.roomIdx * 10 + (locusIdx + 1);
+    const notes = loadPalaceNotes();
+    notes[globalNum] = {
+      codeLabel: `${fl.floor}F·${room.name}`,
+      text: ui.quickPalaceModal.text,
+      img: ''
+    };
+    savePalaceNotes(notes);
+    ui.quickPalaceModal = null;
+    toast(`已挂入 ${fl.floor}F ${room.name} 第 ${locusIdx + 1} 桩（${locus.name}）`);
+    render();
+  }
+
+  function renderQuickPalaceModal() {
+    const m = ui.quickPalaceModal;
+    if (!m) return '';
+    const floors = getAllPalaceFloors();
+    const fl = floors.find((f) => f.floor === m.floor) || floors[0];
+    if (!fl) return '';
+    const room = fl.rooms[m.roomIdx] || fl.rooms[0];
+    const notes = loadPalaceNotes();
+    return `
+      <div class="theme-mask show" onclick="MemoryApp.closeQuickPalaceMount()">
+        <div class="theme-sheet" style="max-height:82vh;overflow-y:auto" onclick="event.stopPropagation()">
+          <div class="row" style="margin-bottom:8px">
+            <strong style="font-size:15px">挂入千桩记忆宫殿</strong>
+            <button class="btn btn-outline btn-sm" onclick="MemoryApp.closeQuickPalaceMount()">关闭</button>
+          </div>
+          <div class="muted" style="font-size:12px;margin-bottom:10px">挂载内容：<strong>${esc(m.text)}</strong></div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:4px">1. 选择楼层</div>
+          <div class="chip-row" style="margin-bottom:8px">
+            ${floors
+              .map((f) => `<button class="chip ${f.floor === fl.floor ? 'active' : ''}" onclick="MemoryApp.setQuickPalaceFloor(${f.floor})">${f.floor}F</button>`)
+              .join('')}
+          </div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:4px">2. 选择房间</div>
+          <div class="chip-row" style="margin-bottom:10px">
+            ${fl.rooms
+              .map((r, idx) => `<button class="chip ${idx === m.roomIdx ? 'active' : ''}" onclick="MemoryApp.setQuickPalaceRoom(${idx})">${esc(r.name)}</button>`)
+              .join('')}
+          </div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:6px">3. 点击桩位直接挂载</div>
+          <div class="quick-loci-grid">
+            ${room.loci
+              .map((loc, idx) => {
+                const gNum = (fl.floor - 1) * 100 + m.roomIdx * 10 + (idx + 1);
+                const existing = normalizePalaceNote(notes[gNum]);
+                return `
+                  <button class="quick-locus-btn ${existing ? 'has-note' : ''}" onclick="MemoryApp.confirmQuickPalaceMount(${idx})">
+                    <span class="quick-locus-idx">${idx + 1}. ${esc(loc.name)}</span>
+                    <span class="quick-locus-sub">${existing ? esc(existing.text || existing.codeLabel || '已挂') : '空桩 · 点击挂载'}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderStudyHeader(card) {
     const front = String(card.front || '').trim();
     // 古诗词：《标题》· 作者 拆成居中标题 + 作者行
@@ -2789,17 +3141,24 @@ window.MemoryApp = (function () {
       }
       return `<div class="study-poem-head"><div class="study-poem-title">${esc(front)}</div></div>`;
     }
-    // 英语单词：word /phonetic/ 拆成单词 + 音标
+    // 英语单词：word /phonetic/ 拆成单词 + 音标 + 真人朗读按钮
     if (['英语', '考研英语', '四六级', '雅思托福'].includes(card.subject)) {
       const m = front.match(/^([^\s/]+)\s+(\/[^/]+\/)$/);
-      if (m) {
-        return `
-          <div class="study-en-head">
-            <div class="study-title" style="margin-bottom:4px">${esc(m[1])}</div>
-            <div class="study-phonetic">${esc(m[2])}</div>
+      const wordText = m ? m[1] : front;
+      const phoneticText = m ? m[2] : '';
+      const safeWord = esc(wordText).replace(/'/g, "\\'");
+      return `
+        <div class="study-en-head">
+          <div class="study-en-top">
+            <div class="study-title" style="margin-bottom:0">${esc(wordText)}</div>
+            <button class="en-speak-btn" onclick="MemoryApp.speakEnglishWord('${safeWord}')" aria-label="朗读单词">
+              ${ICONS.audio}
+              <span>发音</span>
+            </button>
           </div>
-        `;
-      }
+          ${phoneticText ? `<div class="study-phonetic">${esc(phoneticText)}</div>` : ''}
+        </div>
+      `;
     }
     return `<div class="study-title">${esc(front)}</div>`;
   }
@@ -2813,6 +3172,37 @@ window.MemoryApp = (function () {
     if (s.step === 'learn') {
       const metaLabel = [card.grade, card.term].filter(Boolean).join(' · ');
       const poemCls = isPoemCard(card) ? 'is-poem' : '';
+      const numGroups = extractCardNumberCodes(card);
+      const numCodesHtml =
+        numGroups.length && ui.studyShowCodes
+          ? `
+            <div class="study-num-panel">
+              <div class="study-num-title">数字 → 00–99 个人编码拆解</div>
+              ${numGroups
+                .map(
+                  (g) => `
+                  <div class="study-num-row">
+                    <span class="study-num-raw">${esc(g.raw)}</span>
+                    <div class="study-num-chips">
+                      ${g.pairs
+                        .map(
+                          (p) => `
+                          <span class="study-num-chip">
+                            <img src="${p.img}" alt="${p.code}" loading="lazy" />
+                            <span><b>${p.code}</b> ${esc(p.word)}</span>
+                          </span>
+                        `
+                        )
+                        .join('')}
+                    </div>
+                  </div>
+                `
+                )
+                .join('')}
+            </div>
+          `
+          : '';
+
       body = `
         <div class="card study-card ${poemCls}">
           ${metaLabel ? `<div class="study-meta">${esc(metaLabel)}</div>` : ''}
@@ -2820,8 +3210,18 @@ window.MemoryApp = (function () {
           <div class="study-body">
             ${formatStudyDetail(card)}
           </div>
-          <button class="btn btn-primary" style="margin-top:18px" onclick="MemoryApp.goStudyQuiz()">记住了，进入客观检测</button>
+          <div class="study-tools-bar">
+            ${
+              numGroups.length
+                ? `<button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleStudyNumberCodes()">${ui.studyShowCodes ? '收起数字编码' : `数字转编码 (${numGroups.length})`}</button>`
+                : ''
+            }
+            <button class="btn btn-outline btn-sm" onclick="MemoryApp.openQuickPalaceMount()">挂入记忆宫殿</button>
+          </div>
+          ${numCodesHtml}
+          <button class="btn btn-primary" style="margin-top:16px" onclick="MemoryApp.goStudyQuiz()">记住了，进入客观检测</button>
         </div>
+        ${renderQuickPalaceModal()}
       `;
     } else {
       let qInput = '';
@@ -3063,6 +3463,16 @@ window.MemoryApp = (function () {
       } catch (e) {}
     }
     render();
+    if (Guard && typeof Guard.init === 'function') {
+      Guard.init(() => {
+        toast('检测到缓存被清空，已从本地镜像自动恢复学习进度');
+        render();
+      });
+    }
+    const focusKeys = Store.getFocusSubjects();
+    if (focusKeys.length && PracticeLoader && typeof PracticeLoader.loadSubjects === 'function') {
+      PracticeLoader.loadSubjects(focusKeys).then(() => render());
+    }
   });
 
   return {
@@ -3149,8 +3559,20 @@ window.MemoryApp = (function () {
     togglePracticeGroup,
     startPracticeGroup,
     startAllDuePractice,
+    startSubjectWrongPractice,
     startPracticeBatch,
     openPracticeCard,
+    dismissBackupReminder,
+    toggleFocusPicker,
+    togglePracticeShowAll,
+    toggleFocusSubject,
+    speakEnglishWord,
+    toggleStudyNumberCodes,
+    openQuickPalaceMount,
+    closeQuickPalaceMount,
+    setQuickPalaceFloor,
+    setQuickPalaceRoom,
+    confirmQuickPalaceMount,
     goStudyQuiz,
     chooseStudyOpt,
     submitStudyFill,

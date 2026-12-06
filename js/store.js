@@ -4,8 +4,16 @@ window.MemoryStore = (function () {
     TOOLS: 'memweb_tools_v2',
     LEGACY_TOOLS: 'memweb_tools_v1',
     PROGRESS: 'memweb_progress_v1',
-    STUDY_PLAN: 'memweb_study_plan_v1'
+    STUDY_PLAN: 'memweb_study_plan_v1',
+    FOCUS_SUBJECTS: 'memweb_focus_subjects_v1',
+    LAST_BACKUP_AT: 'memweb_last_backup_at'
   };
+
+  function mirrorGuard() {
+    if (window.MemoryGuard && typeof window.MemoryGuard.mirror === 'function') {
+      window.MemoryGuard.mirror();
+    }
+  }
 
   const DEMO_CODES = {
     VIP2026: { grantType: 'vip_days', grantValue: 365, label: '全站年费 VIP（测试体验）' },
@@ -42,6 +50,7 @@ window.MemoryStore = (function () {
 
   function saveTools(tools) {
     localStorage.setItem(KEYS.TOOLS, JSON.stringify(tools));
+    mirrorGuard();
   }
 
   function todayStr(ts) {
@@ -60,6 +69,40 @@ window.MemoryStore = (function () {
 
   function saveStudyPlan(plan) {
     localStorage.setItem(KEYS.STUDY_PLAN, JSON.stringify(plan));
+    mirrorGuard();
+  }
+
+  function getFocusSubjects() {
+    const arr = safeParse(localStorage.getItem(KEYS.FOCUS_SUBJECTS), []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function saveFocusSubjects(list) {
+    const uniq = Array.from(new Set((Array.isArray(list) ? list : []).filter(Boolean)));
+    localStorage.setItem(KEYS.FOCUS_SUBJECTS, JSON.stringify(uniq));
+    mirrorGuard();
+    return uniq;
+  }
+
+  function toggleFocusSubject(key) {
+    const cur = getFocusSubjects();
+    const idx = cur.indexOf(key);
+    if (idx >= 0) cur.splice(idx, 1);
+    else cur.push(key);
+    return saveFocusSubjects(cur);
+  }
+
+  function getLastBackupAt() {
+    return Number(localStorage.getItem(KEYS.LAST_BACKUP_AT) || 0) || 0;
+  }
+
+  function needsBackupReminder() {
+    const p = getProgress();
+    const totalActivity = Object.values(p.dailyLog || {}).reduce((s, d) => s + (d.total || 0), 0);
+    if (totalActivity < 5) return false;
+    const last = getLastBackupAt();
+    if (!last) return true;
+    return Date.now() - last > 3 * 86400 * 1000;
   }
 
   function getProgress() {
@@ -78,6 +121,7 @@ window.MemoryStore = (function () {
 
   function saveProgress(progress) {
     localStorage.setItem(KEYS.PROGRESS, JSON.stringify(progress));
+    mirrorGuard();
   }
 
   function logActivity(type, count) {
@@ -167,12 +211,15 @@ window.MemoryStore = (function () {
   }
 
   function exportBackup() {
+    localStorage.setItem(KEYS.LAST_BACKUP_AT, String(Date.now()));
+    mirrorGuard();
     return JSON.stringify(
       {
         version: 1,
         exportedAt: Date.now(),
         tools: getTools(),
-        progress: getProgress()
+        progress: getProgress(),
+        focusSubjects: getFocusSubjects()
       },
       null,
       2
@@ -187,6 +234,11 @@ window.MemoryStore = (function () {
       }
       saveTools(parsed.tools);
       saveProgress(parsed.progress);
+      if (Array.isArray(parsed.focusSubjects)) {
+        saveFocusSubjects(parsed.focusSubjects);
+      }
+      localStorage.setItem(KEYS.LAST_BACKUP_AT, String(Date.now()));
+      mirrorGuard();
       return { ok: true, message: '学习进度与个人编码库已成功恢复' };
     } catch (e) {
       return { ok: false, message: '解析失败，请确认粘贴的是完整的 JSON 备份内容' };
@@ -199,6 +251,11 @@ window.MemoryStore = (function () {
     saveTools,
     getStudyPlan,
     saveStudyPlan,
+    getFocusSubjects,
+    saveFocusSubjects,
+    toggleFocusSubject,
+    getLastBackupAt,
+    needsBackupReminder,
     getProgress,
     saveProgress,
     logActivity,

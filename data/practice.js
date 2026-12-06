@@ -1,48 +1,47 @@
-// 实战记忆卡片数据（统一汇总人教/统编版 K12 九科与大陆成人考证/职业资格全考纲题库）
-window.MEMORY_PRACTICE_DATA = [];
+// 实战记忆卡片数据（统一汇总人教/统编版 K12 九科与大陆成人考证/职业资格全考纲题库，支持按需增量合并）
+window.MEMORY_PRACTICE_DATA = window.MEMORY_PRACTICE_DATA || [];
 
-// 自动合并人教版小学(4-6年级) + 初中(7-9年级) + 高中(高1-3)全 9 科 + 成人 11 大考证/语言考纲题库
-(function mergeAllK12Practice() {
-  const extra = [
-    ...(window.MEMORY_PRACTICE_CN_P46 || []),
-    ...(window.MEMORY_PRACTICE_CN_JH || []),
-    ...(window.MEMORY_PRACTICE_EN_P46 || []),
-    ...(window.MEMORY_PRACTICE_EN_JH || []),
-    ...(window.MEMORY_PRACTICE_EN_SYLLABUS || []),
-    ...(window.MEMORY_PRACTICE_MATH_K12 || []),
-    ...(window.MEMORY_PRACTICE_DAOFA_P46 || []),
-    ...(window.MEMORY_PRACTICE_POL_JH || []),
-    ...(window.MEMORY_PRACTICE_HIS_JH || []),
-    ...(window.MEMORY_PRACTICE_GEOBIO_JH || []),
-    ...(window.MEMORY_PRACTICE_PC_JH || []),
-    ...(window.MEMORY_PRACTICE_K12_EXT1 || []),
-    ...(window.MEMORY_PRACTICE_K12_EXT2 || []),
-    ...(window.MEMORY_PRACTICE_GONGKAO || []),
-    ...(window.MEMORY_PRACTICE_GONGKAO_EXT || []),
-    ...(window.MEMORY_PRACTICE_GONGKAO_IDIOMS || []),
-    ...(window.MEMORY_PRACTICE_GONGKAO_DETAIL1 || []),
-    ...(window.MEMORY_PRACTICE_GONGKAO_DETAIL2 || []),
-    ...(window.MEMORY_PRACTICE_KY_EN || []),
-    ...(window.MEMORY_PRACTICE_KY_POL1 || []),
-    ...(window.MEMORY_PRACTICE_KY_POL2 || []),
-    ...(window.MEMORY_PRACTICE_KY_POL_EXT || []),
-    ...(window.MEMORY_PRACTICE_CET46 || []),
-    ...(window.MEMORY_PRACTICE_IELTS_TOEFL || []),
-    ...(window.MEMORY_PRACTICE_FAKAO1 || []),
-    ...(window.MEMORY_PRACTICE_FAKAO2 || []),
-    ...(window.MEMORY_PRACTICE_FAKAO3 || []),
-    ...(window.MEMORY_PRACTICE_FAKAO4 || []),
-    ...(window.MEMORY_PRACTICE_FAKAO5 || []),
-    ...(window.MEMORY_PRACTICE_JIAOZI1 || []),
-    ...(window.MEMORY_PRACTICE_JIAOZI2 || []),
-    ...(window.MEMORY_PRACTICE_JIAOZI3 || []),
-    ...(window.MEMORY_PRACTICE_MED1 || []),
-    ...(window.MEMORY_PRACTICE_MED2 || []),
-    ...(window.MEMORY_PRACTICE_MED3 || []),
-    ...(window.MEMORY_PRACTICE_MED4 || []),
-    ...(window.MEMORY_PRACTICE_JIANGONG || []),
-    ...(window.MEMORY_PRACTICE_CAIKUAI || []),
-    ...(window.MEMORY_PRACTICE_YAOHU || [])
+window.MemoryPracticeMerge = (function () {
+  const SOURCE_KEYS = [
+    'MEMORY_PRACTICE_CN_P46',
+    'MEMORY_PRACTICE_CN_JH',
+    'MEMORY_PRACTICE_EN_P46',
+    'MEMORY_PRACTICE_EN_JH',
+    'MEMORY_PRACTICE_EN_SYLLABUS',
+    'MEMORY_PRACTICE_MATH_K12',
+    'MEMORY_PRACTICE_DAOFA_P46',
+    'MEMORY_PRACTICE_POL_JH',
+    'MEMORY_PRACTICE_HIS_JH',
+    'MEMORY_PRACTICE_GEOBIO_JH',
+    'MEMORY_PRACTICE_PC_JH',
+    'MEMORY_PRACTICE_K12_EXT1',
+    'MEMORY_PRACTICE_K12_EXT2',
+    'MEMORY_PRACTICE_GONGKAO',
+    'MEMORY_PRACTICE_GONGKAO_EXT',
+    'MEMORY_PRACTICE_GONGKAO_IDIOMS',
+    'MEMORY_PRACTICE_GONGKAO_DETAIL1',
+    'MEMORY_PRACTICE_GONGKAO_DETAIL2',
+    'MEMORY_PRACTICE_KY_EN',
+    'MEMORY_PRACTICE_KY_POL1',
+    'MEMORY_PRACTICE_KY_POL2',
+    'MEMORY_PRACTICE_KY_POL_EXT',
+    'MEMORY_PRACTICE_CET46',
+    'MEMORY_PRACTICE_IELTS_TOEFL',
+    'MEMORY_PRACTICE_FAKAO1',
+    'MEMORY_PRACTICE_FAKAO2',
+    'MEMORY_PRACTICE_FAKAO3',
+    'MEMORY_PRACTICE_FAKAO4',
+    'MEMORY_PRACTICE_FAKAO5',
+    'MEMORY_PRACTICE_JIAOZI1',
+    'MEMORY_PRACTICE_JIAOZI2',
+    'MEMORY_PRACTICE_JIAOZI3',
+    'MEMORY_PRACTICE_MED1',
+    'MEMORY_PRACTICE_MED2',
+    'MEMORY_PRACTICE_MED3',
+    'MEMORY_PRACTICE_MED4',
+    'MEMORY_PRACTICE_JIANGONG',
+    'MEMORY_PRACTICE_CAIKUAI',
+    'MEMORY_PRACTICE_YAOHU'
   ];
 
   // 移除非考纲应试套话/答题模板/忘词急救类条目，保持纯考纲知识点
@@ -78,25 +77,40 @@ window.MEMORY_PRACTICE_DATA = [];
     return t;
   }
 
+  const mergedSources = new Set();
   const seenKey = new Set();
-  const all = [];
-  extra.forEach((c) => {
-    if (!c || DROP_IDS.has(c.id)) return;
-    if (!c.phase) {
-      if (['四年级', '五年级', '六年级'].includes(c.grade)) c.phase = '小学';
-      else if (['七年级', '八年级', '九年级', '初中'].includes(c.grade)) c.phase = '初中';
-      else if (['高一', '高二', '高三', '高中'].includes(c.grade)) c.phase = '高中';
-      else c.phase = '小学';
-    }
-    c.term = normalizeTerm(c);
-    // 暂清空旧助记内容，待用户定好统一助记规则后再按规则统一生成
-    c.methodType = '';
-    c.mnemonic = '';
-    // 同赛道同学科同标题去重（保留首次出现的完整版本）
-    const dedupeKey = `${c.track}|${c.subject}|${String(c.front || '').trim().toLowerCase()}`;
-    if (seenKey.has(dedupeKey)) return;
-    seenKey.add(dedupeKey);
-    all.push(c);
-  });
-  window.MEMORY_PRACTICE_DATA = all;
+
+  function mergeAll() {
+    const target = window.MEMORY_PRACTICE_DATA;
+    let added = 0;
+    SOURCE_KEYS.forEach((k) => {
+      if (mergedSources.has(k)) return;
+      const list = window[k];
+      if (!Array.isArray(list)) return;
+      mergedSources.add(k);
+      list.forEach((c) => {
+        if (!c || DROP_IDS.has(c.id)) return;
+        if (!c.phase) {
+          if (['四年级', '五年级', '六年级'].includes(c.grade)) c.phase = '小学';
+          else if (['七年级', '八年级', '九年级', '初中'].includes(c.grade)) c.phase = '初中';
+          else if (['高一', '高二', '高三', '高中'].includes(c.grade)) c.phase = '高中';
+          else c.phase = '小学';
+        }
+        c.term = normalizeTerm(c);
+        // 暂清空旧助记内容，待用户定好统一助记规则后再按规则统一生成
+        c.methodType = '';
+        c.mnemonic = '';
+        // 同赛道同学科同标题去重（保留首次出现的完整版本）
+        const dedupeKey = `${c.track}|${c.subject}|${String(c.front || '').trim().toLowerCase()}`;
+        if (seenKey.has(dedupeKey)) return;
+        seenKey.add(dedupeKey);
+        target.push(c);
+        added += 1;
+      });
+    });
+    return added;
+  }
+
+  mergeAll();
+  return mergeAll;
 })();

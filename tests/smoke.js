@@ -71,7 +71,9 @@ loadInSandbox('data/practice_med4.js', sandbox);
 loadInSandbox('data/practice_jiangong.js', sandbox);
 loadInSandbox('data/practice_caikuai.js', sandbox);
 loadInSandbox('data/practice_yaohu.js', sandbox);
+loadInSandbox('data/practice_manifest.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
+loadInSandbox('js/guard.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
 loadInSandbox('js/arena.js', sandbox);
@@ -204,6 +206,17 @@ assert.ok(yhCards.length >= 145, `药师护理考点应 >= 145 条，当前 ${yh
   assert.ok(yhCards.some((c) => c.grade === mod), `药师护理缺少模块: ${mod}`);
 });
 
+// 校验按需懒加载目录索引完整性
+const manifest = sandbox.MEMORY_PRACTICE_MANIFEST;
+assert.strictEqual(manifest.length, 20, `懒加载目录应有 20 个学科，当前 ${manifest.length}`);
+manifest.forEach((m) => {
+  assert.ok(Array.isArray(m.files) && m.files.length > 0, `学科缺少文件列表: ${m.subject}`);
+  m.files.forEach((f) => {
+    assert.ok(fs.existsSync(path.join(ROOT, f)), `懒加载文件不存在: ${f}`);
+  });
+});
+assert.strictEqual(sandbox.MemoryPracticeLoader.getTotalCount(), pData.length, '懒加载目录总数应与全库净条数完全一致');
+
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
 assert.strictEqual(s1.level, 1, '首次答对升级为 Lv.1');
 const s2 = sandbox.MemorySRS.evaluate(s1, false, 2000);
@@ -218,9 +231,12 @@ assert.strictEqual(store.getLast7Days().length, 7, '近7天活跃数组必须为
 assert.ok(store.getStreakDays() >= 1, '记录活动后连续天数应 >= 1');
 const redeemRes = store.redeemCode('VIP2026');
 assert.strictEqual(redeemRes.ok, true, '测试兑换码 VIP2026 应核销成功');
+store.toggleFocusSubject('adult|法考');
+assert.ok(store.getFocusSubjects().includes('adult|法考'), '主攻学科勾选应持久化');
 const backupJson = store.exportBackup();
 const restoreRes = store.importBackup(backupJson);
 assert.strictEqual(restoreRes.ok, true, '备份往返恢复应成功');
+store.saveFocusSubjects([]);
 
 // 5. 校验 SW 为网络优先且含 ignoreSearch 兜底
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -332,7 +348,9 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_jiangong.js', navBox);
   loadInSandbox('data/practice_caikuai.js', navBox);
   loadInSandbox('data/practice_yaohu.js', navBox);
+  loadInSandbox('data/practice_manifest.js', navBox);
   loadInSandbox('data/practice.js', navBox);
+  loadInSandbox('js/guard.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
   loadInSandbox('js/arena.js', navBox);

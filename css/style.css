@@ -3017,3 +3017,148 @@ html, body {
   font-weight: 600;
   font-size: 13px;
 }
+
+/* ==================== V60 体验优化：发音按钮、数字编码拆解、宫殿快挂与备份提醒 ==================== */
+.study-en-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.en-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(59, 102, 245, 0.28);
+  background: var(--primary-soft, rgba(59, 102, 245, 0.1));
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.en-speak-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.en-speak-btn:active {
+  transform: scale(0.96);
+}
+
+.study-tools-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.study-num-panel {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: var(--card-border);
+}
+
+.study-num-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sec);
+  margin-bottom: 8px;
+}
+
+.study-num-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.study-num-row:last-child {
+  margin-bottom: 0;
+}
+
+.study-num-raw {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-soft, rgba(59, 102, 245, 0.12));
+  padding: 2px 7px;
+  border-radius: 6px;
+  min-width: 38px;
+  text-align: center;
+}
+
+.study-num-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.study-num-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 8px;
+  background: var(--card);
+  border: var(--card-border);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.study-num-chip img {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.quick-loci-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.quick-locus-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: var(--card-border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.quick-locus-btn.has-note {
+  border-color: rgba(59, 102, 245, 0.4);
+  background: var(--primary-soft, rgba(59, 102, 245, 0.08));
+}
+
+.quick-locus-idx {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.quick-locus-sub {
+  font-size: 11px;
+  color: var(--text-sec);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backup-remind-card {
+  border-left: 3px solid var(--primary);
+}

@@ -143,8 +143,8 @@ window.MEMORY_CODES_DATA = (function () {
       enName: 'Random Numbers',
       stdTime: '记忆 60 分钟',
       masterTarget: '1 小时 1000+ 位',
-      desc: '世界记忆大师核心达标项，考验大容量记忆宫殿与耐力。',
-      enabled: false
+      desc: '世界记忆大师核心达标项，考验大容量记忆宫殿与长时专注耐力。',
+      enabled: true
     },
     {
       key: 'marathon_cards',
@@ -152,8 +152,8 @@ window.MEMORY_CODES_DATA = (function () {
       enName: 'Random Cards',
       stdTime: '记忆 60 分钟',
       masterTarget: '1 小时 10 副牌',
-      desc: '多副扑克连续记忆，检验长宫殿路线与编码稳定性。',
-      enabled: false
+      desc: '多副扑克连续记忆，检验长宫殿路线与 52 编码切换稳定性。',
+      enabled: true
     },
     {
       key: 'binary_digits',
@@ -161,8 +161,8 @@ window.MEMORY_CODES_DATA = (function () {
       enName: 'Binary Digits',
       stdTime: '记忆 30 分钟',
       masterTarget: '30 分钟 1000+ 位',
-      desc: '由 0 和 1 组成的二进制串，通过 3 位/6 位编码转化记忆。',
-      enabled: false
+      desc: '由 0 和 1 组成的二进制串，通过 3 位/6 位编码直接映射 00–77 图词。',
+      enabled: true
     },
     {
       key: 'abstract_images',
@@ -170,8 +170,8 @@ window.MEMORY_CODES_DATA = (function () {
       enName: 'Abstract Images',
       stdTime: '记忆 15 分钟',
       masterTarget: '15 分钟 200+ 图',
-      desc: '每行 5 个抽象图形记顺序，训练图形快速抓特征能力。',
-      enabled: false
+      desc: '每行 5 个抽象图形记顺序，回忆时打乱重排标序号，训练抓特征能力。',
+      enabled: true
     },
     {
       key: 'names_faces',
@@ -179,8 +179,8 @@ window.MEMORY_CODES_DATA = (function () {
       enName: 'Names & Faces',
       stdTime: '记忆 15 分钟',
       masterTarget: '15 分钟 60+ 人',
-      desc: '记陌生人面孔特征与姓名，职场与社交实用度极高。',
-      enabled: false
+      desc: '记陌生人面孔特征与姓名，回忆时打乱头像填姓名，社交实用度极高。',
+      enabled: true
     },
     {
       key: 'historic_dates',
@@ -188,8 +188,8 @@ window.MEMORY_CODES_DATA = (function () {
       enName: 'Historic/Future Dates',
       stdTime: '记忆 5 分钟',
       masterTarget: '5 分钟 50+ 条',
-      desc: '年份与事件精准配对，与中学历史年代背诵完全同源。',
-      enabled: false
+      desc: '四位年份与虚拟事件精准配对，与中学历史年代背诵完全同源。',
+      enabled: true
     }
   ];
 

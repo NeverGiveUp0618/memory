@@ -3,6 +3,7 @@ window.MemoryApp = (function () {
   const Store = window.MemoryStore;
   const SRS = window.MemorySRS;
   const Codes = window.MEMORY_CODES_DATA;
+  const Arena = window.MemoryArena;
   const CoursesData = window.MEMORY_COURSES_DATA;
   const PracticeData = window.MEMORY_PRACTICE_DATA;
 
@@ -153,25 +154,7 @@ window.MemoryApp = (function () {
         };
       }
     } else if (top && top.viewName === 'arenaTrain' && ctx.arenaEventKey && (!ui.arena || ui.arena.eventKey !== ctx.arenaEventKey)) {
-      const defaultSizes = { speed_numbers: 20, speed_cards: 6, random_words: 8, spoken_numbers: 10 };
-      ui.arena = {
-        eventKey: ctx.arenaEventKey,
-        phase: 'setup',
-        targetSize: defaultSizes[ctx.arenaEventKey] || 10,
-        showHint: true,
-        elapsedSec: 0,
-        targetDigits: '',
-        targetCards: [],
-        targetWords: [],
-        recallText: '',
-        recallWords: [],
-        recallCards: [],
-        activeSuit: 'S',
-        spokenIndex: 0,
-        spokenFinished: false,
-        score: 0,
-        diffRows: []
-      };
+      ui.arena = Arena.createArenaState(ctx.arenaEventKey);
     }
 
     render();
@@ -1155,453 +1138,182 @@ window.MemoryApp = (function () {
     render();
   }
 
-  /* ==================== 2. 竞技模块（商业 App 彩色图标卡） ==================== */
+  /* ==================== 2. 竞技模块（WMC 全 10 项 + 基本功速训） ==================== */
   function renderArenaHome() {
-    const progress = Store.getProgress();
-    const bestMap = {};
-    (progress.arenaRecords || []).forEach((r) => {
-      const prev = bestMap[r.eventKey];
-      if (!prev || r.score > prev.score || (r.score === prev.score && r.durationSec < prev.durationSec)) {
-        bestMap[r.eventKey] = r;
-      }
-    });
-
-    const coreMeta = {
-      speed_numbers: { glow: 'glow-blue', art: ART.bolt, short: '5分钟数字速记' },
-      speed_cards: { glow: 'glow-pink', art: ART.cards, short: '扑克花色顺序' },
-      random_words: { glow: 'glow-teal', art: ART.book, short: '随机词汇串联' },
-      spoken_numbers: { glow: 'glow-amber', art: ART.audio, short: '1秒/个听觉记忆' }
-    };
-
-    const enabled = Codes.WMC_EVENTS.filter((e) => e.enabled);
-    const upcoming = Codes.WMC_EVENTS.filter((e) => !e.enabled);
-
-    return `
-      <div class="card row" style="padding:14px 16px;margin-bottom:14px">
-        <div>
-          <div style="font-size:15px;font-weight:700">竞技记忆练内功</div>
-          <div class="muted">对标世界脑力锦标赛，拉高脑力上限 · 日常背书考证请进「实战」</div>
-        </div>
-        <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="MemoryApp.switchTab('practice')">去实战</button>
-      </div>
-
-      <div class="group-label">个人记忆工具</div>
-      <div class="app-grid app-grid-2-desk">
-        <div class="app-card glow-indigo" onclick="MemoryApp.openCodes()">
-          <div class="app-card-text">
-            <div class="app-card-title">编码库</div>
-            <div class="app-card-sub">00–99 数字 · 52 扑克</div>
-          </div>
-          <div class="app-card-art">${ART.palace}</div>
-        </div>
-        <div class="app-card glow-green" onclick="MemoryApp.openPalace()">
-          <div class="app-card-text">
-            <div class="app-card-title">记忆宫殿</div>
-            <div class="app-card-sub">自定义地点桩路线</div>
-          </div>
-          <div class="app-card-art">${ART.grad}</div>
-        </div>
-      </div>
-
-      <div class="group-label">核心竞技（V1 开放 4 项）</div>
-      <div class="app-grid">
-        ${enabled
-          .map((e) => {
-            const m = coreMeta[e.key] || { glow: 'glow-blue', art: ART.bolt, short: '' };
-            const best = bestMap[e.key];
-            const sub = best ? `最佳 ${best.score}/${best.total} · ${best.durationSec}秒` : m.short;
-            return `
-              <div class="app-card ${m.glow}" onclick="MemoryApp.startArena('${e.key}')">
-                <div class="app-card-text">
-                  <div class="app-card-title">${esc(e.name)}</div>
-                  <div class="app-card-sub">${esc(sub)}</div>
-                </div>
-                <div class="app-card-art">${m.art}</div>
-              </div>
-            `;
-          })
-          .join('')}
-      </div>
-
-      <div class="group-label">进阶赛项（V2 陆续开放）</div>
-      <div class="tile-grid-3">
-        ${upcoming
-          .map(
-            (e) => `
-            <div class="tile tile-compact tile-muted">
-              <div class="tile-title" style="font-size:13.5px">${esc(e.name)}</div>
-              <div class="tile-sub" style="margin-top:0">即将开放</div>
-            </div>
-          `
-          )
-          .join('')}
-      </div>
-    `;
+    return Arena.renderArenaHome({ Store, ART, esc });
   }
 
   function startArena(eventKey) {
-    const defaultSizes = {
-      speed_numbers: 20,
-      speed_cards: 6,
-      random_words: 8,
-      spoken_numbers: 10
-    };
-    ui.arena = {
-      eventKey,
-      phase: 'setup',
-      targetSize: defaultSizes[eventKey] || 10,
-      showHint: true,
-      elapsedSec: 0,
-      targetDigits: '',
-      targetCards: [],
-      targetWords: [],
-      recallText: '',
-      recallWords: [],
-      recallCards: [],
-      activeSuit: 'S',
-      spokenIndex: 0,
-      spokenFinished: false,
-      score: 0,
-      diffRows: []
-    };
+    clearTimers();
+    ui.arena = Arena.createArenaState(eventKey);
     pushView('arenaTrain');
   }
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function speakDigit(d) {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(String(d));
-        u.lang = 'zh-CN';
-        u.rate = 1.1;
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
-  }
-
   function renderArenaTrain() {
-    const a = ui.arena;
-    if (!a) return '';
-    const meta = Codes.WMC_EVENTS.find((e) => e.key === a.eventKey) || Codes.WMC_EVENTS[0];
-    const tools = Store.getTools();
-    const phaseMap = { setup: '准备中', memorize: '记忆阶段', recall: '回忆阶段', result: '客观结算' };
-
-    let body = '';
-    if (a.phase === 'setup') {
-      const sizes =
-        a.eventKey === 'speed_cards'
-          ? [6, 12, 26, 52]
-          : a.eventKey === 'random_words'
-          ? [8, 12, 20]
-          : a.eventKey === 'spoken_numbers'
-          ? [10, 20, 30]
-          : [10, 20, 40];
-      const unit = a.eventKey === 'speed_cards' ? '张' : a.eventKey === 'random_words' ? '词' : '位';
-      const hintToggle =
-        a.eventKey === 'speed_numbers' || a.eventKey === 'speed_cards'
-          ? `<label class="row" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);cursor:pointer">
-               <span>记忆阶段显示我的编码提示（新手辅助）</span>
-               <input type="checkbox" ${a.showHint ? 'checked' : ''} onchange="MemoryApp.toggleArenaHint(this.checked)" />
-             </label>`
-          : '';
-      body = `
-        <div class="card">
-          <div style="font-weight:600;margin-bottom:10px">选择本轮题量</div>
-          <div class="chip-row">
-            ${sizes
-              .map(
-                (n) =>
-                  `<button class="chip ${a.targetSize === n ? 'active' : ''}" onclick="MemoryApp.setArenaSize(${n})">${n} ${unit}</button>`
-              )
-              .join('')}
-          </div>
-          ${hintToggle}
-          <button class="btn btn-primary" style="margin-top:18px" onclick="MemoryApp.beginMemorize()">开始记忆计时</button>
-        </div>
-      `;
-    } else if (a.phase === 'memorize') {
-      let content = '';
-      if (a.eventKey === 'speed_numbers') {
-        const pairs = [];
-        for (let i = 0; i < a.targetDigits.length; i += 2) pairs.push(a.targetDigits.slice(i, i + 2));
-        content = `<div class="pair-grid">${pairs
-          .map((p) => {
-            const pk = p.padStart(2, '0');
-            const code = Codes.DEFAULT_NUMBER_CODES[pk];
-            return `<div class="pair-cell"><div class="pair-num">${p}</div>${
-              a.showHint && code
-                ? `<img class="pair-thumb" src="./img/num/${pk}.webp?v=38" alt="${esc(code.word)}" loading="lazy" onclick="MemoryApp.openCodeZoom('number', '${pk}')" style="cursor:pointer" /><div class="pair-hint">${esc(code.word)}</div>`
-                : ''
-            }</div>`;
-          })
-          .join('')}</div>`;
-      } else if (a.eventKey === 'speed_cards') {
-        content = `<div class="poker-grid">${a.targetCards
-          .map((c, idx) => {
-            const code = Codes.DEFAULT_CARD_CODES[c.key];
-            return `<div class="poker-tile"><div class="muted" style="font-size:11px">#${idx + 1}</div><img class="arena-poker-img" src="./img/poker/${c.key}.webp?v=38" alt="${c.symbol}${c.rank}" loading="lazy" />${
-              a.showHint && code
-                ? `<div class="pair-hint" style="cursor:pointer" onclick="MemoryApp.openCodeZoom('card', '${c.key}')">${code.numCode} ${esc(code.word)}</div>`
-                : ''
-            }</div>`;
-          })
-          .join('')}</div>`;
-      } else if (a.eventKey === 'random_words') {
-        content = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${a.targetWords
-          .map(
-            (w, idx) =>
-              `<div style="background:#F8FAFC;padding:9px 12px;border-radius:8px"><strong>${idx + 1}.</strong> ${esc(w)}</div>`
-          )
-          .join('')}</div>`;
-      } else if (a.eventKey === 'spoken_numbers') {
-        const digit = a.spokenFinished ? '—' : a.targetDigits[a.spokenIndex];
-        content = `
-          <div style="text-align:center;padding:24px 10px">
-            <div class="muted">${a.spokenFinished ? '播报完成，请进入回忆阶段' : `按 1 秒/个播报中（第 ${a.spokenIndex + 1} / ${a.targetSize} 位）`}</div>
-            <div style="font-size:64px;font-weight:800;color:var(--primary);margin:14px 0">${digit}</div>
-          </div>
-        `;
-      }
-      body = `
-        <div class="card">
-          <div class="row" style="margin-bottom:14px">
-            <strong style="color:var(--primary)" id="arena-timer">已用时：${a.elapsedSec} 秒</strong>
-            <span class="muted">记完后点下方进入回忆</span>
-          </div>
-          ${content}
-          <button class="btn btn-accent" style="margin-top:20px" onclick="MemoryApp.enterRecall()">记忆完成，进入回忆检验</button>
-        </div>
-      `;
-    } else if (a.phase === 'recall') {
-      let inputHtml = '';
-      if (a.eventKey === 'speed_numbers' || a.eventKey === 'spoken_numbers') {
-        inputHtml = `<textarea id="recall-digits" class="textarea" placeholder="请按顺序输入记住的数字，空格会自动忽略">${esc(a.recallText)}</textarea>`;
-      } else if (a.eventKey === 'random_words') {
-        inputHtml = a.targetWords
-          .map(
-            (_, idx) =>
-              `<div class="row" style="margin-bottom:8px"><strong style="width:28px">${idx + 1}.</strong><input class="input" data-widx="${idx}" value="${esc(a.recallWords[idx] || '')}" placeholder="输入第 ${idx + 1} 个词" /></div>`
-          )
-          .join('');
-      } else if (a.eventKey === 'speed_cards') {
-        const suits = [
-          { code: 'S', label: '♠ 黑桃' },
-          { code: 'H', label: '♥ 红桃' },
-          { code: 'C', label: '♣ 梅花' },
-          { code: 'D', label: '♦ 方块' }
-        ];
-        const selected = a.recallCards
-          .map(
-            (c, idx) =>
-              `<span class="tag ${c.isRed ? 'red' : ''}" style="cursor:pointer;background:#fff;border:1px solid #CBD5E1;margin-bottom:6px" onclick="MemoryApp.removeCard(${idx})">${idx + 1}.${c.symbol}${c.rank} ×</span>`
-          )
-          .join('');
-        const suitChips = suits
-          .map(
-            (s) =>
-              `<button class="chip ${a.activeSuit === s.code ? 'active' : ''}" onclick="MemoryApp.setSuit('${s.code}')">${s.label}</button>`
-          )
-          .join('');
-        const pickedKeys = new Set(a.recallCards.map((c) => c.key));
-        const deckBtns = Codes.POKER_DECK.filter((c) => c.suit === a.activeSuit)
-          .map(
-            (c) =>
-              `<button class="pick-btn ${c.isRed ? 'red' : ''} ${pickedKeys.has(c.key) ? 'picked' : ''}" onclick="MemoryApp.pickCard('${c.key}')">${c.symbol}${c.rank}</button>`
-          )
-          .join('');
-        inputHtml = `
-          <div class="muted" style="margin-bottom:8px">已选 ${a.recallCards.length} / ${a.targetCards.length} 张（点击已选牌可撤销）</div>
-          <div style="min-height:42px;padding:10px;background:#F8FAFC;border-radius:10px;margin-bottom:12px">${selected || '<span class="muted">请从下方按顺序点选</span>'}</div>
-          <div class="chip-row">${suitChips}</div>
-          <div class="poker-grid">${deckBtns}</div>
-        `;
-      }
-      body = `
-        <div class="card">
-          <div style="font-weight:600;margin-bottom:12px">请按顺序还原（不可回看原题）</div>
-          ${inputHtml}
-          <button class="btn btn-primary" style="margin-top:18px" onclick="MemoryApp.submitRecall()">提交客观评分</button>
-        </div>
-      `;
-    } else if (a.phase === 'result') {
-      const pct = Math.round((a.score / a.targetSize) * 100);
-      const rowsHtml = a.diffRows
-        .map(
-          (r, idx) =>
-            `<div class="diff-item ${r.ok ? 'diff-ok' : 'diff-bad'}"><span>#${idx + 1} 答案：${esc(r.expected)}</span><span>你的填写：${esc(r.actual || '（空）')}</span></div>`
-        )
-        .join('');
-      body = `
-        <div class="card">
-          <div style="text-align:center;font-size:36px;font-weight:800;color:var(--primary)">${a.score} / ${a.targetSize}</div>
-          <div class="muted" style="text-align:center;margin-bottom:16px">正确率 ${pct}% · 记忆用时 ${a.elapsedSec} 秒</div>
-          <div style="max-height:260px;overflow-y:auto;margin-bottom:16px">${rowsHtml}</div>
-          <div class="row">
-            <button class="btn btn-outline" onclick="MemoryApp.resetArena()">再来一轮</button>
-            <button class="btn btn-primary" onclick="MemoryApp.goBack()">返回大厅</button>
-          </div>
-        </div>
-      `;
-    }
-
-    return `
-      <div class="card">
-        <div class="row">
-          <strong style="font-size:16px">${esc(meta.name)}</strong>
-          <span class="tag tag-gold">${phaseMap[a.phase]}</span>
-        </div>
-        <div class="muted" style="margin-top:6px">${esc(meta.desc)}</div>
-      </div>
-      ${body}
-    `;
+    return Arena.renderArenaTrain(ui.arena, { esc });
   }
 
   function setArenaSize(n) {
+    if (!ui.arena) return;
     ui.arena.targetSize = n;
     render();
   }
 
+  function setArenaOpt(key, val) {
+    if (!ui.arena) return;
+    ui.arena[key] = val;
+    render();
+  }
+
   function toggleArenaHint(val) {
+    if (!ui.arena) return;
     ui.arena.showHint = Boolean(val);
+    render();
   }
 
   function beginMemorize() {
     clearTimers();
-    const a = ui.arena;
-    a.elapsedSec = 0;
-    a.phase = 'memorize';
-
-    if (a.eventKey === 'speed_numbers' || a.eventKey === 'spoken_numbers') {
-      let s = '';
-      for (let i = 0; i < a.targetSize; i++) s += String(Math.floor(Math.random() * 10));
-      a.targetDigits = s;
-    } else if (a.eventKey === 'speed_cards') {
-      a.targetCards = shuffle(Codes.POKER_DECK).slice(0, a.targetSize);
-    } else if (a.eventKey === 'random_words') {
-      a.targetWords = shuffle(Codes.RANDOM_WORD_POOL).slice(0, a.targetSize);
-    }
-
-    timers.mem = setInterval(() => {
-      a.elapsedSec += 1;
-      const el = document.getElementById('arena-timer');
-      if (el) el.textContent = `已用时：${a.elapsedSec} 秒`;
-    }, 1000);
-
-    if (a.eventKey === 'spoken_numbers') {
-      a.spokenIndex = 0;
-      a.spokenFinished = false;
-      speakDigit(a.targetDigits[0]);
-      timers.spoken = setInterval(() => {
-        if (a.spokenIndex + 1 >= a.targetDigits.length) {
-          a.spokenFinished = true;
-          clearInterval(timers.spoken);
-          timers.spoken = null;
-          render();
-          return;
-        }
-        a.spokenIndex += 1;
-        speakDigit(a.targetDigits[a.spokenIndex]);
-        render();
-      }, 1000);
-    }
-
-    render();
+    if (!ui.arena) return;
+    Arena.beginMemorize(ui.arena, timers, render);
   }
 
   function enterRecall() {
     clearTimers();
+    if (!ui.arena) return;
+    Arena.enterRecall(ui.arena, render);
+  }
+
+  function toggleArenaRowDone(rowIdx) {
+    if (!ui.arena) return;
+    ui.arena.doneRows[rowIdx] = !ui.arena.doneRows[rowIdx];
+    render();
+  }
+
+  function setArenaPage(pageIdx) {
+    if (!ui.arena) return;
+    ui.arena.pageIdx = Math.max(0, pageIdx);
+    render();
+  }
+
+  function setArenaDeck(deckIdx) {
+    if (!ui.arena) return;
+    ui.arena.activeDeckIdx = Math.max(0, deckIdx);
+    ui.arena.cardCursor = 0;
+    render();
+  }
+
+  function flipArenaCard(delta) {
     const a = ui.arena;
-    a.phase = 'recall';
-    a.recallText = '';
-    a.recallCards = [];
-    a.recallWords = new Array(a.targetWords.length).fill('');
+    if (!a) return;
+    const cards = a.eventKey === 'marathon_cards' ? a.targetDecks[a.activeDeckIdx] || [] : a.targetCards;
+    if (!cards.length) return;
+    const step = a.cardStep || 1;
+    let next = (a.cardCursor || 0) + delta * step;
+    if (next >= cards.length) next = 0;
+    if (next < 0) next = 0;
+    a.cardCursor = next;
     render();
   }
 
   function setSuit(code) {
+    if (!ui.arena) return;
     ui.arena.activeSuit = code;
     render();
   }
 
   function pickCard(key) {
     const a = ui.arena;
-    if (a.recallCards.length >= a.targetCards.length) return;
-    if (a.recallCards.some((c) => c.key === key)) return;
+    if (!a) return;
+    const isMarathon = a.eventKey === 'marathon_cards';
+    const list = isMarathon ? (a.recallDecks[a.activeDeckIdx] || (a.recallDecks[a.activeDeckIdx] = [])) : a.recallCards;
+    const limit = isMarathon ? 52 : a.targetCards.length;
+    if (list.length >= limit) return;
+    if (list.some((c) => c.key === key)) return;
     const card = Codes.POKER_DECK.find((c) => c.key === key);
     if (card) {
-      a.recallCards.push(card);
+      list.push(card);
       render();
     }
   }
 
   function removeCard(idx) {
-    ui.arena.recallCards.splice(idx, 1);
+    const a = ui.arena;
+    if (!a) return;
+    const list = a.eventKey === 'marathon_cards' ? a.recallDecks[a.activeDeckIdx] || [] : a.recallCards;
+    list.splice(idx, 1);
     render();
+  }
+
+  function arenaBinInput(bit) {
+    const a = ui.arena;
+    if (!a || a.phase !== 'recall' || a.eventKey !== 'binary_digits') return;
+    const clean = (a.recallText || '').replace(/[^01]/g, '');
+    if (clean.length >= a.targetBinary.length) return;
+    a.recallText = clean + String(bit);
+    render();
+  }
+
+  function arenaBinBackspace() {
+    const a = ui.arena;
+    if (!a || a.phase !== 'recall' || a.eventKey !== 'binary_digits') return;
+    a.recallText = (a.recallText || '').slice(0, -1);
+    render();
+  }
+
+  function arenaBinClear() {
+    const a = ui.arena;
+    if (!a || a.phase !== 'recall' || a.eventKey !== 'binary_digits') return;
+    a.recallText = '';
+    render();
+  }
+
+  function pickAbstractOrder(rowIdx, itemId) {
+    const a = ui.arena;
+    if (!a || a.phase !== 'recall' || a.eventKey !== 'abstract_images') return;
+    const row = a.recallAbstractRows.find((r) => r.rowIdx === rowIdx);
+    if (!row) return;
+    if (row.picks[itemId]) {
+      delete row.picks[itemId];
+    } else {
+      const used = new Set(Object.values(row.picks));
+      for (let n = 1; n <= 5; n++) {
+        if (!used.has(n)) {
+          row.picks[itemId] = n;
+          break;
+        }
+      }
+    }
+    render();
+  }
+
+  function answerArenaDrill(optText) {
+    if (!ui.arena) return;
+    Arena.answerDrill(ui.arena, optText, Store, clearTimers, render);
   }
 
   function submitRecall() {
-    const a = ui.arena;
-    const rows = [];
-    let score = 0;
-
-    if (a.eventKey === 'speed_numbers' || a.eventKey === 'spoken_numbers') {
-      const box = document.getElementById('recall-digits');
-      const clean = (box ? box.value : '').replace(/\s+/g, '');
-      for (let i = 0; i < a.targetDigits.length; i++) {
-        const exp = a.targetDigits[i];
-        const act = clean[i] || '';
-        const ok = exp === act;
-        if (ok) score += 1;
-        rows.push({ expected: exp, actual: act, ok });
-      }
-    } else if (a.eventKey === 'random_words') {
-      const inputs = document.querySelectorAll('[data-widx]');
-      inputs.forEach((inp) => {
-        a.recallWords[Number(inp.dataset.widx)] = inp.value;
-      });
-      for (let i = 0; i < a.targetWords.length; i++) {
-        const exp = a.targetWords[i];
-        const act = String(a.recallWords[i] || '').trim();
-        const ok = exp === act;
-        if (ok) score += 1;
-        rows.push({ expected: exp, actual: act, ok });
-      }
-    } else if (a.eventKey === 'speed_cards') {
-      for (let i = 0; i < a.targetCards.length; i++) {
-        const expC = a.targetCards[i];
-        const actC = a.recallCards[i];
-        const exp = `${expC.symbol}${expC.rank}`;
-        const act = actC ? `${actC.symbol}${actC.rank}` : '';
-        const ok = Boolean(actC && actC.key === expC.key);
-        if (ok) score += 1;
-        rows.push({ expected: exp, actual: act, ok });
-      }
-    }
-
-    a.score = score;
-    a.diffRows = rows;
-    a.phase = 'result';
-    Store.recordArena({
-      eventKey: a.eventKey,
-      score,
-      total: a.targetSize,
-      durationSec: a.elapsedSec
-    });
-    render();
+    if (!ui.arena) return;
+    Arena.submitRecall(ui.arena, Store, render);
   }
 
   function resetArena() {
+    clearTimers();
+    if (!ui.arena) return;
     ui.arena.phase = 'setup';
     render();
+  }
+
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('keydown', function (ev) {
+      if (!ui.arena || ui.arena.phase !== 'recall' || ui.arena.eventKey !== 'binary_digits') return;
+      if (ev.key === '0' || ev.key === '1') {
+        ev.preventDefault();
+        arenaBinInput(ev.key);
+      } else if (ev.key === 'Backspace') {
+        ev.preventDefault();
+        arenaBinBackspace();
+      }
+    });
   }
 
   /* ==================== 编码库与记忆宫殿 ==================== */
@@ -2961,12 +2673,22 @@ window.MemoryApp = (function () {
     markLessonDone,
     startArena,
     setArenaSize,
+    setArenaOpt,
     toggleArenaHint,
+    toggleArenaRowDone,
+    setArenaPage,
+    setArenaDeck,
+    flipArenaCard,
     beginMemorize,
     enterRecall,
     setSuit,
     pickCard,
     removeCard,
+    arenaBinInput,
+    arenaBinBackspace,
+    arenaBinClear,
+    pickAbstractOrder,
+    answerArenaDrill,
     submitRecall,
     resetArena,
     openCodes,

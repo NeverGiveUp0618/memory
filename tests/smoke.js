@@ -29,11 +29,13 @@ const sandbox = vm.createContext({
 sandbox.window = sandbox;
 
 loadInSandbox('data/codes.js', sandbox);
+loadInSandbox('data/arena_data.js', sandbox);
 loadInSandbox('data/palace_all.js', sandbox);
 loadInSandbox('data/courses.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
+loadInSandbox('js/arena.js', sandbox);
 
 // 1. 校验 00-99、52 扑克与 WMC 10 项完整性
 const codes = sandbox.MEMORY_CODES_DATA;
@@ -80,7 +82,13 @@ assert.strictEqual(totalPalaceLoci, 1000, '千桩记忆大楼总桩数必须满 
 assert.strictEqual(codes.POKER_DECK.length, 52, '扑克牌必须满 52 张');
 assert.strictEqual(Object.keys(codes.DEFAULT_CARD_CODES).length, 52, '扑克编码必须满 52 条');
 assert.strictEqual(codes.WMC_EVENTS.length, 10, 'WMC 竞技项目必须满 10 项');
-assert.strictEqual(codes.WMC_EVENTS.filter((e) => e.enabled).length, 4, 'V1 应开放 4 项竞技');
+assert.strictEqual(codes.WMC_EVENTS.filter((e) => e.enabled).length, 10, 'WMC 全部 10 项应已开放');
+const arenaData = sandbox.MEMORY_ARENA_DATA;
+assert.ok(arenaData.RANDOM_WORDS_300.length >= 300, '随机词库应满 300 词');
+assert.ok(arenaData.HISTORIC_DATES_120.length >= 120, '虚拟历史事件应满 120 条');
+assert.ok(arenaData.NAMES_100.length >= 100, '人名库应满 100 组');
+assert.ok(arenaData.generateAbstractSvg(42).includes('<svg'), '抽象图形 SVG 生成应正常');
+assert.ok(arenaData.generateFaceSvg(42).includes('<svg'), '人物头像 SVG 生成应正常');
 
 // 2. 校验人生轨迹课程结构与随堂测验
 const cData = sandbox.MEMORY_COURSES_DATA;
@@ -186,10 +194,12 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   navBox.window = navBox;
 
   loadInSandbox('data/codes.js', navBox);
+  loadInSandbox('data/arena_data.js', navBox);
   loadInSandbox('data/courses.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
+  loadInSandbox('js/arena.js', navBox);
   loadInSandbox('js/app.js', navBox);
 
   // 触发初始 DOMContentLoaded
@@ -248,13 +258,37 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.goBack();
   assert.strictEqual(title(), '记忆法课程');
 
-  // 路径 5: 竞技 -> 快速数字 / 记忆宫殿 -> 返回竞技
+  // 路径 5: 竞技 -> 全 10 项 WMC + 3 项基本功速训端到端跑通 + 记忆宫殿返回
   App.switchTab('arena');
   assert.strictEqual(title(), '竞技记忆');
-  App.startArena('speed_numbers');
-  assert.strictEqual(title(), '竞技训练场');
-  App.goBack();
-  assert.strictEqual(title(), '竞技记忆');
+  const allWmcKeys = codes.WMC_EVENTS.map((e) => e.key);
+  allWmcKeys.forEach((k) => {
+    App.startArena(k);
+    assert.strictEqual(title(), '竞技训练场');
+    App.beginMemorize();
+    assert.ok(domNodes['main-view'].innerHTML.includes('记忆完成，进入回忆检验'), `${k} 记忆阶段渲染异常`);
+    App.enterRecall();
+    assert.ok(domNodes['main-view'].innerHTML.includes('提交客观评分'), `${k} 回忆阶段渲染异常`);
+    if (k === 'binary_digits') {
+      App.arenaBinInput('1');
+      App.arenaBinInput('0');
+      App.arenaBinBackspace();
+    }
+    App.submitRecall();
+    assert.ok(domNodes['main-view'].innerHTML.includes('再来一轮'), `${k} 客观结算渲染异常`);
+    App.goBack();
+    assert.strictEqual(title(), '竞技记忆');
+  });
+  ['drill_num', 'drill_card', 'drill_bin'].forEach((dk) => {
+    App.startArena(dk);
+    App.setArenaSize(1);
+    App.beginMemorize();
+    assert.ok(domNodes['main-view'].innerHTML.includes('闪电速训'), `${dk} 速训阶段渲染异常`);
+    App.answerArenaDrill('任意选项');
+    assert.ok(domNodes['main-view'].innerHTML.includes('平均反应速度'), `${dk} 速训结算渲染异常`);
+    App.goBack();
+    assert.strictEqual(title(), '竞技记忆');
+  });
   App.openPalace();
   assert.strictEqual(title(), '我的记忆宫殿');
   App.goBack();
@@ -272,4 +306,4 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   assert.strictEqual(title(), '实战背诵');
 })();
 
-console.log('ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10), courses, practice, SRS, backup, SW, navBack(6 routes)');
+console.log('ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10/10+3drills), courses, practice, SRS, backup, SW, navBack(6 routes)');

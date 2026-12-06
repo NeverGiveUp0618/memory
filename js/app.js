@@ -2416,7 +2416,7 @@ window.MemoryApp = (function () {
     const filtered = phaseCards.filter((c) => {
       if (ui.practiceGrade !== '全部' && (c.grade || '其他') !== ui.practiceGrade) return false;
       if (kw) {
-        const hay = `${c.front || ''} ${c.detail || ''} ${c.term || ''} ${c.mnemonic || ''}`.toLowerCase();
+        const hay = `${c.front || ''} ${c.detail || ''} ${c.term || ''}`.toLowerCase();
         if (!hay.includes(kw)) return false;
       }
       return true;
@@ -2455,15 +2455,14 @@ window.MemoryApp = (function () {
               ? `<div class="prac-group-body">${items
                   .map((c) => {
                     const st = srsMap[c.id];
-                    const srsText = st ? `Lv.${st.level} · ${SRS.formatNext(st.nextReviewAt)}` : '新知识点';
+                    const srsText = st ? `Lv.${st.level} · ${SRS.formatNext(st.nextReviewAt)}` : '待学';
                     return `
                       <div class="prac-item" onclick="MemoryApp.openPracticeCard('${c.id}')">
-                        <div class="row" style="margin-bottom:4px">
-                          <span class="tag tag-gold" style="margin:0">${esc(c.methodType)}</span>
-                          <span style="font-size:11.5px;color:var(--teal);font-weight:600">${srsText}</span>
+                        <div class="prac-item-head">
+                          <div class="prac-item-title">${esc(c.front)}</div>
+                          <span class="prac-item-srs ${st ? 'learned' : ''}">${srsText}</span>
                         </div>
-                        <div style="font-size:15px;font-weight:700;margin-bottom:3px">${esc(c.front)}</div>
-                        <div class="muted" style="font-size:12.5px;line-height:1.5">${esc(c.detail)}</div>
+                        <div class="prac-item-preview">${esc(c.detail)}</div>
                       </div>
                     `;
                   })
@@ -2572,6 +2571,52 @@ window.MemoryApp = (function () {
     pushView('practiceStudy');
   }
 
+  function formatStudyDetail(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return '';
+
+    // 1. 先按显式换行或竖线分隔符拆分大段
+    let chunks = text
+      .split(/\n+|\s*[｜|]\s*/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    // 2. 对每个大段做智能分段（①②③编号 / 分号并列 / 长段句号换行）
+    const blocks = [];
+    chunks.forEach((seg) => {
+      if (/[①②③④⑤⑥⑦⑧⑨⑩]/.test(seg)) {
+        const parts = seg
+          .split(/(?=[①②③④⑤⑥⑦⑧⑨⑩])/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        parts.forEach((p) => {
+          blocks.push({ isPoint: /^[①②③④⑤⑥⑦⑧⑨⑩]/.test(p), text: p });
+        });
+      } else if (seg.includes('；') && seg.split('；').filter((x) => x.trim()).length >= 2) {
+        const parts = seg
+          .split('；')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        parts.forEach((p, i) => {
+          const ended = /[。！？.]$/.test(p) ? p : p + (i === parts.length - 1 ? '' : '；');
+          blocks.push({ isPoint: true, text: ended });
+        });
+      } else if (seg.length > 52 && seg.includes('。')) {
+        const sents = seg
+          .split(/(?<=。)/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        sents.forEach((p) => blocks.push({ isPoint: false, text: p }));
+      } else {
+        blocks.push({ isPoint: false, text: seg });
+      }
+    });
+
+    return blocks
+      .map((b) => `<p class="${b.isPoint ? 'study-point' : 'study-para'}">${esc(b.text)}</p>`)
+      .join('');
+  }
+
   function renderPracticeStudy() {
     const s = ui.studyView;
     const card = s && s.cards[s.idx];
@@ -2579,16 +2624,15 @@ window.MemoryApp = (function () {
 
     let body = '';
     if (s.step === 'learn') {
+      const metaLabel = [card.grade, card.term].filter(Boolean).join(' · ');
       body = `
-        <div class="card">
-          <span class="tag tag-gold">${esc(card.methodType)}</span>
-          <div style="font-size:19px;font-weight:700;margin:10px 0">${esc(card.front)}</div>
-          <div style="background:#F8FAFC;padding:12px 14px;border-radius:10px;margin-bottom:14px">${esc(card.detail)}</div>
-          <div class="tip-box">
-            <div style="font-weight:700;margin-bottom:4px">记忆法拆解画面</div>
-            <div>${esc(card.mnemonic)}</div>
+        <div class="card study-card">
+          ${metaLabel ? `<div class="study-meta">${esc(metaLabel)}</div>` : ''}
+          <div class="study-title">${esc(card.front)}</div>
+          <div class="study-body">
+            ${formatStudyDetail(card.detail)}
           </div>
-          <button class="btn btn-primary" style="margin-top:16px" onclick="MemoryApp.goStudyQuiz()">记住了，进入客观检测</button>
+          <button class="btn btn-primary" style="margin-top:18px" onclick="MemoryApp.goStudyQuiz()">记住了，进入客观检测</button>
         </div>
       `;
     } else {
@@ -2613,11 +2657,11 @@ window.MemoryApp = (function () {
 
       const fbHtml = s.answered
         ? `
-          <div style="padding:12px 14px;border-radius:10px;margin-top:14px;background:${s.isRight ? 'var(--ok-soft)' : 'var(--bad-soft)'};color:${s.isRight ? '#166534' : '#991B1B'}">
-            <div style="font-weight:700">${s.isRight ? '答对了，已延长间隔复习周期' : '答错了，已安排短期回炉复习'}</div>
-            <div style="margin-top:4px">正确答案：${esc(card.quiz.answer)}</div>
-            <div style="margin-top:4px">解析：${esc(card.quiz.explanation)}</div>
-            <div style="margin-top:6px;font-weight:600">下次复习：${esc(s.nextLabel)}</div>
+          <div class="study-fb ${s.isRight ? 'ok' : 'bad'}">
+            <div class="study-fb-head">${s.isRight ? '答对了，已延长间隔复习周期' : '答错了，已安排短期回炉复习'}</div>
+            <div class="study-fb-row"><strong>正确答案：</strong>${esc(card.quiz.answer)}</div>
+            <div class="study-fb-row"><strong>解析：</strong>${esc(card.quiz.explanation)}</div>
+            <div class="study-fb-next">下次复习：${esc(s.nextLabel)}</div>
           </div>
           <button class="btn btn-accent" style="margin-top:16px" onclick="MemoryApp.nextStudyCard()">
             ${s.idx + 1 < s.cards.length ? '下一条知识点' : '完成本组并返回'}
@@ -2626,9 +2670,9 @@ window.MemoryApp = (function () {
         : '';
 
       body = `
-        <div class="card">
-          <div class="section-title">客观巩固检测</div>
-          <div style="font-weight:600;margin-bottom:14px">${esc(card.quiz.prompt)}</div>
+        <div class="card study-card">
+          <div class="study-meta">客观巩固检测</div>
+          <div class="study-quiz-prompt">${esc(card.quiz.prompt)}</div>
           ${qInput}
           ${fbHtml}
         </div>

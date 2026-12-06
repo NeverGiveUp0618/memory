@@ -141,7 +141,7 @@ pData.forEach((card) => {
   assert.ok(card.id && !pIdSet.has(card.id), `实战卡 ID 缺失或重复: ${card.id}`);
   pIdSet.add(card.id);
   assert.ok(card.phase && card.grade && card.term, `实战卡学段/年级/学期缺失: ${card.id}`);
-  assert.ok(card.front && card.detail && card.mnemonic && card.quiz && card.quiz.answer, `实战卡不完整: ${card.id}`);
+  assert.ok(card.front && card.detail && card.quiz && card.quiz.answer, `实战卡不完整: ${card.id}`);
   if (card.quiz.type === 'choice') {
     assert.ok(Array.isArray(card.quiz.options) && card.quiz.options.includes(card.quiz.answer), `选择题答案不在选项中: ${card.id}`);
   }
@@ -415,6 +415,8 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.setPracticeGrade('全部');
   App.openPracticeCard('card_k12_cn_01');
   assert.strictEqual(title(), '拆解记忆与检测');
+  assert.ok(domNodes['main-view'].innerHTML.includes('study-body'), '实战学习页应采用分段阅读容器');
+  assert.ok(!domNodes['main-view'].innerHTML.includes('记忆法拆解画面'), '实战学习页应已移除旧助记模块');
   App.goBack();
   assert.strictEqual(title(), '语文');
   App.goBack();

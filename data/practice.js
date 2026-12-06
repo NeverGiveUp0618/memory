@@ -159,6 +159,9 @@ window.MEMORY_PRACTICE_DATA = [
       else if (['高一', '高二', '高三', '高中'].includes(c.grade)) c.phase = '高中';
       else c.phase = '小学';
     }
+    // 暂清空旧助记内容，待用户定好统一助记规则后再按规则统一生成
+    c.methodType = '';
+    c.mnemonic = '';
   });
   window.MEMORY_PRACTICE_DATA = all;
 })();

@@ -114,13 +114,27 @@ window.MEMORY_PRACTICE_DATA = [
   }
 ];
 
-// 自动合并人教版四～六年级语文、英语、道德与法治考纲必背题库（小学从四年级开始）
-(function mergePrimaryP46() {
+// 自动合并人教版小学(4-6年级) + 初中(7-9年级) + 高中(高1-3)全学科考纲必背题库
+(function mergeAllK12Practice() {
   const extra = [
     ...(window.MEMORY_PRACTICE_CN_P46 || []),
+    ...(window.MEMORY_PRACTICE_CN_JH || []),
     ...(window.MEMORY_PRACTICE_EN_P46 || []),
-    ...(window.MEMORY_PRACTICE_DAOFA_P46 || [])
+    ...(window.MEMORY_PRACTICE_EN_JH || []),
+    ...(window.MEMORY_PRACTICE_DAOFA_P46 || []),
+    ...(window.MEMORY_PRACTICE_POL_JH || []),
+    ...(window.MEMORY_PRACTICE_HIS_JH || []),
+    ...(window.MEMORY_PRACTICE_GEOBIO_JH || []),
+    ...(window.MEMORY_PRACTICE_PC_JH || [])
   ];
-  // 优先展示人教版 4-6 年级考纲必背，再接拓展/初中样板卡
-  window.MEMORY_PRACTICE_DATA = extra.concat(window.MEMORY_PRACTICE_DATA);
+  const all = extra.concat(window.MEMORY_PRACTICE_DATA);
+  all.forEach((c) => {
+    if (!c.phase) {
+      if (['四年级', '五年级', '六年级'].includes(c.grade)) c.phase = '小学';
+      else if (['七年级', '八年级', '九年级', '初中'].includes(c.grade)) c.phase = '初中';
+      else if (['高一', '高二', '高三', '高中'].includes(c.grade)) c.phase = '高中';
+      else c.phase = '小学';
+    }
+  });
+  window.MEMORY_PRACTICE_DATA = all;
 })();

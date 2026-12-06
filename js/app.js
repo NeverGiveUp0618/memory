@@ -47,6 +47,7 @@ window.MemoryApp = (function () {
     courseTrack: '',
     practiceTrack: 'k12',
     practiceSubject: '语文',
+    practicePhase: '全部',
     practiceGrade: '全部',
     practiceSearch: '',
     practiceOpenGroups: {},
@@ -2230,10 +2231,14 @@ window.MemoryApp = (function () {
       PracticeData.filter((c) => c.track === track && c.subject === subject).length;
 
     const k12Tiles = [
-      { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 人教版4–6年级古诗词`, glow: 'glow-pink', art: ART.book },
-      { subject: '英语', sub: `${countBy('k12', '英语')} 条 · PEP 4–6年级核心词`, glow: 'glow-blue', art: ART.calendar },
-      { subject: '道德与法治', sub: `${countBy('k12', '道德与法治')} 条 · 人教版4–6年级考纲`, glow: 'glow-green', art: ART.bulb },
-      { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 年代事件`, glow: 'glow-amber', art: ART.clock }
+      { subject: '语文', sub: `${countBy('k12', '语文')} 条 · 小初高必背古诗文`, glow: 'glow-pink', art: ART.book },
+      { subject: '英语', sub: `${countBy('k12', '英语')} 条 · 小初高人教核心词`, glow: 'glow-blue', art: ART.calendar },
+      { subject: '道德与法治', sub: `${countBy('k12', '道德与法治')} 条 · 小初道法 + 高中政治`, glow: 'glow-green', art: ART.bulb },
+      { subject: '历史', sub: `${countBy('k12', '历史')} 条 · 初高中年代事件主线`, glow: 'glow-amber', art: ART.clock },
+      { subject: '地理', sub: `${countBy('k12', '地理')} 条 · 初高中自然与人文`, glow: 'glow-teal', art: ART.palace },
+      { subject: '生物', sub: `${countBy('k12', '生物')} 条 · 初高中细胞遗传生态`, glow: 'glow-green', art: ART.spark },
+      { subject: '物理', sub: `${countBy('k12', '物理')} 条 · 初高中公式与定律`, glow: 'glow-indigo', art: ART.bolt },
+      { subject: '化学', sub: `${countBy('k12', '化学')} 条 · 初高中方程式与原理`, glow: 'glow-purple', art: ART.grad }
     ];
 
     const adultTiles = [
@@ -2299,10 +2304,18 @@ window.MemoryApp = (function () {
   function openPracticeSubject(track, subject) {
     ui.practiceTrack = track;
     ui.practiceSubject = subject;
+    ui.practicePhase = '全部';
     ui.practiceGrade = '全部';
     ui.practiceSearch = '';
     ui.practiceOpenGroups = {};
     pushView('practiceList');
+  }
+
+  function setPracticePhase(phase) {
+    ui.practicePhase = phase || '全部';
+    ui.practiceGrade = '全部';
+    ui.practiceOpenGroups = {};
+    render();
   }
 
   function setPracticeGrade(grade) {
@@ -2369,8 +2382,24 @@ window.MemoryApp = (function () {
       `;
     }
 
-    const gradeOrder = ['四年级', '五年级', '六年级', '初中', '高中', '其他'];
-    const gradeSet = new Set(allSubjectCards.map((c) => c.grade || '其他'));
+    const phaseOrder = ['小学', '初中', '高中'];
+    const phaseSet = new Set(allSubjectCards.map((c) => c.phase || '小学'));
+    const phases = ['全部'].concat(
+      Array.from(phaseSet).sort((a, b) => {
+        const ia = phaseOrder.indexOf(a);
+        const ib = phaseOrder.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      })
+    );
+    if (!phases.includes(ui.practicePhase)) ui.practicePhase = '全部';
+
+    const phaseCards =
+      ui.practicePhase === '全部'
+        ? allSubjectCards
+        : allSubjectCards.filter((c) => (c.phase || '小学') === ui.practicePhase);
+
+    const gradeOrder = ['四年级', '五年级', '六年级', '七年级', '八年级', '九年级', '初中', '高一', '高二', '高三', '高中', '其他'];
+    const gradeSet = new Set(phaseCards.map((c) => c.grade || '其他'));
     const grades = ['全部'].concat(
       Array.from(gradeSet).sort((a, b) => {
         const ia = gradeOrder.indexOf(a);
@@ -2381,7 +2410,7 @@ window.MemoryApp = (function () {
     if (!grades.includes(ui.practiceGrade)) ui.practiceGrade = '全部';
 
     const kw = (ui.practiceSearch || '').trim().toLowerCase();
-    const filtered = allSubjectCards.filter((c) => {
+    const filtered = phaseCards.filter((c) => {
       if (ui.practiceGrade !== '全部' && (c.grade || '其他') !== ui.practiceGrade) return false;
       if (kw) {
         const hay = `${c.front || ''} ${c.detail || ''} ${c.term || ''} ${c.mnemonic || ''}`.toLowerCase();
@@ -2461,17 +2490,30 @@ window.MemoryApp = (function () {
       <div class="card row" style="margin-bottom:10px">
         <div>
           <div style="font-size:15px;font-weight:700">${esc(ui.practiceSubject)} · 待复习 ${dueCount} / 共 ${filtered.length} 条</div>
-          <div class="muted">人教版考纲必背（四年级起）· 点击学期标题可折叠/展开</div>
+          <div class="muted">人教版考纲必背（四年级起至高三）· 点击学期标题可折叠/展开</div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="MemoryApp.startPracticeBatch()">开始背诵</button>
       </div>
+
+      ${
+        phases.length > 2
+          ? `<div class="chip-row" style="margin-bottom:8px">
+               ${phases
+                 .map((ph) => {
+                   const cnt = ph === '全部' ? allSubjectCards.length : allSubjectCards.filter((c) => (c.phase || '小学') === ph).length;
+                   return `<button class="chip ${ui.practicePhase === ph ? 'active' : ''}" onclick="MemoryApp.setPracticePhase('${esc(ph)}')">${esc(ph)} (${cnt})</button>`;
+                 })
+                 .join('')}
+             </div>`
+          : ''
+      }
 
       ${
         grades.length > 2
           ? `<div class="chip-row" style="margin-bottom:10px">
                ${grades
                  .map((g) => {
-                   const cnt = g === '全部' ? allSubjectCards.length : allSubjectCards.filter((c) => (c.grade || '其他') === g).length;
+                   const cnt = g === '全部' ? phaseCards.length : phaseCards.filter((c) => (c.grade || '其他') === g).length;
                    return `<button class="chip ${ui.practiceGrade === g ? 'active' : ''}" onclick="MemoryApp.setPracticeGrade('${esc(g)}')">${esc(g)} (${cnt})</button>`;
                  })
                  .join('')}
@@ -2857,6 +2899,7 @@ window.MemoryApp = (function () {
     addLocus,
     editLocus,
     openPracticeSubject,
+    setPracticePhase,
     setPracticeGrade,
     setPracticeSearch,
     togglePracticeGroup,

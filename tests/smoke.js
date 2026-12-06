@@ -33,8 +33,14 @@ loadInSandbox('data/arena_data.js', sandbox);
 loadInSandbox('data/palace_all.js', sandbox);
 loadInSandbox('data/courses.js', sandbox);
 loadInSandbox('data/practice_cn_p46.js', sandbox);
+loadInSandbox('data/practice_cn_jh.js', sandbox);
 loadInSandbox('data/practice_en_p46.js', sandbox);
+loadInSandbox('data/practice_en_jh.js', sandbox);
 loadInSandbox('data/practice_daofa_p46.js', sandbox);
+loadInSandbox('data/practice_pol_jh.js', sandbox);
+loadInSandbox('data/practice_his_jh.js', sandbox);
+loadInSandbox('data/practice_geo_bio_jh.js', sandbox);
+loadInSandbox('data/practice_pc_jh.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -103,22 +109,29 @@ cData.lessons.forEach((l) => {
   assert.ok(Array.isArray(l.blocks) && l.blocks.length > 0, `课时正文为空: ${l.id}`);
 });
 
-// 3. 校验实战卡片客观题（含人教版 4-6 年级语/英/道法全量校验）与 SRS 调度
+// 3. 校验实战卡片客观题（含人教版小初高全 8 科全量校验）与 SRS 调度
 const pData = sandbox.MEMORY_PRACTICE_DATA;
-assert.ok(pData.length >= 250, `实战卡总数应 >= 250，当前 ${pData.length}`);
+assert.ok(pData.length >= 680, `实战卡总数应 >= 680，当前 ${pData.length}`);
 const pIdSet = new Set();
 pData.forEach((card) => {
   assert.ok(card.id && !pIdSet.has(card.id), `实战卡 ID 缺失或重复: ${card.id}`);
   pIdSet.add(card.id);
+  assert.ok(card.phase && card.grade && card.term, `实战卡学段/年级/学期缺失: ${card.id}`);
   assert.ok(card.front && card.detail && card.mnemonic && card.quiz && card.quiz.answer, `实战卡不完整: ${card.id}`);
   if (card.quiz.type === 'choice') {
     assert.ok(Array.isArray(card.quiz.options) && card.quiz.options.includes(card.quiz.answer), `选择题答案不在选项中: ${card.id}`);
   }
 });
 ['语文', '英语', '道德与法治'].forEach((subj) => {
-  ['四年级', '五年级', '六年级'].forEach((gr) => {
-    const cnt = pData.filter((c) => c.subject === subj && c.grade === gr).length;
-    assert.ok(cnt >= 14, `${subj} ${gr} 题量不足: ${cnt}`);
+  ['小学', '初中', '高中'].forEach((ph) => {
+    const cnt = pData.filter((c) => c.subject === subj && c.phase === ph).length;
+    assert.ok(cnt >= 18, `${subj} ${ph} 题量不足: ${cnt}`);
+  });
+});
+['历史', '地理', '生物', '物理', '化学'].forEach((subj) => {
+  ['初中', '高中'].forEach((ph) => {
+    const cnt = pData.filter((c) => c.subject === subj && c.phase === ph).length;
+    assert.ok(cnt >= 12, `${subj} ${ph} 题量不足: ${cnt}`);
   });
 });
 
@@ -212,8 +225,14 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/arena_data.js', navBox);
   loadInSandbox('data/courses.js', navBox);
   loadInSandbox('data/practice_cn_p46.js', navBox);
+  loadInSandbox('data/practice_cn_jh.js', navBox);
   loadInSandbox('data/practice_en_p46.js', navBox);
+  loadInSandbox('data/practice_en_jh.js', navBox);
   loadInSandbox('data/practice_daofa_p46.js', navBox);
+  loadInSandbox('data/practice_pol_jh.js', navBox);
+  loadInSandbox('data/practice_his_jh.js', navBox);
+  loadInSandbox('data/practice_geo_bio_jh.js', navBox);
+  loadInSandbox('data/practice_pc_jh.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
@@ -317,6 +336,9 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.openPracticeSubject('k12', '语文');
   assert.strictEqual(title(), '语文');
   assert.ok(domNodes['main-view'].innerHTML.includes('四年级上册'), '语文应显示人教版四年级上册分组');
+  App.setPracticePhase('高中');
+  assert.ok(domNodes['main-view'].innerHTML.includes('高一·必修上册'), '语文切高中应显示高一·必修上册');
+  App.setPracticePhase('全部');
   App.setPracticeGrade('五年级');
   assert.ok(domNodes['main-view'].innerHTML.includes('五年级上册'), '语文切五年级应显示五年级上册');
   App.togglePracticeGroup('五年级下册');
@@ -338,4 +360,4 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   assert.strictEqual(title(), '实战背诵');
 })();
 
-console.log(`ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10/10+3drills), practice(${pData.length}: CN/EN/DF p4-6), courses, SRS, backup, SW, navBack(6 routes)`);
+console.log(`ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10/10+3drills), practice(${pData.length}: K12 8-subjects p4-g12), courses, SRS, backup, SW, navBack(6 routes)`);

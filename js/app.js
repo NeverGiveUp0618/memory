@@ -112,8 +112,8 @@ window.MemoryApp = (function () {
         codeSearch: ui.codeSearch,
         courseId: ui.courseView && ui.courseView.course ? ui.courseView.course.id : '',
         lessonIdx: ui.courseView ? ui.courseView.activeIdx : 0,
-        studyCardIds: ui.studyView && ui.studyView.cards ? ui.studyView.cards.map((c) => c.id) : [],
-        studyIdx: ui.studyView ? ui.studyView.idx : 0,
+        studyCardIds: ui.studyView && ui.studyView.cards ? ui.studyView.cards.slice(0, 60).map((c) => c.id) : [],
+        studyIdx: ui.studyView ? Math.min(ui.studyView.idx || 0, 59) : 0,
         arenaEventKey: ui.arena ? ui.arena.eventKey : ''
       }
     };
@@ -2243,7 +2243,7 @@ window.MemoryApp = (function () {
 
     const adultTiles = [
       { subject: '考公', sub: `${countBy('adult', '考公')} 条 · 政治理论/法律/公文/常识/申论`, glow: 'glow-indigo', art: ART.bolt },
-      { subject: '考研英语', sub: countBy('adult', '考研英语') ? `${countBy('adult', '考研英语')} 条 · 考研高频核心词` : '待填充审核', glow: 'glow-blue', art: ART.calendar },
+      { subject: '考研英语', sub: countBy('adult', '考研英语') ? `${countBy('adult', '考研英语')} 词 · 完整考研大纲词库` : '待填充审核', glow: 'glow-blue', art: ART.calendar },
       { subject: '考研政治', sub: countBy('adult', '考研政治') ? `${countBy('adult', '考研政治')} 条 · 马原/毛中特/史纲/思修` : '待填充审核', glow: 'glow-purple', art: ART.grad },
       { subject: '法考', sub: countBy('adult', '法考') ? `${countBy('adult', '法考')} 条 · 刑法/民法/行政/诉讼` : '待填充审核', glow: 'glow-amber', art: ART.book },
       { subject: '教师资格证', sub: countBy('adult', '教师资格证') ? `${countBy('adult', '教师资格证')} 条 · 综合素质/教育知识` : '待填充审核', glow: 'glow-teal', art: ART.spark },
@@ -2357,10 +2357,11 @@ window.MemoryApp = (function () {
   function startAllDuePractice() {
     if (!PracticeData.length) return;
     const srsMap = Store.getProgress().srsMap || {};
-    const firstDue = PracticeData.find((c) => SRS.isDue(srsMap[c.id])) || PracticeData[0];
+    const due = PracticeData.filter((c) => SRS.isDue(srsMap[c.id]));
+    const batch = (due.length ? due : PracticeData).slice(0, 50);
     ui.studyView = {
-      cards: PracticeData.slice(),
-      idx: Math.max(0, PracticeData.findIndex((c) => c.id === firstDue.id)),
+      cards: batch,
+      idx: 0,
       step: 'learn',
       chosen: '',
       answered: false,
@@ -2549,9 +2550,18 @@ window.MemoryApp = (function () {
 
   function openPracticeCard(cardId) {
     const pool = getCurrentPracticePool();
-    const idx = Math.max(0, pool.findIndex((c) => c.id === cardId));
+    const target = pool.find((c) => c.id === cardId) || pool[0];
+    if (!target) return;
+    const sameTerm = pool.filter((c) => (c.term || c.stage) === (target.term || target.stage));
+    let subPool = sameTerm.length ? sameTerm : pool;
+    let idx = Math.max(0, subPool.findIndex((c) => c.id === target.id));
+    if (subPool.length > 60) {
+      const start = Math.max(0, idx - 25);
+      subPool = subPool.slice(start, start + 60);
+      idx = Math.max(0, subPool.findIndex((c) => c.id === target.id));
+    }
     ui.studyView = {
-      cards: pool,
+      cards: subPool,
       idx,
       step: 'learn',
       chosen: '',

@@ -137,7 +137,7 @@ pData.forEach((card) => {
   });
 });
 assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考公').length >= 60, '考公题库应满 60 条');
-assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考研英语').length >= 120, '考研英语应满 120 词');
+assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考研英语').length >= 5500, '考研英语应覆盖完整 5500+ 大纲词库');
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
 assert.strictEqual(s1.level, 1, '首次答对升级为 Lv.1');
@@ -371,7 +371,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   assert.strictEqual(title(), '实战背诵');
   App.openPracticeSubject('adult', '考研英语');
   assert.strictEqual(title(), '考研英语');
-  assert.ok(domNodes['main-view'].innerHTML.includes('阅读极高频'), '考研英语应显示阅读极高频模块');
+  assert.ok(domNodes['main-view'].innerHTML.includes('大纲 A–D'), '考研英语应显示大纲 A–D 分组');
   App.goBack();
   assert.strictEqual(title(), '实战背诵');
 })();

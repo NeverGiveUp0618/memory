@@ -125,7 +125,8 @@ window.MEMORY_PRACTICE_DATA = [
     ...(window.MEMORY_PRACTICE_POL_JH || []),
     ...(window.MEMORY_PRACTICE_HIS_JH || []),
     ...(window.MEMORY_PRACTICE_GEOBIO_JH || []),
-    ...(window.MEMORY_PRACTICE_PC_JH || [])
+    ...(window.MEMORY_PRACTICE_PC_JH || []),
+    ...(window.MEMORY_PRACTICE_GONGKAO || [])
   ];
   const all = extra.concat(window.MEMORY_PRACTICE_DATA);
   all.forEach((c) => {

@@ -41,6 +41,7 @@ loadInSandbox('data/practice_pol_jh.js', sandbox);
 loadInSandbox('data/practice_his_jh.js', sandbox);
 loadInSandbox('data/practice_geo_bio_jh.js', sandbox);
 loadInSandbox('data/practice_pc_jh.js', sandbox);
+loadInSandbox('data/practice_gongkao.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -134,6 +135,7 @@ pData.forEach((card) => {
     assert.ok(cnt >= 12, `${subj} ${ph} 题量不足: ${cnt}`);
   });
 });
+assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考公').length >= 60, '考公题库应满 60 条');
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
 assert.strictEqual(s1.level, 1, '首次答对升级为 Lv.1');
@@ -233,6 +235,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_his_jh.js', navBox);
   loadInSandbox('data/practice_geo_bio_jh.js', navBox);
   loadInSandbox('data/practice_pc_jh.js', navBox);
+  loadInSandbox('data/practice_gongkao.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
@@ -356,6 +359,11 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   assert.strictEqual(title(), '拆解记忆与检测');
   App.goBack();
   assert.strictEqual(title(), '道德与法治');
+  App.goBack();
+  assert.strictEqual(title(), '实战背诵');
+  App.openPracticeSubject('adult', '考公');
+  assert.strictEqual(title(), '考公');
+  assert.ok(domNodes['main-view'].innerHTML.includes('政治理论'), '考公应显示政治理论模块');
   App.goBack();
   assert.strictEqual(title(), '实战背诵');
 })();

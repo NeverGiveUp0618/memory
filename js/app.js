@@ -2242,10 +2242,12 @@ window.MemoryApp = (function () {
     ];
 
     const adultTiles = [
-      { subject: '考研', sub: '政治 · 英语 · 专业课', glow: 'glow-purple', art: ART.grad },
-      { subject: '考公', sub: '常识 · 法律 · 申论', glow: 'glow-indigo', art: ART.bolt },
-      { subject: '中医', sub: '中药 · 方剂 · 经络', glow: 'glow-teal', art: ART.spark },
-      { subject: '西医', sub: '解剖 · 药理 · 病理', glow: 'glow-yellow', art: ART.palace }
+      { subject: '考公', sub: `${countBy('adult', '考公')} 条 · 政治理论/法律/公文/常识/申论`, glow: 'glow-indigo', art: ART.bolt },
+      { subject: '考研英语', sub: countBy('adult', '考研英语') ? `${countBy('adult', '考研英语')} 条 · 考研高频核心词` : '待填充审核', glow: 'glow-blue', art: ART.calendar },
+      { subject: '考研政治', sub: countBy('adult', '考研政治') ? `${countBy('adult', '考研政治')} 条 · 马原/毛中特/史纲/思修` : '待填充审核', glow: 'glow-purple', art: ART.grad },
+      { subject: '法考', sub: countBy('adult', '法考') ? `${countBy('adult', '法考')} 条 · 刑法/民法/行政/诉讼` : '待填充审核', glow: 'glow-amber', art: ART.book },
+      { subject: '教师资格证', sub: countBy('adult', '教师资格证') ? `${countBy('adult', '教师资格证')} 条 · 综合素质/教育知识` : '待填充审核', glow: 'glow-teal', art: ART.spark },
+      { subject: '中西医', sub: countBy('adult', '中西医') ? `${countBy('adult', '中西医')} 条 · 中药/方剂/西医综合` : '筹备中', glow: 'glow-green', art: ART.palace }
     ];
 
     return `
@@ -2282,7 +2284,7 @@ window.MemoryApp = (function () {
           .join('')}
       </div>
 
-      <div class="group-label">成人考证（V2 扩展）</div>
+      <div class="group-label">成人考证（考公 · 考研 · 法考 · 教资）</div>
       <div class="app-grid">
         ${adultTiles
           .map(
@@ -2490,7 +2492,7 @@ window.MemoryApp = (function () {
       <div class="card row" style="margin-bottom:10px">
         <div>
           <div style="font-size:15px;font-weight:700">${esc(ui.practiceSubject)} · 待复习 ${dueCount} / 共 ${filtered.length} 条</div>
-          <div class="muted">人教版考纲必背（四年级起至高三）· 点击学期标题可折叠/展开</div>
+          <div class="muted">${ui.practiceTrack === 'adult' ? '考纲高频必背 · 点击专题标题可折叠/展开' : '人教版考纲必背（四年级起至高三）· 点击学期标题可折叠/展开'}</div>
         </div>
         <button class="btn btn-primary btn-sm" onclick="MemoryApp.startPracticeBatch()">开始背诵</button>
       </div>
@@ -2530,7 +2532,7 @@ window.MemoryApp = (function () {
   function getCurrentPracticePool() {
     return PracticeData.filter((c) => {
       if (c.track !== ui.practiceTrack) return false;
-      if (ui.practiceTrack === 'k12' && ui.practiceSubject !== '全部' && c.subject !== ui.practiceSubject) {
+      if (ui.practiceSubject !== '全部' && c.subject !== ui.practiceSubject) {
         return false;
       }
       return true;

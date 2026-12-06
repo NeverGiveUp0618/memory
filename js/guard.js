@@ -8,7 +8,10 @@ window.MemoryGuard = (function () {
     'memweb_study_plan_v1',
     'memweb_focus_subjects_v1',
     'memweb_palace_notes_v1',
-    'memweb_last_backup_at'
+    'memweb_last_backup_at',
+    'memweb_profile_v1',
+    'memweb_bookmarks_v1',
+    'memweb_last_studied_v1'
   ];
 
   let dbPromise = null;

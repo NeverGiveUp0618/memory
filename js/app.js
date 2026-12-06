@@ -64,6 +64,8 @@ window.MemoryApp = (function () {
     arenaSeg: 'classic',
     arenaRecordsOpen: false,
     courseSeg: 'method',
+    mineIdentityOpen: false,
+    mineRedeemOpen: false,
     codeTab: 'number',
     codeSearch: '',
     arena: null,
@@ -481,9 +483,38 @@ window.MemoryApp = (function () {
   }
 
   /* ==================== 0.5 首页（商业 App 门面主卡 + 8 格大图标功能矩阵） ==================== */
+  function getTimeGreeting() {
+    const h = new Date().getHours();
+    if (h < 9) return '早安';
+    if (h < 12) return '上午好';
+    if (h < 18) return '下午好';
+    return '晚上好';
+  }
+
+  function selectIdentityPreset(key) {
+    const preset = Store.applyIdentityPreset(key);
+    if (!preset) return;
+    ui.mineIdentityOpen = false;
+    toast(`已切换身份：${preset.label}`);
+    if (preset.focus && preset.focus.length && PracticeLoader) {
+      PracticeLoader.loadSubjects(preset.focus).then(() => render());
+    }
+    render();
+  }
+
+  function resumeLastStudied() {
+    const last = Store.getLastStudied();
+    if (!last || !last.track || !last.subject) {
+      switchTab('practice');
+      return;
+    }
+    openPracticeSubject(last.track, last.subject);
+  }
+
   function renderHomeDashboard() {
     const plan = Store.getStudyPlan();
     const progress = Store.getProgress();
+    const profile = Store.getProfile();
     const todayKey = Store.todayStr();
     const todayLog = (progress.dailyLog && progress.dailyLog[todayKey]) || { cards: 0, arena: 0, lessons: 0, total: 0 };
     const streak = Store.getStreakDays(progress);
@@ -493,27 +524,64 @@ window.MemoryApp = (function () {
       ? PracticeData.filter((c) => focusKeys.includes(`${c.track}|${c.subject}`))
       : PracticeData;
     const dueNow = scopedCards.filter((c) => !srsMap[c.id] || SRS.isDue(srsMap[c.id])).length;
+    const goalTarget = Math.max(1, Number(plan.dailyCards) || 15);
+    const doneToday = Number(todayLog.cards) || 0;
+    const pct = Math.min(100, Math.round((doneToday / goalTarget) * 100));
+    const ringR = 26;
+    const ringC = 2 * Math.PI * ringR;
+    const ringOff = ringC * (1 - pct / 100);
     const dueHint =
       dueNow > 0
-        ? `今日待复习 ${dueNow} 条`
+        ? `待复习 ${dueNow} 条`
         : focusKeys.length
-        ? '主攻学科今日已清零'
-        : '点进任意学科按需加载开背';
+        ? '今日主攻已清零'
+        : '20 学科按需秒开';
+
     const backupBanner =
       Store.needsBackupReminder() && !ui.backupDismissed
         ? `
           <div class="card row backup-remind-card" style="padding:11px 14px;margin-bottom:12px">
             <div style="flex:1;min-width:0">
               <div style="font-size:13px;font-weight:700">学习进度守护提醒</div>
-              <div class="muted" style="font-size:11.5px">已自动开启本地双写镜像，建议顺手导出备份防微信清缓存</div>
+              <div class="muted" style="font-size:11.5px">本地双写镜像已开启，建议顺手导出备份防微信清缓存</div>
             </div>
             <div style="display:flex;gap:6px;flex-shrink:0">
-              <button class="btn btn-primary btn-sm" onclick="MemoryApp.downloadBackup()">导出备份</button>
+              <button class="btn btn-primary btn-sm" onclick="MemoryApp.downloadBackup()">导出</button>
               <button class="btn btn-outline btn-sm" onclick="MemoryApp.dismissBackupReminder()">稍后</button>
             </div>
           </div>
         `
         : '';
+
+    const lastStudied = Store.getLastStudied();
+    const resumeStripHtml = lastStudied
+      ? `
+        <div class="resume-strip" onclick="MemoryApp.resumeLastStudied()">
+          <div class="resume-strip-left">
+            <span class="resume-dot"></span>
+            <div>
+              <div class="resume-title">继续上次：${esc(lastStudied.subject)}${lastStudied.term ? ` · ${esc(lastStudied.term)}` : ''}</div>
+              <div class="muted" style="font-size:11px">一键回到上次背诵进度</div>
+            </div>
+          </div>
+          <span class="resume-go">继续 →</span>
+        </div>
+      `
+      : '';
+
+    const onboardHtml = !profile.identityKey
+      ? `
+        <div class="card onboard-card" style="margin-bottom:12px;padding:13px 14px">
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:4px">1 秒设定你的备考身份</div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:10px">自动为你置顶常用学科与每日背诵目标，随时可改</div>
+          <div class="chip-row" style="margin:0">
+            ${Store.IDENTITY_PRESETS.map(
+              (pr) => `<button class="chip" onclick="MemoryApp.selectIdentityPreset('${pr.key}')">${esc(pr.label)}</button>`
+            ).join('')}
+          </div>
+        </div>
+      `
+      : '';
 
     const gridCards = [
       { title: '每日计划', sub: `今日活跃 ${todayLog.total} 次 · 7天看板`, glow: 'glow-blue', art: ART.calendar, action: `MemoryApp.openHomeSub('homePlan')` },
@@ -539,34 +607,40 @@ window.MemoryApp = (function () {
             .join('')}
         </div>
       `
-      : `
-        <div class="card row" style="margin-top:14px;padding:12px 14px">
-          <div>
-            <div style="font-size:13.5px;font-weight:700">还没设定主攻学科？</div>
-            <div class="muted" style="font-size:11.5px">勾选 1–3 个目标学科，首页一键直达更清爽</div>
-          </div>
-          <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="MemoryApp.goPickFocusFromHome()">去勾选</button>
-        </div>
-      `;
+      : '';
 
     return `
       ${backupBanner}
       <div class="welcome-card">
         <div class="welcome-top">
-          <div style="flex:1">
-            <div class="welcome-hi">hi，开始高效记忆吧！</div>
-            <div class="welcome-desc">竞技练内功，实战背考纲。<br/>当前目标：${esc(plan.goalName)}</div>
+          <div style="flex:1;min-width:0">
+            <div class="welcome-hi">${getTimeGreeting()}，专注记忆！</div>
+            <div class="welcome-desc">${profile.identityLabel ? `${esc(profile.identityLabel)} · ` : ''}${esc(plan.goalName)}</div>
           </div>
-          <div class="welcome-art">${ART.heroBrain}</div>
+          <div class="goal-ring-box" onclick="MemoryApp.openHomeSub('homePlan')" title="点击调整每日目标">
+            <svg width="64" height="64" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="${ringR}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="5" />
+              <circle cx="32" cy="32" r="${ringR}" fill="none" stroke="${pct >= 100 ? '#4ADE80' : '#FFFFFF'}" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="${ringC.toFixed(1)}" stroke-dashoffset="${ringOff.toFixed(1)}"
+                transform="rotate(-90 32 32)" style="transition:stroke-dashoffset 0.5s ease" />
+            </svg>
+            <div class="goal-ring-text">
+              <strong>${doneToday}/${goalTarget}</strong>
+              <span>今日</span>
+            </div>
+          </div>
         </div>
         <div class="welcome-bar">
           <div>
             <div class="welcome-bar-title">${dueHint}</div>
-            <div class="welcome-bar-sub">已连续学习 ${streak} 天 · 随时一键开练</div>
+            <div class="welcome-bar-sub">已连续打卡 ${streak} 天 · 艾宾浩斯智能排程</div>
           </div>
           <button class="welcome-cta" onclick="MemoryApp.startAllDuePractice()">开始背诵</button>
         </div>
       </div>
+
+      ${resumeStripHtml}
+      ${onboardHtml}
 
       <div class="section-bar">
         <div class="section-bar-title">常用工具</div>
@@ -2502,6 +2576,7 @@ window.MemoryApp = (function () {
     ui.practiceGrade = '全部';
     ui.practiceSearch = '';
     ui.practiceOpenGroups = {};
+    Store.setLastStudied({ track, subject, term: '' });
     const needLoad = PracticeLoader && !PracticeLoader.isSubjectLoaded(track, subject);
     ui.practiceLoading = Boolean(needLoad);
     pushView('practiceList');
@@ -2542,21 +2617,46 @@ window.MemoryApp = (function () {
     render();
   }
 
+  function createStudySession(cards, idx) {
+    const first = cards[idx] || cards[0];
+    if (first) {
+      Store.setLastStudied({ track: first.track, subject: first.subject, term: first.term || '' });
+    }
+    ui.studyShowCodes = false;
+    return {
+      cards,
+      idx: idx || 0,
+      step: 'learn',
+      chosen: '',
+      answered: false,
+      isRight: false,
+      nextLabel: '',
+      sessionRight: 0,
+      sessionWrong: 0,
+      sessionSkipped: 0,
+      sessionWrongIds: [],
+      completed: false
+    };
+  }
+
   function startPracticeGroup(termKey) {
     const pool = getCurrentPracticePool().filter((c) => (c.term || c.stage || '默认分组') === termKey);
     if (!pool.length) return;
     const srsMap = Store.getProgress().srsMap || {};
     const firstDue = pool.find((c) => SRS.isDue(srsMap[c.id])) || pool[0];
     const idx = Math.max(0, pool.findIndex((c) => c.id === firstDue.id));
-    ui.studyView = {
-      cards: pool,
-      idx,
-      step: 'learn',
-      chosen: '',
-      answered: false,
-      isRight: false,
-      nextLabel: ''
-    };
+    ui.studyView = createStudySession(pool, idx);
+    pushView('practiceStudy');
+  }
+
+  function startSubjectBookmarkPractice() {
+    const bmSet = new Set(Store.getBookmarks());
+    const saved = getCurrentPracticePool().filter((c) => bmSet.has(c.id));
+    if (!saved.length) {
+      toast('本学科暂无收藏的知识点');
+      return;
+    }
+    ui.studyView = createStudySession(saved, 0);
     pushView('practiceStudy');
   }
 
@@ -2759,6 +2859,8 @@ window.MemoryApp = (function () {
       : '<div class="card" style="text-align:center;padding:24px"><div class="muted">没有找到匹配的知识点，换个关键词试试</div></div>';
 
     const wrongCount = allSubjectCards.filter((c) => srsMap[c.id] && srsMap[c.id].wrongCount > 0).length;
+    const bmSet = new Set(Store.getBookmarks());
+    const bmCount = allSubjectCards.filter((c) => bmSet.has(c.id)).length;
     const subjKey = `${ui.practiceTrack}|${ui.practiceSubject}`;
     const isFocused = Store.getFocusSubjects().includes(subjKey);
 
@@ -2775,7 +2877,12 @@ window.MemoryApp = (function () {
           <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleFocusSubject('${subjKey}')">${isFocused ? '已设为首页主攻' : '设为主攻学科'}</button>
           ${
             wrongCount > 0
-              ? `<button class="btn btn-outline btn-sm" style="color:#DC2626;border-color:rgba(220,38,38,0.35)" onclick="MemoryApp.startSubjectWrongPractice()">本学科错题本 (${wrongCount})</button>`
+              ? `<button class="btn btn-outline btn-sm" style="color:#DC2626;border-color:rgba(220,38,38,0.35)" onclick="MemoryApp.startSubjectWrongPractice()">错题本 (${wrongCount})</button>`
+              : ''
+          }
+          ${
+            bmCount > 0
+              ? `<button class="btn btn-outline btn-sm" style="color:#D97706;border-color:rgba(217,119,6,0.35)" onclick="MemoryApp.startSubjectBookmarkPractice()">收藏本 (${bmCount})</button>`
               : ''
           }
         </div>
@@ -3253,10 +3360,83 @@ window.MemoryApp = (function () {
     return `<div class="study-title">${esc(front)}</div>`;
   }
 
-  function renderPracticeStudy() {
+  function toggleStudyBookmark() {
     const s = ui.studyView;
     const card = s && s.cards[s.idx];
+    if (!card) return;
+    const added = Store.toggleBookmark(card.id);
+    toast(added ? '已加入收藏本' : '已取消收藏');
+    render();
+  }
+
+  function markStudyMastered() {
+    const s = ui.studyView;
+    const card = s && s.cards[s.idx];
+    if (!card) return;
+    const p = Store.getProgress();
+    const cur = (p.srsMap || {})[card.id] || {};
+    const nextAt = Date.now() + 7 * 86400 * 1000;
+    p.srsMap = {
+      ...(p.srsMap || {}),
+      [card.id]: {
+        level: Math.max(3, cur.level || 0),
+        reviews: (cur.reviews || 0) + 1,
+        wrongCount: cur.wrongCount || 0,
+        lastReviewAt: Date.now(),
+        nextReviewAt: nextAt
+      }
+    };
+    Store.saveProgress(p);
+    Store.logActivity('cards', 1);
+    s.sessionSkipped = (s.sessionSkipped || 0) + 1;
+    toast('已标熟（7天后再复查）');
+    nextStudyCard();
+  }
+
+  function reviewSessionWrongs() {
+    const s = ui.studyView;
+    if (!s || !s.sessionWrongIds || !s.sessionWrongIds.length) return;
+    const wrongSet = new Set(s.sessionWrongIds);
+    const wrongCards = s.cards.filter((c) => wrongSet.has(c.id));
+    if (!wrongCards.length) return;
+    ui.studyView = createStudySession(wrongCards, 0);
+    render();
+  }
+
+  function renderPracticeStudy() {
+    const s = ui.studyView;
+    if (!s || !s.cards || !s.cards.length) return '<div class="card">暂无知识点</div>';
+
+    // 本轮完成结算页（正向反馈 + 错题立刻复盘闭环）
+    if (s.completed) {
+      const tested = (s.sessionRight || 0) + (s.sessionWrong || 0);
+      const acc = tested > 0 ? Math.round(((s.sessionRight || 0) / tested) * 100) : 100;
+      const streak = Store.getStreakDays();
+      const wrongCnt = (s.sessionWrongIds || []).length;
+      return `
+        <div class="card study-summary-card">
+          <div class="summary-badge">${acc >= 85 ? '表现优秀' : '稳步推进'}</div>
+          <div class="summary-title">本轮背诵已完成！</div>
+          <div class="muted" style="margin-bottom:18px">已同步更新艾宾浩斯间隔复习计划 · 连续打卡 ${streak} 天</div>
+          <div class="kpi-grid" style="margin-bottom:18px">
+            <div class="kpi-box"><div class="kpi-num">${s.cards.length}</div><div class="kpi-label">本轮完成</div></div>
+            <div class="kpi-box"><div class="kpi-num">${acc}%</div><div class="kpi-label">检测正确率</div></div>
+            <div class="kpi-box"><div class="kpi-num">${s.sessionSkipped || 0}</div><div class="kpi-label">已熟跳过</div></div>
+          </div>
+          ${
+            wrongCnt > 0
+              ? `<button class="btn btn-primary" style="margin-bottom:10px" onclick="MemoryApp.reviewSessionWrongs()">立刻复盘本轮错题 (${wrongCnt} 条)</button>`
+              : ''
+          }
+          <button class="btn ${wrongCnt > 0 ? 'btn-outline' : 'btn-primary'}" onclick="MemoryApp.goBack()">返回学科目录</button>
+        </div>
+      `;
+    }
+
+    const card = s.cards[s.idx];
     if (!card) return '<div class="card">暂无知识点</div>';
+    const isStarred = Store.isBookmarked(card.id);
+    const progPct = Math.round(((s.idx + (s.answered ? 1 : 0)) / s.cards.length) * 100);
 
     let body = '';
     if (s.step === 'learn') {
@@ -3306,7 +3486,8 @@ window.MemoryApp = (function () {
                 ? `<button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleStudyNumberCodes()">${ui.studyShowCodes ? '收起数字编码' : `数字转编码 (${numGroups.length})`}</button>`
                 : ''
             }
-            <button class="btn btn-outline btn-sm" onclick="MemoryApp.openQuickPalaceMount()">挂入记忆宫殿</button>
+            <button class="btn btn-outline btn-sm" onclick="MemoryApp.openQuickPalaceMount()">挂入宫殿</button>
+            <button class="btn btn-outline btn-sm" onclick="MemoryApp.markStudyMastered()">已熟·跳过</button>
           </div>
           ${numCodesHtml}
           <button class="btn btn-primary" style="margin-top:16px" onclick="MemoryApp.goStudyQuiz()">记住了，进入客观检测</button>
@@ -3342,7 +3523,7 @@ window.MemoryApp = (function () {
             <div class="study-fb-next">下次复习：${esc(s.nextLabel)}</div>
           </div>
           <button class="btn btn-accent" style="margin-top:16px" onclick="MemoryApp.nextStudyCard()">
-            ${s.idx + 1 < s.cards.length ? '下一条知识点' : '完成本组并返回'}
+            ${s.idx + 1 < s.cards.length ? '下一条知识点' : '查看本轮结算'}
           </button>
         `
         : '';
@@ -3358,9 +3539,12 @@ window.MemoryApp = (function () {
     }
 
     return `
-      <div class="row muted" style="margin-bottom:10px">
-        <span>${esc(card.subject)} · ${esc(card.stage)}</span>
-        <span>第 ${s.idx + 1} / ${s.cards.length} 条</span>
+      <div class="study-top-bar">
+        <div class="row" style="margin-bottom:6px">
+          <span class="muted" style="font-size:12px">${esc(card.subject)} · 第 ${s.idx + 1} / ${s.cards.length} 条</span>
+          <button class="star-btn ${isStarred ? 'starred' : ''}" onclick="MemoryApp.toggleStudyBookmark()">${isStarred ? '已收藏 ★' : '收藏 ☆'}</button>
+        </div>
+        <div class="study-prog-track"><div class="study-prog-fill" style="width:${progPct}%"></div></div>
       </div>
       ${body}
     `;
@@ -3378,6 +3562,13 @@ window.MemoryApp = (function () {
     const card = s.cards[s.idx];
     s.answered = true;
     s.isRight = correct;
+    if (correct) {
+      s.sessionRight = (s.sessionRight || 0) + 1;
+    } else {
+      s.sessionWrong = (s.sessionWrong || 0) + 1;
+      if (!s.sessionWrongIds) s.sessionWrongIds = [];
+      if (!s.sessionWrongIds.includes(card.id)) s.sessionWrongIds.push(card.id);
+    }
     const p = Store.getProgress();
     const updated = SRS.evaluate((p.srsMap || {})[card.id], correct);
     p.srsMap = { ...(p.srsMap || {}), [card.id]: updated };
@@ -3402,55 +3593,121 @@ window.MemoryApp = (function () {
 
   function nextStudyCard() {
     const s = ui.studyView;
+    ui.studyShowCodes = false;
     if (s.idx + 1 < s.cards.length) {
       s.idx += 1;
       s.step = 'learn';
       s.answered = false;
       render();
     } else {
-      goBack();
+      s.completed = true;
+      render();
     }
   }
 
   /* ==================== 4. 我的模块 ==================== */
+  function toggleMineIdentity() {
+    ui.mineIdentityOpen = !ui.mineIdentityOpen;
+    render();
+  }
+
+  function toggleMineRedeem() {
+    ui.mineRedeemOpen = !ui.mineRedeemOpen;
+    render();
+  }
+
   function renderMineHome() {
     const p = Store.getProgress();
+    const profile = Store.getProfile();
+    const streak = Store.getStreakDays(p);
+    const srsVals = Object.values(p.srsMap || {});
+    const masteredCnt = srsVals.filter((x) => x && x.level >= 2).length;
+    const bmCnt = Store.getBookmarks().length;
     const vipActive = (p.vipExpireAt || 0) > Date.now();
     const vipDate = vipActive ? new Date(p.vipExpireAt).toISOString().slice(0, 10) : '';
+    const lastBk = Store.getLastBackupAt();
+    const bkText = lastBk ? `上次导出：${new Date(lastBk).toISOString().slice(0, 10)}` : '本地 IndexedDB 自动双写守护中';
+    const curThemeObj = THEMES.find((t) => t.key === currentTheme) || THEMES[0];
 
     return `
-      <div class="hero hero-dark">
-        <div class="hero-title">记忆训练者</div>
-        <div class="hero-sub">${vipActive ? '全站 VIP 有效至 ' + vipDate : '独立网站体验版（本地自动保存全部学习与编码记录）'}</div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card"><div class="stat-val">${(p.completedLessonIds || []).length}</div><div class="muted">已学课时</div></div>
-        <div class="stat-card"><div class="stat-val">${Object.keys(p.srsMap || {}).length}</div><div class="muted">已测实战卡</div></div>
-        <div class="stat-card"><div class="stat-val">${(p.arenaRecords || []).length}</div><div class="muted">竞技训练次</div></div>
-      </div>
-
-      <div class="card">
-        <div class="section-title">兑换码解锁专栏 / VIP</div>
-        <div class="muted" style="margin-bottom:10px">体验测试码：输入 <strong>VIP2026</strong> 解锁全站 VIP，或 <strong>K12FREE</strong> 解锁语文专栏。</div>
+      <div class="hero hero-dark" style="margin-bottom:12px">
         <div class="row">
-          <input id="redeem-input" class="input" placeholder="输入兑换码" />
-          <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="MemoryApp.doRedeem()">激活</button>
+          <div>
+            <div class="hero-title">${profile.identityLabel ? esc(profile.identityLabel) : '记忆训练者'}</div>
+            <div class="hero-sub">${vipActive ? 'VIP 有效至 ' + vipDate : `已连续打卡 ${streak} 天 · 本地进度自动守护`}</div>
+          </div>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF;border:1px solid rgba(255,255,255,0.28)" onclick="MemoryApp.toggleMineIdentity()">切换身份</button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="section-title">学习进度与编码库备份</div>
-        <div class="muted" style="margin-bottom:12px">微信清理缓存可能清空本地数据，建议定期导出备份 JSON，换手机也能一键恢复。</div>
-        <div class="row" style="margin-bottom:10px">
-          <button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.downloadBackup()">导出备份文件</button>
-          <button class="btn btn-primary btn-sm" style="flex:1" onclick="MemoryApp.promptImportBackup()">粘贴恢复备份</button>
-        </div>
+      ${
+        ui.mineIdentityOpen
+          ? `
+            <div class="card" style="margin-bottom:12px;padding:12px 14px">
+              <div class="row" style="margin-bottom:8px">
+                <strong style="font-size:13.5px">选择备考身份（一键配置主攻与每日目标）</strong>
+                <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleMineIdentity()">收起</button>
+              </div>
+              <div class="chip-row" style="margin:0">
+                ${Store.IDENTITY_PRESETS.map(
+                  (pr) => `<button class="chip ${profile.identityKey === pr.key ? 'active' : ''}" onclick="MemoryApp.selectIdentityPreset('${pr.key}')">${esc(pr.label)}</button>`
+                ).join('')}
+              </div>
+            </div>
+          `
+          : ''
+      }
+
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+        <div class="stat-card"><div class="stat-val">${streak}</div><div class="muted">连续天</div></div>
+        <div class="stat-card"><div class="stat-val">${masteredCnt}</div><div class="muted">已掌握</div></div>
+        <div class="stat-card"><div class="stat-val">${bmCnt}</div><div class="muted">收藏本</div></div>
+        <div class="stat-card"><div class="stat-val">${(p.arenaRecords || []).length}</div><div class="muted">竞技轮</div></div>
       </div>
 
-      <div class="card">
-        <div class="section-title">后期上传新课（电脑端工具）</div>
-        <div class="muted">在电脑浏览器打开同目录下的 <strong>admin.html</strong>，可可视化编写图文课、用 Excel/CSV 批量导入中小学或考证知识点，一键导出替换 <code>data/courses.js</code> 与 <code>data/practice.js</code>。</div>
+      <div class="mine-list-card">
+        <div class="mine-row" onclick="MemoryApp.openThemePicker()">
+          <div>
+            <div class="mine-row-title">外观主题风格</div>
+            <div class="muted" style="font-size:11.5px">当前：${esc(curThemeObj.name)}（10 套风格可选）</div>
+          </div>
+          <span class="mine-arrow">›</span>
+        </div>
+        <div class="mine-row" onclick="MemoryApp.openHomeSub('homePlan')">
+          <div>
+            <div class="mine-row-title">每日学习计划</div>
+            <div class="muted" style="font-size:11.5px">自定义每日背诵条数与 7 天活跃看板</div>
+          </div>
+          <span class="mine-arrow">›</span>
+        </div>
+        <div class="mine-row" onclick="MemoryApp.toggleMineRedeem()">
+          <div>
+            <div class="mine-row-title">兑换码解锁</div>
+            <div class="muted" style="font-size:11.5px">输入体验码（VIP2026 / K12FREE）</div>
+          </div>
+          <span class="mine-arrow">${ui.mineRedeemOpen ? '▾' : '›'}</span>
+        </div>
+        ${
+          ui.mineRedeemOpen
+            ? `
+              <div style="padding:0 14px 12px">
+                <div class="row">
+                  <input id="redeem-input" class="input" style="margin:0" placeholder="输入兑换码" />
+                  <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="MemoryApp.doRedeem()">激活</button>
+                </div>
+              </div>
+            `
+            : ''
+        }
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="section-title">数据守护与备份</div>
+        <div class="muted" style="margin-bottom:12px">${bkText}。建议定期导出备份文件，换设备也能一键恢复。</div>
+        <div class="row">
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="MemoryApp.downloadBackup()">导出备份</button>
+          <button class="btn btn-primary btn-sm" style="flex:1" onclick="MemoryApp.promptImportBackup()">恢复备份</button>
+        </div>
       </div>
     `;
   }
@@ -3653,9 +3910,12 @@ window.MemoryApp = (function () {
     startPracticeGroup,
     startAllDuePractice,
     startSubjectWrongPractice,
+    startSubjectBookmarkPractice,
     startPracticeBatch,
     openPracticeCard,
     dismissBackupReminder,
+    selectIdentityPreset,
+    resumeLastStudied,
     goPickFocusFromHome,
     setPracticeSeg,
     toggleAdultCat,
@@ -3664,11 +3924,16 @@ window.MemoryApp = (function () {
     toggleFocusSubject,
     speakEnglishWord,
     toggleStudyNumberCodes,
+    toggleStudyBookmark,
+    markStudyMastered,
+    reviewSessionWrongs,
     openQuickPalaceMount,
     closeQuickPalaceMount,
     setQuickPalaceFloor,
     setQuickPalaceRoom,
     confirmQuickPalaceMount,
+    toggleMineIdentity,
+    toggleMineRedeem,
     goStudyQuiz,
     chooseStudyOpt,
     submitStudyFill,

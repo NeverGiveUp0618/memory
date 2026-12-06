@@ -6,8 +6,49 @@ window.MemoryStore = (function () {
     PROGRESS: 'memweb_progress_v1',
     STUDY_PLAN: 'memweb_study_plan_v1',
     FOCUS_SUBJECTS: 'memweb_focus_subjects_v1',
-    LAST_BACKUP_AT: 'memweb_last_backup_at'
+    LAST_BACKUP_AT: 'memweb_last_backup_at',
+    PROFILE: 'memweb_profile_v1',
+    BOOKMARKS: 'memweb_bookmarks_v1',
+    LAST_STUDIED: 'memweb_last_studied_v1'
   };
+
+  const IDENTITY_PRESETS = [
+    {
+      key: 'primary',
+      label: '小学生（4–6年级）',
+      goalName: '小学语数英道法同步夯实',
+      dailyCards: 15,
+      focus: ['k12|语文', 'k12|数学', 'k12|英语', 'k12|道德与法治']
+    },
+    {
+      key: 'secondary',
+      label: '初中 / 高中生',
+      goalName: '中高考全科核心考纲冲刺',
+      dailyCards: 20,
+      focus: ['k12|语文', 'k12|英语', 'k12|历史', 'k12|道德与法治']
+    },
+    {
+      key: 'kaoyan',
+      label: '考研 / 四六级 / 留学',
+      goalName: '高频大纲词汇 + 政治冲刺',
+      dailyCards: 30,
+      focus: ['adult|考研英语', 'adult|考研政治', 'adult|四六级']
+    },
+    {
+      key: 'exam_pro',
+      label: '考公 / 法考 / 职业考证',
+      goalName: '国家统考与执业资格通关',
+      dailyCards: 25,
+      focus: ['adult|考公', 'adult|法考', 'adult|教师资格证']
+    },
+    {
+      key: 'arena_pro',
+      label: '脑力竞技训练',
+      goalName: 'WMC 十项记忆竞技与千桩宫殿',
+      dailyCards: 10,
+      focus: []
+    }
+  ];
 
   function mirrorGuard() {
     if (window.MemoryGuard && typeof window.MemoryGuard.mirror === 'function') {
@@ -94,6 +135,62 @@ window.MemoryStore = (function () {
 
   function getLastBackupAt() {
     return Number(localStorage.getItem(KEYS.LAST_BACKUP_AT) || 0) || 0;
+  }
+
+  function getProfile() {
+    return safeParse(localStorage.getItem(KEYS.PROFILE), { identityKey: '', identityLabel: '' });
+  }
+
+  function applyIdentityPreset(key) {
+    const preset = IDENTITY_PRESETS.find((x) => x.key === key);
+    if (!preset) return null;
+    localStorage.setItem(KEYS.PROFILE, JSON.stringify({ identityKey: preset.key, identityLabel: preset.label }));
+    const curPlan = getStudyPlan();
+    saveStudyPlan({
+      ...curPlan,
+      goalName: preset.goalName,
+      dailyCards: preset.dailyCards
+    });
+    if (preset.focus && preset.focus.length) {
+      saveFocusSubjects(preset.focus);
+    }
+    mirrorGuard();
+    return preset;
+  }
+
+  function getBookmarks() {
+    const arr = safeParse(localStorage.getItem(KEYS.BOOKMARKS), []);
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function isBookmarked(cardId) {
+    return getBookmarks().includes(cardId);
+  }
+
+  function toggleBookmark(cardId) {
+    if (!cardId) return false;
+    const list = getBookmarks();
+    const idx = list.indexOf(cardId);
+    let added = false;
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      list.unshift(cardId);
+      added = true;
+    }
+    localStorage.setItem(KEYS.BOOKMARKS, JSON.stringify(list));
+    mirrorGuard();
+    return added;
+  }
+
+  function getLastStudied() {
+    return safeParse(localStorage.getItem(KEYS.LAST_STUDIED), null);
+  }
+
+  function setLastStudied(info) {
+    if (!info || !info.subject) return;
+    localStorage.setItem(KEYS.LAST_STUDIED, JSON.stringify({ ...info, at: Date.now() }));
+    mirrorGuard();
   }
 
   function needsBackupReminder() {
@@ -215,11 +312,13 @@ window.MemoryStore = (function () {
     mirrorGuard();
     return JSON.stringify(
       {
-        version: 1,
+        version: 2,
         exportedAt: Date.now(),
         tools: getTools(),
         progress: getProgress(),
-        focusSubjects: getFocusSubjects()
+        focusSubjects: getFocusSubjects(),
+        profile: getProfile(),
+        bookmarks: getBookmarks()
       },
       null,
       2
@@ -237,6 +336,12 @@ window.MemoryStore = (function () {
       if (Array.isArray(parsed.focusSubjects)) {
         saveFocusSubjects(parsed.focusSubjects);
       }
+      if (parsed.profile && typeof parsed.profile === 'object') {
+        localStorage.setItem(KEYS.PROFILE, JSON.stringify(parsed.profile));
+      }
+      if (Array.isArray(parsed.bookmarks)) {
+        localStorage.setItem(KEYS.BOOKMARKS, JSON.stringify(parsed.bookmarks));
+      }
       localStorage.setItem(KEYS.LAST_BACKUP_AT, String(Date.now()));
       mirrorGuard();
       return { ok: true, message: '学习进度与个人编码库已成功恢复' };
@@ -246,6 +351,7 @@ window.MemoryStore = (function () {
   }
 
   return {
+    IDENTITY_PRESETS,
     todayStr,
     getTools,
     saveTools,
@@ -254,6 +360,13 @@ window.MemoryStore = (function () {
     getFocusSubjects,
     saveFocusSubjects,
     toggleFocusSubject,
+    getProfile,
+    applyIdentityPreset,
+    getBookmarks,
+    isBookmarked,
+    toggleBookmark,
+    getLastStudied,
+    setLastStudied,
     getLastBackupAt,
     needsBackupReminder,
     getProgress,

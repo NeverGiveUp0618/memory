@@ -3162,3 +3162,156 @@ html, body {
 .backup-remind-card {
   border-left: 3px solid var(--primary);
 }
+
+/* ==================== V61 极简分段导航、紧凑九宫格与手风琴折叠 ==================== */
+.seg-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--card);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+.seg-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-sec);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 6px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.seg-tab.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(59, 102, 245, 0.25);
+}
+
+.compact-subj-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.compact-subj-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 6px 10px;
+  border-radius: 16px;
+  border: var(--card-border);
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  text-align: center;
+}
+
+.compact-subj-tile:active {
+  transform: scale(0.97);
+}
+
+.compact-subj-icon svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.compact-subj-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.compact-subj-cnt {
+  font-size: 11px;
+  color: var(--text-sec);
+}
+
+.fold-card {
+  background: var(--card);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.fold-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 15px;
+  cursor: pointer;
+}
+
+.fold-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.fold-card-body {
+  padding: 0 12px 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  padding-top: 10px;
+}
+
+.focus-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.focus-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: var(--card-border);
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.focus-pill-btn small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.chip-row-scroll {
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.chip-row-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.chip-row-scroll .chip {
+  flex-shrink: 0;
+}
+
+@media (min-width: 521px) {
+  .compact-subj-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+}

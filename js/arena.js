@@ -267,7 +267,7 @@ window.MemoryArena = (function () {
 
   /* ==================== 竞技记忆大厅 ==================== */
   function renderArenaHome(deps) {
-    const { Store, ART, esc } = deps;
+    const { Store, ART, esc, arenaSeg = 'classic', showRecords = false } = deps;
     const progress = Store.getProgress();
     const records = progress.arenaRecords || [];
     const bestMap = {};
@@ -283,6 +283,59 @@ window.MemoryArena = (function () {
     const todayKey = Store.todayStr();
     const todayArena = (progress.dailyLog && progress.dailyLog[todayKey] && progress.dailyLog[todayKey].arena) || 0;
     const trainedEvents = new Set(records.map((r) => r.eventKey)).size;
+
+    const CLASSIC_KEYS = ['speed_numbers', 'speed_cards', 'random_words', 'spoken_numbers'];
+    const classicEvents = Codes.WMC_EVENTS.filter((e) => CLASSIC_KEYS.includes(e.key));
+    const advancedEvents = Codes.WMC_EVENTS.filter((e) => !CLASSIC_KEYS.includes(e.key));
+
+    const renderWmcList = (list) => `
+      <div class="app-grid">
+        ${list
+          .map((e) => {
+            const idx = Codes.WMC_EVENTS.findIndex((x) => x.key === e.key);
+            const cfg = EVENT_CONFIG[e.key] || { glow: 'glow-blue', short: e.stdTime };
+            const best = bestMap[e.key];
+            const sub = best
+              ? `最佳 ${best.score}/${best.total} · ${best.durationSec}秒`
+              : `${cfg.short} · ${e.masterTarget}`;
+            return `
+              <div class="app-card ${cfg.glow}" onclick="MemoryApp.startArena('${e.key}')">
+                <div class="app-card-text">
+                  <div class="app-card-title"><span class="arena-seq">${idx + 1}</span>${esc(e.name)}</div>
+                  <div class="app-card-sub">${esc(sub)}</div>
+                </div>
+                <div class="app-card-art">${formatEventArt(e.key, ART)}</div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+
+    const drillHtml = `
+      <div class="arena-drill-grid">
+        ${DRILL_EVENTS.map((d) => {
+          const best = bestMap[d.key];
+          const sub = best ? `最佳 ${best.score}/${best.total} · ${best.durationSec}秒` : d.short;
+          return `
+            <div class="app-card ${d.glow}" onclick="MemoryApp.startArena('${d.key}')">
+              <div class="app-card-text">
+                <div class="app-card-title">${esc(d.name)}</div>
+                <div class="app-card-sub">${esc(sub)}</div>
+              </div>
+              <div class="app-card-art">${formatEventArt(d.key, ART)}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    const bodyHtml =
+      arenaSeg === 'drill'
+        ? drillHtml
+        : arenaSeg === 'advanced'
+        ? renderWmcList(advancedEvents)
+        : renderWmcList(classicEvents);
 
     const recentHtml = records.length
       ? records
@@ -306,82 +359,43 @@ window.MemoryArena = (function () {
             `;
           })
           .join('')
-      : '<div class="muted" style="text-align:center;padding:12px 0">还没有训练记录，先从基本功速训或任意 WMC 项目开始吧！</div>';
+      : '<div class="muted" style="text-align:center;padding:12px 0">还没有训练记录，先从任意项目开始吧</div>';
 
     return `
-      <div class="card" style="padding:14px 16px;margin-bottom:14px">
-        <div class="row" style="margin-bottom:10px">
-          <div>
-            <div style="font-size:15.5px;font-weight:700">世界脑力锦标赛 · 全 10 项训练场</div>
-            <div class="muted">工具底座 + 基本功速训 + WMC 10 项全开放，客观计时判分</div>
-          </div>
-          <button class="btn btn-outline btn-sm" style="flex-shrink:0" onclick="MemoryApp.switchTab('practice')">去实战</button>
-        </div>
-        <div class="kpi-grid" style="margin-bottom:0">
-          <div class="kpi-box"><div class="kpi-num">10 / 10</div><div class="kpi-label">WMC 赛项已开放</div></div>
-          <div class="kpi-box"><div class="kpi-num">${todayArena}</div><div class="kpi-label">今日训练轮</div></div>
-          <div class="kpi-box"><div class="kpi-num">${records.length}</div><div class="kpi-label">累计完成（${trainedEvents}项）</div></div>
-        </div>
-      </div>
-
-      <div class="group-label">个人记忆工具（编码与千桩宫殿）</div>
-      <div class="app-grid app-grid-2-desk">
+      <div class="app-grid app-grid-2-desk" style="margin-bottom:12px">
         <div class="app-card glow-indigo" onclick="MemoryApp.openCodes()">
           <div class="app-card-text">
             <div class="app-card-title">编码库</div>
-            <div class="app-card-sub">00–99 横版超清 · 52 姚记扑克</div>
+            <div class="app-card-sub">00–99 实图 · 52 姚记扑克</div>
           </div>
           <div class="app-card-art">${ART.palace}</div>
         </div>
         <div class="app-card glow-green" onclick="MemoryApp.openPalace()">
           <div class="app-card-text">
-            <div class="app-card-title">千桩记忆宫殿</div>
-            <div class="app-card-sub">10层100房1000桩 · 巡航挂图</div>
+            <div class="app-card-title">千桩宫殿</div>
+            <div class="app-card-sub">10层100房 · 巡航挂图</div>
           </div>
           <div class="app-card-art">${ART.grad}</div>
         </div>
       </div>
 
-      <div class="group-label">基本功闪电速训（每天 3 分钟练出条件反射）</div>
-      <div class="arena-drill-grid">
-        ${DRILL_EVENTS.map((d) => {
-          const best = bestMap[d.key];
-          const sub = best ? `最佳 ${best.score}/${best.total} · ${best.durationSec}秒` : d.short;
-          return `
-            <div class="app-card ${d.glow}" onclick="MemoryApp.startArena('${d.key}')">
-              <div class="app-card-text">
-                <div class="app-card-title">${esc(d.name)}</div>
-                <div class="app-card-sub">${esc(sub)}</div>
-              </div>
-              <div class="app-card-art">${formatEventArt(d.key, ART)}</div>
-            </div>
-          `;
-        }).join('')}
+      <div class="seg-tabs" style="margin-bottom:12px">
+        <button class="seg-tab ${arenaSeg === 'classic' ? 'active' : ''}" onclick="MemoryApp.setArenaSeg('classic')">经典赛项 (4)</button>
+        <button class="seg-tab ${arenaSeg === 'drill' ? 'active' : ''}" onclick="MemoryApp.setArenaSeg('drill')">基本功速训 (3)</button>
+        <button class="seg-tab ${arenaSeg === 'advanced' ? 'active' : ''}" onclick="MemoryApp.setArenaSeg('advanced')">进阶全项 (6)</button>
       </div>
 
-      <div class="group-label">世界脑力锦标赛 WMC 全部 10 项</div>
-      <div class="app-grid">
-        ${Codes.WMC_EVENTS.map((e, idx) => {
-          const cfg = EVENT_CONFIG[e.key] || { glow: 'glow-blue', short: e.stdTime };
-          const best = bestMap[e.key];
-          const sub = best
-            ? `最佳 ${best.score}/${best.total} · ${best.durationSec}秒`
-            : `${cfg.short} · ${e.masterTarget}`;
-          return `
-            <div class="app-card ${cfg.glow}" onclick="MemoryApp.startArena('${e.key}')">
-              <div class="app-card-text">
-                <div class="app-card-title"><span class="arena-seq">${idx + 1}</span>${esc(e.name)}</div>
-                <div class="app-card-sub">${esc(sub)}</div>
-              </div>
-              <div class="app-card-art">${formatEventArt(e.key, ART)}</div>
-            </div>
-          `;
-        }).join('')}
-      </div>
+      ${bodyHtml}
 
-      <div class="group-label">最近训练成绩</div>
-      <div class="card" style="padding:12px 14px">
-        ${recentHtml}
+      <div class="fold-card" style="margin-top:14px">
+        <div class="fold-card-head" onclick="MemoryApp.toggleArenaRecords()">
+          <div>
+            <div class="fold-card-title">训练记录与统计</div>
+            <div class="muted" style="font-size:11.5px">今日 ${todayArena} 轮 · 累计 ${records.length} 轮（覆盖 ${trainedEvents} 项）</div>
+          </div>
+          <span class="prac-arrow">${showRecords ? '▾' : '▸'}</span>
+        </div>
+        ${showRecords ? `<div class="fold-card-body">${recentHtml}</div>` : ''}
       </div>
     `;
   }

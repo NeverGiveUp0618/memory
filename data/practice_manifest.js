@@ -1,5 +1,5 @@
 // 全站 20 个纯考纲学科轻量目录索引 + 按需懒加载引擎（首屏免加载 4.4MB 题库）
-window.MEMORY_PRACTICE_VERSION = '60';
+window.MEMORY_PRACTICE_VERSION = '61';
 
 window.MEMORY_PRACTICE_MANIFEST = [
   // K12 中小学 9 科（人教/统编版四年级至高三）

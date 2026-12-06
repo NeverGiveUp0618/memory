@@ -43,6 +43,9 @@ loadInSandbox('data/practice_geo_bio_jh.js', sandbox);
 loadInSandbox('data/practice_pc_jh.js', sandbox);
 loadInSandbox('data/practice_gongkao.js', sandbox);
 loadInSandbox('data/practice_gongkao_ext.js', sandbox);
+loadInSandbox('data/practice_gongkao_idioms.js', sandbox);
+loadInSandbox('data/practice_gongkao_detail1.js', sandbox);
+loadInSandbox('data/practice_gongkao_detail2.js', sandbox);
 loadInSandbox('data/practice_ky_en.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
@@ -137,7 +140,7 @@ pData.forEach((card) => {
     assert.ok(cnt >= 12, `${subj} ${ph} 题量不足: ${cnt}`);
   });
 });
-assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考公').length >= 200, '考公完整题库应满 200 条');
+assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考公').length >= 560, '考公完整题库应满 560 条');
 assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考研英语').length >= 5500, '考研英语应覆盖完整 5500+ 大纲词库');
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
@@ -240,6 +243,9 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_pc_jh.js', navBox);
   loadInSandbox('data/practice_gongkao.js', navBox);
   loadInSandbox('data/practice_gongkao_ext.js', navBox);
+  loadInSandbox('data/practice_gongkao_idioms.js', navBox);
+  loadInSandbox('data/practice_gongkao_detail1.js', navBox);
+  loadInSandbox('data/practice_gongkao_detail2.js', navBox);
   loadInSandbox('data/practice_ky_en.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);

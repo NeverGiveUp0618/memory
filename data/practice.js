@@ -128,6 +128,9 @@ window.MEMORY_PRACTICE_DATA = [
     ...(window.MEMORY_PRACTICE_PC_JH || []),
     ...(window.MEMORY_PRACTICE_GONGKAO || []),
     ...(window.MEMORY_PRACTICE_GONGKAO_EXT || []),
+    ...(window.MEMORY_PRACTICE_GONGKAO_IDIOMS || []),
+    ...(window.MEMORY_PRACTICE_GONGKAO_DETAIL1 || []),
+    ...(window.MEMORY_PRACTICE_GONGKAO_DETAIL2 || []),
     ...(window.MEMORY_PRACTICE_KY_EN || [])
   ];
   const all = extra.concat(window.MEMORY_PRACTICE_DATA);

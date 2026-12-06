@@ -1,30 +1,31 @@
 // 网络优先策略（Network-First），保证发给别人永远看到最新版，离线时再降级读缓存
-const CACHE_NAME = 'memory-web-v46';
+const CACHE_NAME = 'memory-web-v47';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css?v=46',
-  './data/codes.js?v=46',
-  './data/arena_data.js?v=46',
-  './data/palace_all.js?v=46',
-  './data/courses.js?v=46',
-  './data/practice_cn_p46.js?v=46',
-  './data/practice_cn_jh.js?v=46',
-  './data/practice_en_p46.js?v=46',
-  './data/practice_en_jh.js?v=46',
-  './data/practice_daofa_p46.js?v=46',
-  './data/practice_pol_jh.js?v=46',
-  './data/practice_his_jh.js?v=46',
-  './data/practice_geo_bio_jh.js?v=46',
-  './data/practice_pc_jh.js?v=46',
-  './data/practice_gongkao.js?v=46',
-  './data/practice_ky_en.js?v=46',
-  './data/practice.js?v=46',
-  './js/srs.js?v=46',
-  './js/store.js?v=46',
-  './js/arena.js?v=46',
-  './js/app.js?v=46'
+  './css/style.css?v=47',
+  './data/codes.js?v=47',
+  './data/arena_data.js?v=47',
+  './data/palace_all.js?v=47',
+  './data/courses.js?v=47',
+  './data/practice_cn_p46.js?v=47',
+  './data/practice_cn_jh.js?v=47',
+  './data/practice_en_p46.js?v=47',
+  './data/practice_en_jh.js?v=47',
+  './data/practice_daofa_p46.js?v=47',
+  './data/practice_pol_jh.js?v=47',
+  './data/practice_his_jh.js?v=47',
+  './data/practice_geo_bio_jh.js?v=47',
+  './data/practice_pc_jh.js?v=47',
+  './data/practice_gongkao.js?v=47',
+  './data/practice_gongkao_ext.js?v=47',
+  './data/practice_ky_en.js?v=47',
+  './data/practice.js?v=47',
+  './js/srs.js?v=47',
+  './js/store.js?v=47',
+  './js/arena.js?v=47',
+  './js/app.js?v=47'
 ];
 
 self.addEventListener('install', (event) => {

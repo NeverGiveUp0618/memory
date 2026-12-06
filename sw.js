@@ -1,19 +1,19 @@
 // 网络优先策略（Network-First），保证发给别人永远看到最新版，离线时再降级读缓存
-const CACHE_NAME = 'memory-web-v40';
+const CACHE_NAME = 'memory-web-v41';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css?v=40',
-  './data/codes.js?v=40',
-  './data/arena_data.js?v=40',
-  './data/palace_all.js?v=40',
-  './data/courses.js?v=40',
-  './data/practice.js?v=40',
-  './js/srs.js?v=40',
-  './js/store.js?v=40',
-  './js/arena.js?v=40',
-  './js/app.js?v=40'
+  './css/style.css?v=41',
+  './data/codes.js?v=41',
+  './data/arena_data.js?v=41',
+  './data/palace_all.js?v=41',
+  './data/courses.js?v=41',
+  './data/practice.js?v=41',
+  './js/srs.js?v=41',
+  './js/store.js?v=41',
+  './js/arena.js?v=41',
+  './js/app.js?v=41'
 ];
 
 self.addEventListener('install', (event) => {

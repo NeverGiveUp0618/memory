@@ -413,7 +413,7 @@ window.MemoryArena = (function () {
           key,
           promptText: key,
           answer: item.word,
-          img: `./img/num/${key}.webp?v=40`,
+          img: `./img/num/${key}.webp?v=41`,
           options: shuffle([item.word, ...distractors])
         });
       }
@@ -435,9 +435,9 @@ window.MemoryArena = (function () {
           promptType: 'card',
           key: card.key,
           promptText: `${card.symbol}${card.rank}`,
-          faceImg: `./img/poker/${card.key}.webp?v=40`,
+          faceImg: `./img/poker/${card.key}.webp?v=41`,
           answer: ansLabel,
-          img: `${code.img}?v=40`,
+          img: `${code.img}?v=41`,
           options: shuffle([ansLabel, ...distractors])
         });
       }
@@ -472,7 +472,7 @@ window.MemoryArena = (function () {
             key: `${b1} ${b2}`,
             promptText: `${b1} ${b2}`,
             answer: ansLabel,
-            img: `./img/num/${num}.webp?v=40`,
+            img: `./img/num/${num}.webp?v=41`,
             options: shuffle([ansLabel, ...distractors])
           });
         }
@@ -1015,7 +1015,7 @@ window.MemoryArena = (function () {
             const code = Codes.DEFAULT_NUMBER_CODES[pk];
             return `<div class="pair-cell"><div class="pair-num">${p}</div>${
               a.showHint && code
-                ? `<img class="pair-thumb" src="./img/num/${pk}.webp?v=40" alt="${esc(code.word)}" loading="lazy" onclick="MemoryApp.openCodeZoom('number', '${pk}')" style="cursor:pointer" /><div class="pair-hint">${esc(code.word)}</div>`
+                ? `<img class="pair-thumb" src="./img/num/${pk}.webp?v=41" alt="${esc(code.word)}" loading="lazy" onclick="MemoryApp.openCodeZoom('number', '${pk}')" style="cursor:pointer" /><div class="pair-hint">${esc(code.word)}</div>`
                 : ''
             }</div>`;
           })
@@ -1085,7 +1085,7 @@ window.MemoryArena = (function () {
                   const code = Codes.DEFAULT_CARD_CODES[c.key];
                   return `
                     <div class="arena-flip-card-box">
-                      <img src="./img/poker/${c.key}.webp?v=40" alt="${c.symbol}${c.rank}" class="arena-flip-img" />
+                      <img src="./img/poker/${c.key}.webp?v=41" alt="${c.symbol}${c.rank}" class="arena-flip-img" />
                       ${a.showHint && code ? `<div class="arena-flip-hint">${code.numCode} · ${esc(code.word)}</div>` : ''}
                     </div>
                   `;
@@ -1104,7 +1104,7 @@ window.MemoryArena = (function () {
           <div class="poker-grid">${cards
             .map((c, idx) => {
               const code = Codes.DEFAULT_CARD_CODES[c.key];
-              return `<div class="poker-tile"><div class="muted" style="font-size:11px">#${idx + 1}</div><img class="arena-poker-img" src="./img/poker/${c.key}.webp?v=40" alt="${c.symbol}${c.rank}" loading="lazy" />${
+              return `<div class="poker-tile"><div class="muted" style="font-size:11px">#${idx + 1}</div><img class="arena-poker-img" src="./img/poker/${c.key}.webp?v=41" alt="${c.symbol}${c.rank}" loading="lazy" />${
                 a.showHint && code
                   ? `<div class="pair-hint" style="cursor:pointer" onclick="MemoryApp.openCodeZoom('card', '${c.key}')">${code.numCode} ${esc(code.word)}</div>`
                   : ''

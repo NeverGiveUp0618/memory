@@ -1334,7 +1334,7 @@ window.MemoryApp = (function () {
           key: k,
           label: k,
           word: Codes.DEFAULT_NUMBER_CODES[k].word,
-          img: `./img/num/${k}.webp?v=40`
+          img: `./img/num/${k}.webp?v=41`
         }))
         .filter((x) => !kw || x.label.includes(kw) || x.word.toLowerCase().includes(kw));
 
@@ -1367,8 +1367,8 @@ window.MemoryApp = (function () {
         numCode: c.numCode || '',
         isRed: c.isRed,
         word: cardCode.word || '',
-        faceImg: `${c.faceImg}?v=40`,
-        backImg: `${cardCode.img}?v=40`,
+        faceImg: `${c.faceImg}?v=41`,
+        backImg: `${cardCode.img}?v=41`,
         search: `${c.seq} ${c.suitName}${c.rank} ${c.symbol}${c.rank} ${c.numCode || ''} ${cardCode.word || ''}`.toLowerCase()
       };
     }).filter((x) => !kw || x.search.includes(kw));
@@ -1481,7 +1481,7 @@ window.MemoryApp = (function () {
       const item = Codes.DEFAULT_CARD_CODES[key];
       if (!card || !item) return;
       currentZoom = { mode, key };
-      img.src = mode === 'cardFace' ? `${card.faceImg}?v=40` : `${item.img}?v=40`;
+      img.src = mode === 'cardFace' ? `${card.faceImg}?v=41` : `${item.img}?v=41`;
       img.alt = mode === 'cardFace' ? `${card.symbol}${card.rank}` : item.word;
       keyEl.textContent = `${card.symbol}${card.rank}`;
       keyEl.classList.toggle('red', !!card.isRed);
@@ -1490,7 +1490,7 @@ window.MemoryApp = (function () {
       const item = Codes.DEFAULT_NUMBER_CODES[key];
       if (!item) return;
       currentZoom = { mode: 'number', key };
-      img.src = `./img/num/${key}.webp?v=40`;
+      img.src = `./img/num/${key}.webp?v=41`;
       img.alt = item.word;
       keyEl.textContent = key;
       keyEl.classList.remove('red');

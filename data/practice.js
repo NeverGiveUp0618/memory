@@ -151,8 +151,10 @@ window.MEMORY_PRACTICE_DATA = [
     ...(window.MEMORY_PRACTICE_MED3 || []),
     ...(window.MEMORY_PRACTICE_MED4 || [])
   ];
-  const all = extra.concat(window.MEMORY_PRACTICE_DATA);
-  all.forEach((c) => {
+  const rawAll = extra.concat(window.MEMORY_PRACTICE_DATA);
+  const seenKey = new Set();
+  const all = [];
+  rawAll.forEach((c) => {
     if (!c.phase) {
       if (['四年级', '五年级', '六年级'].includes(c.grade)) c.phase = '小学';
       else if (['七年级', '八年级', '九年级', '初中'].includes(c.grade)) c.phase = '初中';
@@ -162,6 +164,11 @@ window.MEMORY_PRACTICE_DATA = [
     // 暂清空旧助记内容，待用户定好统一助记规则后再按规则统一生成
     c.methodType = '';
     c.mnemonic = '';
+    // 同赛道同学科同标题去重（保留首次出现的完整版本）
+    const dedupeKey = `${c.track}|${c.subject}|${String(c.front || '').trim().toLowerCase()}`;
+    if (seenKey.has(dedupeKey)) return;
+    seenKey.add(dedupeKey);
+    all.push(c);
   });
   window.MEMORY_PRACTICE_DATA = all;
 })();

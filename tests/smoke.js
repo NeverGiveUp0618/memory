@@ -36,11 +36,14 @@ loadInSandbox('data/practice_cn_p46.js', sandbox);
 loadInSandbox('data/practice_cn_jh.js', sandbox);
 loadInSandbox('data/practice_en_p46.js', sandbox);
 loadInSandbox('data/practice_en_jh.js', sandbox);
+loadInSandbox('data/practice_en_syllabus.js', sandbox);
 loadInSandbox('data/practice_daofa_p46.js', sandbox);
 loadInSandbox('data/practice_pol_jh.js', sandbox);
 loadInSandbox('data/practice_his_jh.js', sandbox);
 loadInSandbox('data/practice_geo_bio_jh.js', sandbox);
 loadInSandbox('data/practice_pc_jh.js', sandbox);
+loadInSandbox('data/practice_k12_ext1.js', sandbox);
+loadInSandbox('data/practice_k12_ext2.js', sandbox);
 loadInSandbox('data/practice_gongkao.js', sandbox);
 loadInSandbox('data/practice_gongkao_ext.js', sandbox);
 loadInSandbox('data/practice_gongkao_idioms.js', sandbox);
@@ -49,6 +52,7 @@ loadInSandbox('data/practice_gongkao_detail2.js', sandbox);
 loadInSandbox('data/practice_ky_en.js', sandbox);
 loadInSandbox('data/practice_ky_pol1.js', sandbox);
 loadInSandbox('data/practice_ky_pol2.js', sandbox);
+loadInSandbox('data/practice_ky_pol_ext.js', sandbox);
 loadInSandbox('data/practice_fakao1.js', sandbox);
 loadInSandbox('data/practice_fakao2.js', sandbox);
 loadInSandbox('data/practice_fakao3.js', sandbox);
@@ -157,8 +161,8 @@ pData.forEach((card) => {
 assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考公').length >= 560, '考公完整题库应满 560 条');
 assert.ok(pData.filter((c) => c.track === 'adult' && c.subject === '考研英语').length >= 5500, '考研英语应覆盖完整 5500+ 大纲词库');
 const kyPolCards = pData.filter((c) => c.track === 'adult' && c.subject === '考研政治');
-assert.ok(kyPolCards.length >= 170, `考研政治五科考点应 >= 170 条，当前 ${kyPolCards.length}`);
-['马原', '毛中特', '习思想', '史纲', '思修法基'].forEach((mod) => {
+assert.ok(kyPolCards.length >= 220, `考研政治考点应 >= 220 条，当前 ${kyPolCards.length}`);
+['马原', '毛中特', '习思想', '史纲', '思修法基', '当代与时政'].forEach((mod) => {
   assert.ok(kyPolCards.some((c) => c.grade === mod), `考研政治缺少模块: ${mod}`);
 });
 const fakaoCards = pData.filter((c) => c.track === 'adult' && c.subject === '法考');
@@ -270,11 +274,14 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_cn_jh.js', navBox);
   loadInSandbox('data/practice_en_p46.js', navBox);
   loadInSandbox('data/practice_en_jh.js', navBox);
+  loadInSandbox('data/practice_en_syllabus.js', navBox);
   loadInSandbox('data/practice_daofa_p46.js', navBox);
   loadInSandbox('data/practice_pol_jh.js', navBox);
   loadInSandbox('data/practice_his_jh.js', navBox);
   loadInSandbox('data/practice_geo_bio_jh.js', navBox);
   loadInSandbox('data/practice_pc_jh.js', navBox);
+  loadInSandbox('data/practice_k12_ext1.js', navBox);
+  loadInSandbox('data/practice_k12_ext2.js', navBox);
   loadInSandbox('data/practice_gongkao.js', navBox);
   loadInSandbox('data/practice_gongkao_ext.js', navBox);
   loadInSandbox('data/practice_gongkao_idioms.js', navBox);
@@ -283,6 +290,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_ky_en.js', navBox);
   loadInSandbox('data/practice_ky_pol1.js', navBox);
   loadInSandbox('data/practice_ky_pol2.js', navBox);
+  loadInSandbox('data/practice_ky_pol_ext.js', navBox);
   loadInSandbox('data/practice_fakao1.js', navBox);
   loadInSandbox('data/practice_fakao2.js', navBox);
   loadInSandbox('data/practice_fakao3.js', navBox);

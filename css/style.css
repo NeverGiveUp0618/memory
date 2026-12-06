@@ -761,7 +761,7 @@ html, body {
 .code-thumb {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 2;
   border-radius: 10px;
   object-fit: cover;
   background: #FFFFFF;
@@ -802,7 +802,7 @@ html, body {
 .code-lightbox-img {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  max-height: 58vh;
   object-fit: contain;
   border-radius: 14px;
   background: #FFFFFF;

@@ -1339,7 +1339,7 @@ window.MemoryApp = (function () {
             const code = Codes.DEFAULT_NUMBER_CODES[pk];
             return `<div class="pair-cell"><div class="pair-num">${p}</div>${
               a.showHint && code
-                ? `<img class="pair-thumb" src="./img/num/${pk}.webp?v=29" alt="${esc(code.word)}" loading="lazy" onclick="MemoryApp.openCodeZoom('number', '${pk}')" style="cursor:pointer" /><div class="pair-hint">${esc(code.word)}</div>`
+                ? `<img class="pair-thumb" src="./img/num/${pk}.webp?v=38" alt="${esc(code.word)}" loading="lazy" onclick="MemoryApp.openCodeZoom('number', '${pk}')" style="cursor:pointer" /><div class="pair-hint">${esc(code.word)}</div>`
                 : ''
             }</div>`;
           })
@@ -1348,7 +1348,7 @@ window.MemoryApp = (function () {
         content = `<div class="poker-grid">${a.targetCards
           .map((c, idx) => {
             const code = Codes.DEFAULT_CARD_CODES[c.key];
-            return `<div class="poker-tile"><div class="muted" style="font-size:11px">#${idx + 1}</div><img class="arena-poker-img" src="./img/poker/${c.key}.webp?v=29" alt="${c.symbol}${c.rank}" loading="lazy" />${
+            return `<div class="poker-tile"><div class="muted" style="font-size:11px">#${idx + 1}</div><img class="arena-poker-img" src="./img/poker/${c.key}.webp?v=38" alt="${c.symbol}${c.rank}" loading="lazy" />${
               a.showHint && code
                 ? `<div class="pair-hint" style="cursor:pointer" onclick="MemoryApp.openCodeZoom('card', '${c.key}')">${code.numCode} ${esc(code.word)}</div>`
                 : ''
@@ -1622,7 +1622,7 @@ window.MemoryApp = (function () {
           key: k,
           label: k,
           word: Codes.DEFAULT_NUMBER_CODES[k].word,
-          img: `./img/num/${k}.webp?v=29`
+          img: `./img/num/${k}.webp?v=38`
         }))
         .filter((x) => !kw || x.label.includes(kw) || x.word.toLowerCase().includes(kw));
 
@@ -1655,8 +1655,8 @@ window.MemoryApp = (function () {
         numCode: c.numCode || '',
         isRed: c.isRed,
         word: cardCode.word || '',
-        faceImg: `${c.faceImg}?v=29`,
-        backImg: `${cardCode.img}?v=29`,
+        faceImg: `${c.faceImg}?v=38`,
+        backImg: `${cardCode.img}?v=38`,
         search: `${c.seq} ${c.suitName}${c.rank} ${c.symbol}${c.rank} ${c.numCode || ''} ${cardCode.word || ''}`.toLowerCase()
       };
     }).filter((x) => !kw || x.search.includes(kw));
@@ -1671,7 +1671,7 @@ window.MemoryApp = (function () {
         </div>
         <input class="input" value="${esc(ui.codeSearch)}" placeholder="搜索序号、花色或编码词（如 1、黑桃A、71、奇异果）" oninput="MemoryApp.setCodeSearch(this.value)" />
         <div class="row" style="margin-top:10px;gap:8px;align-items:center">
-          <div class="muted" style="margin:0;flex:1">点击扑克牌翻到背面查看对应数字编码，再点翻回正面。</div>
+          <div class="muted" style="margin:0;flex:1">单击扑克牌放大查看，双击翻面查看对应数字编码。</div>
           <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleAllPokerFlip()">${allFlipped ? '全部翻回正面' : '全部翻到背面'}</button>
         </div>
       </div>
@@ -1680,7 +1680,7 @@ window.MemoryApp = (function () {
           .map((x) => {
             const isFlipped = flippedPokerSet.has(x.key);
             return `
-              <div class="poker-flip-card ${isFlipped ? 'flipped' : ''}" data-card-key="${x.key}" onclick="MemoryApp.togglePokerFlip('${x.key}', this)">
+              <div class="poker-flip-card ${isFlipped ? 'flipped' : ''}" data-card-key="${x.key}" onclick="MemoryApp.handlePokerCardTap('${x.key}', this)">
                 <div class="poker-flip-inner">
                   <div class="poker-flip-front">
                     <span class="poker-seq-badge">${esc(x.numCode)}</span>
@@ -1694,7 +1694,6 @@ window.MemoryApp = (function () {
                     <img class="poker-back-thumb" src="${x.backImg}" alt="${esc(x.word)}" loading="lazy" />
                     <div class="poker-back-code">${esc(x.numCode)}</div>
                     <div class="poker-back-word">${esc(x.word)}</div>
-                    <button type="button" class="poker-back-zoom" onclick="event.stopPropagation();MemoryApp.openCodeZoom('card','${x.key}')">放大</button>
                   </div>
                 </div>
               </div>
@@ -1703,6 +1702,33 @@ window.MemoryApp = (function () {
           .join('')}
       </div>
     `;
+  }
+
+  let pokerTapTimer = null;
+  let pokerLastTapKey = null;
+  let pokerLastTapAt = 0;
+
+  function handlePokerCardTap(key, el) {
+    const now = Date.now();
+    if (pokerLastTapKey === key && now - pokerLastTapAt < 280) {
+      if (pokerTapTimer) {
+        clearTimeout(pokerTapTimer);
+        pokerTapTimer = null;
+      }
+      pokerLastTapKey = null;
+      pokerLastTapAt = 0;
+      togglePokerFlip(key, el);
+      return;
+    }
+    pokerLastTapKey = key;
+    pokerLastTapAt = now;
+    if (pokerTapTimer) clearTimeout(pokerTapTimer);
+    pokerTapTimer = setTimeout(() => {
+      pokerTapTimer = null;
+      pokerLastTapKey = null;
+      const isFlipped = flippedPokerSet.has(key);
+      openCodeZoom(isFlipped ? 'card' : 'cardFace', key);
+    }, 260);
   }
 
   function togglePokerFlip(key, el) {
@@ -1738,13 +1764,13 @@ window.MemoryApp = (function () {
     const wordEl = document.getElementById('code-lightbox-word');
     if (!mask || !img || !keyEl || !wordEl) return;
 
-    if (mode === 'card') {
+    if (mode === 'card' || mode === 'cardFace') {
       const card = Codes.POKER_DECK.find((c) => c.key === key);
       const item = Codes.DEFAULT_CARD_CODES[key];
       if (!card || !item) return;
-      currentZoom = { mode: 'card', key };
-      img.src = `${item.img}?v=29`;
-      img.alt = item.word;
+      currentZoom = { mode, key };
+      img.src = mode === 'cardFace' ? `${card.faceImg}?v=38` : `${item.img}?v=38`;
+      img.alt = mode === 'cardFace' ? `${card.symbol}${card.rank}` : item.word;
       keyEl.textContent = `${card.symbol}${card.rank}`;
       keyEl.classList.toggle('red', !!card.isRed);
       wordEl.textContent = `${item.numCode} ${item.word}`;
@@ -1752,7 +1778,7 @@ window.MemoryApp = (function () {
       const item = Codes.DEFAULT_NUMBER_CODES[key];
       if (!item) return;
       currentZoom = { mode: 'number', key };
-      img.src = `./img/num/${key}.webp?v=29`;
+      img.src = `./img/num/${key}.webp?v=38`;
       img.alt = item.word;
       keyEl.textContent = key;
       keyEl.classList.remove('red');
@@ -1763,11 +1789,11 @@ window.MemoryApp = (function () {
 
   function stepCodeZoom(delta) {
     if (!currentZoom) return;
-    if (currentZoom.mode === 'card') {
+    if (currentZoom.mode === 'card' || currentZoom.mode === 'cardFace') {
       const idx = Codes.POKER_DECK.findIndex((c) => c.key === currentZoom.key);
       if (idx < 0) return;
       const nextIdx = (idx + delta + Codes.POKER_DECK.length) % Codes.POKER_DECK.length;
-      openCodeZoom('card', Codes.POKER_DECK[nextIdx].key);
+      openCodeZoom(currentZoom.mode, Codes.POKER_DECK[nextIdx].key);
     } else {
       const nextNum = (Number(currentZoom.key) + delta + 100) % 100;
       openCodeZoom('number', String(nextNum).padStart(2, '0'));
@@ -2946,6 +2972,7 @@ window.MemoryApp = (function () {
     openCodes,
     setCodeTab,
     setCodeSearch,
+    handlePokerCardTap,
     togglePokerFlip,
     toggleAllPokerFlip,
     openCodeZoom,

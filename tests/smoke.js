@@ -57,6 +57,10 @@ loadInSandbox('data/practice_fakao5.js', sandbox);
 loadInSandbox('data/practice_jiaozi1.js', sandbox);
 loadInSandbox('data/practice_jiaozi2.js', sandbox);
 loadInSandbox('data/practice_jiaozi3.js', sandbox);
+loadInSandbox('data/practice_med1.js', sandbox);
+loadInSandbox('data/practice_med2.js', sandbox);
+loadInSandbox('data/practice_med3.js', sandbox);
+loadInSandbox('data/practice_med4.js', sandbox);
 loadInSandbox('data/practice.js', sandbox);
 loadInSandbox('js/srs.js', sandbox);
 loadInSandbox('js/store.js', sandbox);
@@ -166,6 +170,11 @@ const jiaoziCards = pData.filter((c) => c.track === 'adult' && c.subject === '�
 assert.strictEqual(jiaoziCards.length, 300, `教师资格证完整考点应满 300 条，当前 ${jiaoziCards.length}`);
 ['综合素质', '教育学与教学', '教育心理学', '保教与面试'].forEach((mod) => {
   assert.ok(jiaoziCards.some((c) => c.grade === mod), `教师资格证缺少模块: ${mod}`);
+});
+const medCards = pData.filter((c) => c.track === 'adult' && c.subject === '中西医');
+assert.strictEqual(medCards.length, 460, `中西医执业医师全考纲应满 460 条，当前 ${medCards.length}`);
+['中基中诊', '中药学', '方剂学', '针灸与中医内科', '中医外妇儿', '生理与生化', '病理与药理', '西医内科', '外科妇儿与诊断', '医学人文与法规', '解剖微免'].forEach((mod) => {
+  assert.ok(medCards.some((c) => c.grade === mod), `中西医缺少模块: ${mod}`);
 });
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
@@ -282,6 +291,10 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_jiaozi1.js', navBox);
   loadInSandbox('data/practice_jiaozi2.js', navBox);
   loadInSandbox('data/practice_jiaozi3.js', navBox);
+  loadInSandbox('data/practice_med1.js', navBox);
+  loadInSandbox('data/practice_med2.js', navBox);
+  loadInSandbox('data/practice_med3.js', navBox);
+  loadInSandbox('data/practice_med4.js', navBox);
   loadInSandbox('data/practice.js', navBox);
   loadInSandbox('js/srs.js', navBox);
   loadInSandbox('js/store.js', navBox);
@@ -430,6 +443,11 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.openPracticeSubject('adult', '教师资格证');
   assert.strictEqual(title(), '教师资格证');
   assert.ok(domNodes['main-view'].innerHTML.includes('综素·职业理念（三观）'), '教资应显示综合素质职业理念分组');
+  App.goBack();
+  assert.strictEqual(title(), '实战背诵');
+  App.openPracticeSubject('adult', '中西医');
+  assert.strictEqual(title(), '中西医');
+  assert.ok(domNodes['main-view'].innerHTML.includes('中基·阴阳五行与藏象经络'), '中西医应显示中基模块分组');
   App.goBack();
   assert.strictEqual(title(), '实战背诵');
 })();

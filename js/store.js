@@ -9,7 +9,9 @@ window.MemoryStore = (function () {
     LAST_BACKUP_AT: 'memweb_last_backup_at',
     PROFILE: 'memweb_profile_v1',
     BOOKMARKS: 'memweb_bookmarks_v1',
-    LAST_STUDIED: 'memweb_last_studied_v1'
+    LAST_STUDIED: 'memweb_last_studied_v1',
+    REVIEW_MODE: 'memweb_review_mode_v1',
+    SHORT_PLAN: 'memweb_short_plan_v1'
   };
 
   const IDENTITY_PRESETS = [
@@ -193,6 +195,52 @@ window.MemoryStore = (function () {
     mirrorGuard();
   }
 
+  function getReviewMode() {
+    const v = localStorage.getItem(KEYS.REVIEW_MODE);
+    return v === 'tiered' ? 'tiered' : 'ebbinghaus';
+  }
+
+  function setReviewMode(mode) {
+    const m = mode === 'tiered' ? 'tiered' : 'ebbinghaus';
+    localStorage.setItem(KEYS.REVIEW_MODE, m);
+    mirrorGuard();
+    return m;
+  }
+
+  function getShortPlan() {
+    return safeParse(localStorage.getItem(KEYS.SHORT_PLAN), {
+      doneDays: [],
+      groupNotes: {}
+    });
+  }
+
+  function toggleShortPlanDay(dayNum) {
+    const sp = getShortPlan();
+    const set = new Set(sp.doneDays || []);
+    if (set.has(dayNum)) set.delete(dayNum);
+    else set.add(dayNum);
+    sp.doneDays = Array.from(set).sort((a, b) => a - b);
+    localStorage.setItem(KEYS.SHORT_PLAN, JSON.stringify(sp));
+    mirrorGuard();
+    return sp;
+  }
+
+  function setShortPlanNote(slotNum, text) {
+    const sp = getShortPlan();
+    if (!sp.groupNotes) sp.groupNotes = {};
+    sp.groupNotes[String(slotNum)] = String(text || '').trim();
+    localStorage.setItem(KEYS.SHORT_PLAN, JSON.stringify(sp));
+    mirrorGuard();
+    return sp;
+  }
+
+  function resetShortPlan() {
+    const fresh = { doneDays: [], groupNotes: {} };
+    localStorage.setItem(KEYS.SHORT_PLAN, JSON.stringify(fresh));
+    mirrorGuard();
+    return fresh;
+  }
+
   function needsBackupReminder() {
     const p = getProgress();
     const totalActivity = Object.values(p.dailyLog || {}).reduce((s, d) => s + (d.total || 0), 0);
@@ -367,6 +415,12 @@ window.MemoryStore = (function () {
     toggleBookmark,
     getLastStudied,
     setLastStudied,
+    getReviewMode,
+    setReviewMode,
+    getShortPlan,
+    toggleShortPlanDay,
+    setShortPlanNote,
+    resetShortPlan,
     getLastBackupAt,
     needsBackupReminder,
     getProgress,

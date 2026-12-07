@@ -66,6 +66,7 @@ window.MemoryApp = (function () {
     courseSeg: 'method',
     mineIdentityOpen: false,
     mineRedeemOpen: false,
+    shortPlanOpen: true,
     codeTab: 'number',
     codeSearch: '',
     arena: null,
@@ -537,12 +538,20 @@ window.MemoryApp = (function () {
     const ringR = 26;
     const ringC = 2 * Math.PI * ringR;
     const ringOff = ringC * (1 - pct / 100);
+    const reviewMode = Store.getReviewMode();
+    const todayTask = SRS.getTodayWeeklyTask();
     const dueHint =
-      dueNow > 0
+      reviewMode === 'tiered'
+        ? `${todayTask.label}：${todayTask.desc}`
+        : dueNow > 0
         ? `待复习 ${dueNow} 条`
         : focusKeys.length
         ? '今日主攻已清零'
         : '20 学科按需秒开';
+    const welcomeSubLine =
+      reviewMode === 'tiered'
+        ? `强弱分级模式 · 连续打卡 ${streak} 天（可切艾宾浩斯）`
+        : `已连续打卡 ${streak} 天 · 艾宾浩斯智能排程`;
 
     const backupBanner =
       Store.needsBackupReminder() && !ui.backupDismissed
@@ -640,7 +649,7 @@ window.MemoryApp = (function () {
         <div class="welcome-bar">
           <div>
             <div class="welcome-bar-title">${dueHint}</div>
-            <div class="welcome-bar-sub">已连续打卡 ${streak} 天 · 艾宾浩斯智能排程</div>
+            <div class="welcome-bar-sub">${welcomeSubLine}</div>
           </div>
           <button class="welcome-cta" onclick="MemoryApp.startAllDuePractice()">开始背诵</button>
         </div>
@@ -764,18 +773,106 @@ window.MemoryApp = (function () {
     `;
   }
 
+  function setReviewMode(mode) {
+    const m = Store.setReviewMode(mode);
+    toast(m === 'tiered' ? '已切换：强弱分级周规划模式' : '已切换：艾宾浩斯间隔曲线模式');
+    render();
+  }
+
+  function toggleShortPlanOpen() {
+    ui.shortPlanOpen = !ui.shortPlanOpen;
+    render();
+  }
+
+  function toggleShortPlanDay(dayNum) {
+    Store.toggleShortPlanDay(dayNum);
+    render();
+  }
+
+  function editShortPlanGroup(slotNum) {
+    const sp = Store.getShortPlan();
+    const cur = (sp.groupNotes && sp.groupNotes[String(slotNum)]) || '';
+    const circles = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+    const val = window.prompt(`填写第 ${circles[slotNum - 1] || slotNum} 组背诵内容（如：《出师表》第1段 / 民法合同编）：`, cur);
+    if (val === null) return;
+    Store.setShortPlanNote(slotNum, val);
+    toast('已更新分组内容');
+    render();
+  }
+
+  function resetShortPlanConfirm() {
+    if (!window.confirm('确认重置 10 组短期滚动复习表，开始新一轮打卡吗？')) return;
+    Store.resetShortPlan();
+    toast('已重置为新一轮 10 组滚动复习');
+    render();
+  }
+
+  function startTieredPractice(tier) {
+    const focusKeys = Store.getFocusSubjects();
+    const launch = () => {
+      const pool = focusKeys.length
+        ? PracticeData.filter((c) => focusKeys.includes(`${c.track}|${c.subject}`))
+        : PracticeData;
+      if (!pool.length) {
+        toast('请先进入任意学科开始背诵');
+        switchTab('practice');
+        return;
+      }
+      const srsMap = Store.getProgress().srsMap || {};
+      let picked = pool.filter((c) => SRS.getStrengthTier(srsMap[c.id]) === tier);
+      if (!picked.length && tier === 'weak') {
+        picked = pool.filter((c) => !srsMap[c.id]);
+      }
+      if (!picked.length) {
+        toast('该强度分组暂无卡片，先去新学一组或切换其他强度吧');
+        return;
+      }
+      ui.studyView = createStudySession(picked.slice(0, 40), 0);
+      pushView('practiceStudy');
+    };
+    if (focusKeys.length && PracticeLoader) {
+      const unloaded = focusKeys.filter((k) => {
+        const [tr, su] = k.split('|');
+        return !PracticeLoader.isSubjectLoaded(tr, su);
+      });
+      if (unloaded.length) {
+        toast('正在按需加载主攻学科题库...');
+        PracticeLoader.loadSubjects(unloaded).then(launch);
+        return;
+      }
+    } else if (!PracticeData.length && PracticeLoader) {
+      PracticeLoader.loadSubject('k12', '语文').then(launch);
+      return;
+    }
+    launch();
+  }
+
   function renderHomeReviewView() {
     const progress = Store.getProgress();
     const srsMap = progress.srsMap || {};
+    const reviewMode = Store.getReviewMode();
+    const focusKeys = Store.getFocusSubjects();
+    const scopedPool = focusKeys.length
+      ? PracticeData.filter((c) => focusKeys.includes(`${c.track}|${c.subject}`))
+      : PracticeData;
     const now = Date.now();
+
     let dueNow = 0;
     let dueSoon = 0;
     let mastered = 0;
+    let weakCnt = 0;
+    let midCnt = 0;
+    let highCnt = 0;
     const weakIds = [];
     let earliestFuture = Infinity;
 
-    PracticeData.forEach((c) => {
+    scopedPool.forEach((c) => {
       const st = srsMap[c.id];
+      const tier = SRS.getStrengthTier(st);
+      if (tier === 'weak') weakCnt += 1;
+      else if (tier === 'mid') midCnt += 1;
+      else if (tier === 'high') highCnt += 1;
+
       if (!st || SRS.isDue(st, now)) {
         dueNow += 1;
       } else {
@@ -793,32 +890,145 @@ window.MemoryApp = (function () {
         ? `当前已全部复习完，下一次复习：${SRS.formatNext(earliestFuture, now)}`
         : '所有知识点已进入巩固周期';
 
+    const modeTabsHtml = `
+      <div class="seg-tabs seg-tabs-2" style="margin-bottom:14px">
+        <button class="seg-tab ${reviewMode === 'ebbinghaus' ? 'active' : ''}" onclick="MemoryApp.setReviewMode('ebbinghaus')">艾宾浩斯曲线</button>
+        <button class="seg-tab ${reviewMode === 'tiered' ? 'active' : ''}" onclick="MemoryApp.setReviewMode('tiered')">强弱分级规划</button>
+      </div>
+    `;
+
+    if (reviewMode === 'ebbinghaus') {
+      return `
+        <div class="course-reading-wrap">
+          ${modeTabsHtml}
+          <div class="card">
+            <div class="row" style="margin-bottom:12px">
+              <div class="section-title" style="margin:0">艾宾浩斯间隔曲线</div>
+              <span class="tag">${dueNow > 0 ? '有到期' : '已清零'}</span>
+            </div>
+            <div class="review-pill-row">
+              <div class="review-pill">
+                <div class="review-pill-val" style="color:${dueNow > 0 ? 'var(--primary)' : 'var(--ok)'}">${dueNow}</div>
+                <div class="muted">现在到期</div>
+              </div>
+              <div class="review-pill">
+                <div class="review-pill-val">${dueSoon}</div>
+                <div class="muted">24小时内</div>
+              </div>
+              <div class="review-pill">
+                <div class="review-pill-val" style="color:var(--ok)">${mastered}</div>
+                <div class="muted">长时稳固</div>
+              </div>
+            </div>
+            <div class="muted" style="margin-bottom:14px">${esc(nextHint)}<br/>间隔阶梯：1天 → 2天 → 4天 → 7天 → 15天 → 30天</div>
+            <div class="action-bar-center">
+              <button class="btn btn-primary" onclick="MemoryApp.startAllDuePractice()">立刻复习到期</button>
+              ${
+                weakIds.length > 0
+                  ? `<button class="btn btn-outline" onclick="MemoryApp.startWeakPractice()">薄弱回炉 (${weakIds.length})</button>`
+                  : ''
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 模式二：强弱分级周规划 + 短期 10 组滚动复习表（完整融合《复习规划.xls》）
+    const todayTask = SRS.getTodayWeeklyTask(now);
+    const sp = Store.getShortPlan();
+    const doneSet = new Set(sp.doneDays || []);
+    const circles = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+
+    const weekStripHtml = SRS.WEEKLY_PLAN.map((d) => {
+      const isToday = d.day === todayTask.day;
+      return `
+        <div class="week-cell ${isToday ? 'today' : ''} tier-${d.tier}">
+          <div class="week-cell-day">${d.label}</div>
+          <div class="week-cell-tag">${d.tag}</div>
+        </div>
+      `;
+    }).join('');
+
+    const rollingGridHtml = SRS.SHORT_ROLLING_PLAN.map((item) => {
+      const done = doneSet.has(item.day);
+      return `
+        <button class="roll-cell ${done ? 'done' : ''}" onclick="MemoryApp.toggleShortPlanDay(${item.day})">
+          <div class="roll-day">第 ${item.day} 天 ${done ? '✓' : ''}</div>
+          <div class="roll-line">新学 <b>${item.learn}</b></div>
+          <div class="roll-line">复习 <b>${item.review}</b></div>
+        </button>
+      `;
+    }).join('');
+
+    const slotsHtml = circles
+      .map((sym, idx) => {
+        const note = (sp.groupNotes && sp.groupNotes[String(idx + 1)]) || '';
+        return `
+          <button class="slot-pill ${note ? 'filled' : ''}" onclick="MemoryApp.editShortPlanGroup(${idx + 1})">
+            <b>${sym}</b>
+            <span>${note ? esc(note) : '点击填写本组内容'}</span>
+          </button>
+        `;
+      })
+      .join('');
+
     return `
-      <div class="card">
-        <div class="row" style="margin-bottom:12px">
-          <div class="section-title" style="margin:0">艾宾浩斯遗忘曲线提醒</div>
-          <span class="tag">${dueNow > 0 ? '有到期' : '已清零'}</span>
+      <div class="course-reading-wrap">
+        ${modeTabsHtml}
+
+        <div class="card" style="margin-bottom:12px">
+          <div class="row" style="margin-bottom:10px">
+            <div class="section-title" style="margin:0">长期复习表 · 三强度周规划</div>
+            <span class="tag tag-green">今日：${todayTask.label}</span>
+          </div>
+          <div class="muted" style="font-size:12px;margin-bottom:12px">因材施教不盲目刷题：弱强度每周 4 次（一三四六），中强度每周 2 次（二五），高强度周日总结抽查。</div>
+
+          <div class="week-strip">${weekStripHtml}</div>
+
+          <div class="tier-grid">
+            <button class="tier-box tier-weak" onclick="MemoryApp.startTieredPractice('weak')">
+              <div class="tier-num">${weakCnt}</div>
+              <div class="tier-name">弱强度</div>
+              <div class="tier-sub">无印象 · 4次/周</div>
+            </button>
+            <button class="tier-box tier-mid" onclick="MemoryApp.startTieredPractice('mid')">
+              <div class="tier-num">${midCnt}</div>
+              <div class="tier-name">中强度</div>
+              <div class="tier-sub">提醒3次 · 2次/周</div>
+            </button>
+            <button class="tier-box tier-high" onclick="MemoryApp.startTieredPractice('high')">
+              <div class="tier-num">${highCnt}</div>
+              <div class="tier-name">高强度</div>
+              <div class="tier-sub">提醒1次 · 抽查</div>
+            </button>
+          </div>
+
+          <button class="btn btn-primary" style="margin-top:14px" onclick="MemoryApp.startTieredPractice('${todayTask.tier}')">
+            按今日规划开练（${todayTask.label} · ${todayTask.desc}）
+          </button>
         </div>
-        <div class="review-pill-row">
-          <div class="review-pill">
-            <div class="review-pill-val" style="color:${dueNow > 0 ? 'var(--primary)' : 'var(--ok)'}">${dueNow}</div>
-            <div class="muted">现在到期</div>
+
+        <div class="fold-card">
+          <div class="fold-card-head" onclick="MemoryApp.toggleShortPlanOpen()">
+            <div>
+              <div class="fold-card-title">短期复习表 · ①–⑩ 滚动打卡（${doneSet.size}/10 天）</div>
+              <div class="muted" style="font-size:11.5px">把新内容拆成 10 组，按 10 天滚雪球式强化巩固</div>
+            </div>
+            <span class="prac-arrow">${ui.shortPlanOpen ? '▾' : '▸'}</span>
           </div>
-          <div class="review-pill">
-            <div class="review-pill-val">${dueSoon}</div>
-            <div class="muted">24小时内</div>
-          </div>
-          <div class="review-pill">
-            <div class="review-pill-val" style="color:var(--ok)">${mastered}</div>
-            <div class="muted">长时稳固</div>
-          </div>
-        </div>
-        <div class="muted" style="margin-bottom:16px">${esc(nextHint)}</div>
-        <div class="row">
-          <button class="btn btn-primary" style="flex:1" onclick="MemoryApp.startAllDuePractice()">立刻复习到期</button>
           ${
-            weakIds.length > 0
-              ? `<button class="btn btn-outline" style="flex:1" onclick="MemoryApp.startWeakPractice()">薄弱回炉（${weakIds.length}）</button>`
+            ui.shortPlanOpen
+              ? `
+                <div class="fold-card-body">
+                  <div class="roll-grid">${rollingGridHtml}</div>
+                  <div class="row" style="margin:12px 0 8px">
+                    <span class="muted" style="font-size:12px;font-weight:700">①–⑩ 分组内容备注（点击可编辑）</span>
+                    <button class="btn btn-outline btn-sm" onclick="MemoryApp.resetShortPlanConfirm()">重置新一轮</button>
+                  </div>
+                  <div class="slot-grid">${slotsHtml}</div>
+                </div>
+              `
               : ''
           }
         </div>
@@ -3876,6 +4086,12 @@ window.MemoryApp = (function () {
     openHomeSub,
     editStudyPlan,
     startWeakPractice,
+    setReviewMode,
+    startTieredPractice,
+    toggleShortPlanOpen,
+    toggleShortPlanDay,
+    editShortPlanGroup,
+    resetShortPlanConfirm,
     setFocusMin,
     toggleFocusTimer,
     resetFocusTimer,

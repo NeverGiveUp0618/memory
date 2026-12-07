@@ -3655,3 +3655,185 @@ html, body {
   padding-top: 12px;
   border-top: 1px solid rgba(148, 163, 184, 0.16);
 }
+
+/* ==================== V65 双模式复习规划（艾宾浩斯 + 强弱分级 + 10组滚动） ==================== */
+.seg-tabs.seg-tabs-2 {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.week-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 2px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: var(--card-border);
+  text-align: center;
+}
+
+.week-cell.today {
+  border-color: var(--primary);
+  background: var(--primary-soft, rgba(59, 102, 245, 0.12));
+  box-shadow: 0 2px 8px rgba(59, 102, 245, 0.18);
+}
+
+.week-cell-day {
+  font-size: 11px;
+  color: var(--text-sec);
+}
+
+.week-cell-tag {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.week-cell.tier-weak .week-cell-tag { color: #DC2626; }
+.week-cell.tier-mid .week-cell-tag { color: #D97706; }
+.week-cell.tier-high .week-cell-tag { color: #059669; }
+
+.tier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tier-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 12px 6px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: var(--card-border);
+  cursor: pointer;
+  text-align: center;
+}
+
+.tier-box:active {
+  transform: scale(0.97);
+}
+
+.tier-num {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.tier-box.tier-weak .tier-num { color: #DC2626; }
+.tier-box.tier-mid .tier-num { color: #D97706; }
+.tier-box.tier-high .tier-num { color: #059669; }
+
+.tier-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tier-sub {
+  font-size: 10.5px;
+  color: var(--text-sec);
+}
+
+.roll-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .roll-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.roll-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 9px 6px;
+  border-radius: 11px;
+  border: var(--card-border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  text-align: center;
+}
+
+.roll-cell.done {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.roll-day {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.roll-cell.done .roll-day {
+  color: #059669;
+}
+
+.roll-line {
+  font-size: 11.5px;
+  color: var(--text-sec);
+}
+
+.roll-line b {
+  color: var(--text);
+}
+
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.slot-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: var(--card-border);
+  background: var(--bg);
+  color: var(--text-sec);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+
+.slot-pill.filled {
+  color: var(--text);
+  border-color: rgba(59, 102, 245, 0.32);
+}
+
+.slot-pill b {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.slot-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

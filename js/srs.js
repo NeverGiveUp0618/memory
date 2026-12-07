@@ -45,5 +45,52 @@ window.MemorySRS = (function () {
     return `${days} 天后复习`;
   }
 
-  return { evaluate, isDue, formatNext, INTERVAL_DAYS };
+  // 长期复习表：三强度分级（弱/中/高）与周一至周日排期
+  const WEEKLY_PLAN = [
+    { day: 1, label: '周一', tier: 'weak', tag: '弱', desc: '攻坚弱强度（无印象）' },
+    { day: 2, label: '周二', tier: 'mid', tag: '中', desc: '巩固中强度（提醒3次）' },
+    { day: 3, label: '周三', tier: 'weak', tag: '弱', desc: '攻坚弱强度（无印象）' },
+    { day: 4, label: '周四', tier: 'weak', tag: '弱', desc: '攻坚弱强度（无印象）' },
+    { day: 5, label: '周五', tier: 'mid', tag: '中', desc: '巩固中强度（提醒3次）' },
+    { day: 6, label: '周六', tier: 'weak', tag: '弱', desc: '攻坚弱强度（无印象）' },
+    { day: 0, label: '周日', tier: 'high', tag: '总', desc: '每周总结与高强度抽查' }
+  ];
+
+  // 短期复习表：10 组（①–⑩）滚动阶梯排期
+  const SHORT_ROLLING_PLAN = [
+    { day: 1, learn: '①', review: '①②' },
+    { day: 2, learn: '②', review: '①②' },
+    { day: 3, learn: '③', review: '②③' },
+    { day: 4, learn: '④', review: '①③④' },
+    { day: 5, learn: '⑤', review: '②④⑤' },
+    { day: 6, learn: '⑥', review: '③⑤⑥' },
+    { day: 7, learn: '⑦', review: '④⑥⑦' },
+    { day: 8, learn: '①⑧', review: '⑤⑦⑧' },
+    { day: 9, learn: '②⑨', review: '⑥⑧⑨' },
+    { day: 10, learn: '③⑩', review: '⑦⑨⑩' }
+  ];
+
+  function getStrengthTier(state) {
+    if (!state) return 'unseen';
+    if (state.level >= 4) return 'high';
+    if (state.level >= 2 && (state.wrongCount || 0) === 0) return 'mid';
+    if (state.level >= 2) return 'mid';
+    return 'weak';
+  }
+
+  function getTodayWeeklyTask(now) {
+    const d = new Date(now || Date.now()).getDay();
+    return WEEKLY_PLAN.find((x) => x.day === d) || WEEKLY_PLAN[0];
+  }
+
+  return {
+    evaluate,
+    isDue,
+    formatNext,
+    getStrengthTier,
+    getTodayWeeklyTask,
+    INTERVAL_DAYS,
+    WEEKLY_PLAN,
+    SHORT_ROLLING_PLAN
+  };
 })();

@@ -223,6 +223,9 @@ const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
 assert.strictEqual(s1.level, 1, '首次答对升级为 Lv.1');
 const s2 = sandbox.MemorySRS.evaluate(s1, false, 2000);
 assert.strictEqual(s2.level, 0, '答错应重置回炉');
+assert.strictEqual(sandbox.MemorySRS.WEEKLY_PLAN.length, 7, '长期周规划应覆盖周一至周日');
+assert.strictEqual(sandbox.MemorySRS.SHORT_ROLLING_PLAN.length, 10, '短期滚动复习表应满 10 天');
+assert.strictEqual(sandbox.MemorySRS.getStrengthTier(s2), 'weak', 'Lv.0 应归入弱强度');
 
 // 4. 校验学习计划、活跃统计、兑换码与备份往返
 const store = sandbox.MemoryStore;

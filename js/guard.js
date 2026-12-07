@@ -11,7 +11,9 @@ window.MemoryGuard = (function () {
     'memweb_last_backup_at',
     'memweb_profile_v1',
     'memweb_bookmarks_v1',
-    'memweb_last_studied_v1'
+    'memweb_last_studied_v1',
+    'memweb_review_mode_v1',
+    'memweb_short_plan_v1'
   ];
 
   let dbPromise = null;

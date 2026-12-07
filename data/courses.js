@@ -341,3 +341,14 @@ window.MEMORY_COURSES_DATA = {
     }
   ]
 };
+
+// 自动合并《学科记忆法全套实战课（11 大模块）》至「记忆法底层心法」首位
+if (window.MEMORY_SUBJECT_METHOD_COURSE) {
+  const sm = window.MEMORY_SUBJECT_METHOD_COURSE;
+  if (sm.course && !window.MEMORY_COURSES_DATA.courses.some((c) => c.id === sm.course.id)) {
+    window.MEMORY_COURSES_DATA.courses.unshift(sm.course);
+  }
+  if (Array.isArray(sm.lessons)) {
+    window.MEMORY_COURSES_DATA.lessons = sm.lessons.concat(window.MEMORY_COURSES_DATA.lessons);
+  }
+}

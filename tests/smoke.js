@@ -31,6 +31,7 @@ sandbox.window = sandbox;
 loadInSandbox('data/codes.js', sandbox);
 loadInSandbox('data/arena_data.js', sandbox);
 loadInSandbox('data/palace_all.js', sandbox);
+loadInSandbox('data/courses_subject_method.js', sandbox);
 loadInSandbox('data/courses.js', sandbox);
 loadInSandbox('data/practice_cn_p46.js', sandbox);
 loadInSandbox('data/practice_cn_jh.js', sandbox);
@@ -134,7 +135,8 @@ assert.ok(arenaData.generateFaceSvg(42).includes('<svg'), '人物头像 SVG 生�
 // 2. 校验人生轨迹课程结构与随堂测验
 const cData = sandbox.MEMORY_COURSES_DATA;
 assert.ok(Array.isArray(cData.stages) && cData.stages.length === 9, '人生轨迹阶段应有 9 块（含心法与助记定制）');
-assert.ok(cData.courses.length >= 3, '至少应有 3 个样板专栏');
+assert.ok(cData.courses.length >= 4, '至少应有 4 个专栏（含学科记忆法全套实战课）');
+assert.ok(cData.lessons.filter((l) => l.courseId === 'course_subject_memory_full').length === 11, '学科记忆法全套实战课应满 11 大模块');
 assert.ok(cData.lessons.length >= 6, '至少应有 6 节课时');
 cData.lessons.forEach((l) => {
   assert.ok(l.id && l.courseId && l.title, `课时字段缺失: ${l.id}`);
@@ -308,6 +310,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
 
   loadInSandbox('data/codes.js', navBox);
   loadInSandbox('data/arena_data.js', navBox);
+  loadInSandbox('data/courses_subject_method.js', navBox);
   loadInSandbox('data/courses.js', navBox);
   loadInSandbox('data/practice_cn_p46.js', navBox);
   loadInSandbox('data/practice_cn_jh.js', navBox);

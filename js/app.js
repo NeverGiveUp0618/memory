@@ -1140,8 +1140,14 @@ window.MemoryApp = (function () {
     const lessons = CoursesData.lessons
       .filter((l) => l.courseId === courseId)
       .sort((a, b) => a.order - b.order);
-    ui.courseView = { course, lessons, activeIdx: 0, quizAnswers: {} };
+    ui.courseView = { course, lessons, activeIdx: 0, quizAnswers: {}, dirOpen: lessons.length <= 5 };
     pushView('courseDetail');
+  }
+
+  function toggleCourseDir() {
+    if (!ui.courseView) return;
+    ui.courseView.dirOpen = !ui.courseView.dirOpen;
+    render();
   }
 
   function renderCourseDetail() {
@@ -1183,13 +1189,19 @@ window.MemoryApp = (function () {
     } else {
       const blocksHtml = (current.blocks || [])
         .map((b) => {
+          if (b.type === 'heading') {
+            return `<h4 class="lesson-h">${esc(b.content)}</h4>`;
+          }
+          if (b.type === 'case') {
+            return `<div class="lesson-case">${b.title ? `<div class="lesson-case-title">${esc(b.title)}</div>` : ''}<div class="lesson-case-body">${esc(b.content)}</div></div>`;
+          }
           if (b.type === 'tip') {
-            return `<div class="tip-box"><div style="font-weight:700;margin-bottom:4px">核心口诀 / 要点</div><div>${esc(b.content)}</div></div>`;
+            return `<div class="tip-box"><div style="font-weight:700;margin-bottom:4px">核心口诀 / 要点</div><div style="white-space:pre-line;line-height:1.75">${esc(b.content)}</div></div>`;
           }
           if (b.type === 'image') {
             return `<div style="margin:12px 0;text-align:center"><img src="${esc(b.content)}" style="max-width:100%;border-radius:10px" /></div>`;
           }
-          return `<p style="margin:0 0 12px;line-height:1.75">${esc(b.content)}</p>`;
+          return `<p class="lesson-para">${esc(b.content)}</p>`;
         })
         .join('');
 
@@ -1222,28 +1234,52 @@ window.MemoryApp = (function () {
           : '';
 
       const done = (progress.completedLessonIds || []).includes(current.id);
+      const hasPrev = v.activeIdx > 0;
+      const hasNext = v.activeIdx + 1 < v.lessons.length;
       bodyHtml = `
         ${blocksHtml}
         ${quizHtml}
         <button class="btn btn-primary" style="margin-top:16px" onclick="MemoryApp.markLessonDone('${current.id}')">
           ${done ? '本讲已完成' : '标记本讲已学完'}
         </button>
+        ${
+          v.lessons.length > 1
+            ? `
+              <div class="lesson-nav-bar">
+                <button class="btn btn-outline btn-sm" ${hasPrev ? `onclick="MemoryApp.selectLesson(${v.activeIdx - 1})"` : 'disabled style="opacity:0.45"'}>← 上一讲</button>
+                <span class="muted" style="font-size:12px">${v.activeIdx + 1} / ${v.lessons.length}</span>
+                <button class="btn btn-outline btn-sm" ${hasNext ? `onclick="MemoryApp.selectLesson(${v.activeIdx + 1})"` : 'disabled style="opacity:0.45"'}>下一讲 →</button>
+              </div>
+            `
+            : ''
+        }
       `;
     }
 
+    const doneCount = v.lessons.filter((l) => (progress.completedLessonIds || []).includes(l.id)).length;
+    const isDirOpen = v.dirOpen !== false;
+
     return `
-      <div class="card">
-        <span class="tag">${esc(v.course.category)}</span>
-        <div style="font-size:17px;font-weight:700;margin:8px 0 4px">${esc(v.course.title)}</div>
-        <div class="muted">${esc(v.course.subtitle)}</div>
-      </div>
-      <div class="card">
-        <div class="section-title">课程目录（共 ${v.lessons.length} 讲）</div>
-        ${dirHtml}
-      </div>
-      <div class="card">
-        <div class="section-title">${esc(current ? current.title : '')}</div>
-        ${bodyHtml}
+      <div class="course-reading-wrap">
+        <div class="card">
+          <span class="tag">${esc(v.course.category)}</span>
+          <div style="font-size:17px;font-weight:700;margin:8px 0 4px">${esc(v.course.title)}</div>
+          <div class="muted">${esc(v.course.subtitle)}</div>
+        </div>
+        <div class="fold-card" style="margin-bottom:12px">
+          <div class="fold-card-head" onclick="MemoryApp.toggleCourseDir()">
+            <div>
+              <div class="fold-card-title">课程目录（共 ${v.lessons.length} 讲 · 已学 ${doneCount} 讲）</div>
+              <div class="muted" style="font-size:11.5px">当前：${esc(current ? current.title : '')}</div>
+            </div>
+            <span class="prac-arrow">${isDirOpen ? '▾' : '▸'}</span>
+          </div>
+          ${isDirOpen ? `<div class="fold-card-body">${dirHtml}</div>` : ''}
+        </div>
+        <div class="card">
+          <div class="section-title">${esc(current ? current.title : '')}</div>
+          ${bodyHtml}
+        </div>
       </div>
     `;
   }
@@ -1252,7 +1288,9 @@ window.MemoryApp = (function () {
     if (!ui.courseView) return;
     ui.courseView.activeIdx = idx;
     ui.courseView.quizAnswers = {};
+    if (ui.courseView.lessons.length > 5) ui.courseView.dirOpen = false;
     render();
+    if (typeof window !== 'undefined' && window.scrollTo) window.scrollTo(0, 0);
   }
 
   function answerLessonQuiz(qIdx, oIdx) {
@@ -3847,6 +3885,7 @@ window.MemoryApp = (function () {
     openCourseCustom,
     copyCustomRequest,
     openCourse,
+    toggleCourseDir,
     selectLesson,
     answerLessonQuiz,
     markLessonDone,

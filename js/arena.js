@@ -288,8 +288,10 @@ window.MemoryArena = (function () {
     const classicEvents = Codes.WMC_EVENTS.filter((e) => CLASSIC_KEYS.includes(e.key));
     const advancedEvents = Codes.WMC_EVENTS.filter((e) => !CLASSIC_KEYS.includes(e.key));
 
-    const renderWmcList = (list) => `
-      <div class="app-grid">
+    const renderWmcList = (list) => {
+      const cls = list.length <= 2 ? 'app-grid app-grid-2' : list.length === 3 || list.length === 6 ? 'app-grid app-grid-3' : 'app-grid app-grid-2';
+      return `
+      <div class="${cls}">
         ${list
           .map((e) => {
             const idx = Codes.WMC_EVENTS.findIndex((x) => x.key === e.key);
@@ -311,6 +313,7 @@ window.MemoryArena = (function () {
           .join('')}
       </div>
     `;
+    };
 
     const drillHtml = `
       <div class="arena-drill-grid">
@@ -362,7 +365,7 @@ window.MemoryArena = (function () {
       : '<div class="muted" style="text-align:center;padding:12px 0">还没有训练记录，先从任意项目开始吧</div>';
 
     return `
-      <div class="app-grid app-grid-2-desk" style="margin-bottom:12px">
+      <div class="app-grid app-grid-2" style="margin-bottom:12px">
         <div class="app-card glow-indigo" onclick="MemoryApp.openCodes()">
           <div class="app-card-text">
             <div class="app-card-title">编码库</div>

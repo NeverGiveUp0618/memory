@@ -3160,7 +3160,7 @@ html, body {
 }
 
 .backup-remind-card {
-  border-left: 3px solid var(--primary);
+  border: var(--card-border);
 }
 
 /* ==================== V61 极简分段导航、紧凑九宫格与手风琴折叠 ==================== */
@@ -3397,7 +3397,7 @@ html, body {
 }
 
 .onboard-card {
-  border-left: 3px solid var(--primary);
+  border: var(--card-border);
 }
 
 .study-top-bar {
@@ -3491,4 +3491,107 @@ html, body {
   font-size: 18px;
   color: var(--text-sec);
   line-height: 1;
+}
+
+/* ==================== V63 全站对称对齐与比例美学系统 ==================== */
+.app-grid.app-grid-1 {
+  grid-template-columns: 1fr !important;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.app-grid.app-grid-2 {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+
+.app-grid.app-grid-3 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* 手机端 3 张卡时，第 3 张自动居中铺满一行，消除左下角孤儿卡片 */
+@media (max-width: 767px) {
+  .app-grid.app-grid-3 > .app-card:nth-child(3):last-child,
+  .arena-drill-grid > .app-card:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) {
+  .app-grid.app-grid-3 {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .seg-tabs {
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .study-top-bar,
+  .study-card,
+  .study-summary-card {
+    max-width: 680px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* 中小学 9 科永远保持严格对称 3×3 九宫格（不再出现 7+2 断行） */
+.compact-subj-grid {
+  grid-template-columns: repeat(3, 1fr) !important;
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* 按钮组、标签组、芯片组全部居中对称排布 */
+.study-tools-bar {
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.study-tools-bar .btn {
+  flex: 1 1 0;
+  min-width: 96px;
+  max-width: 190px;
+  text-align: center;
+}
+
+.action-bar-center {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-bar-center .btn {
+  flex: 1 1 auto;
+  max-width: 180px;
+  text-align: center;
+}
+
+.chip-row-center,
+.focus-pills-row {
+  justify-content: center !important;
+}
+
+/* 英语单词卡头部居中对齐（单词 + 发音按钮 + 音标轴线居中） */
+.study-en-head {
+  text-align: center;
+}
+
+.study-en-top {
+  justify-content: center;
+}
+
+.study-phonetic {
+  text-align: center;
+}
+
+/* 竞技页基本功 3 项对称网格 */
+@media (min-width: 680px) {
+  .arena-drill-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
 }

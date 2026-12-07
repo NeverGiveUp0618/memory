@@ -511,6 +511,13 @@ window.MemoryApp = (function () {
     openPracticeSubject(last.track, last.subject);
   }
 
+  function gridClassFor(count) {
+    if (count <= 1) return 'app-grid app-grid-1';
+    if (count === 2) return 'app-grid app-grid-2';
+    if (count === 3 || count === 6) return 'app-grid app-grid-3';
+    return 'app-grid app-grid-4';
+  }
+
   function renderHomeDashboard() {
     const plan = Store.getStudyPlan();
     const progress = Store.getProgress();
@@ -571,10 +578,10 @@ window.MemoryApp = (function () {
 
     const onboardHtml = !profile.identityKey
       ? `
-        <div class="card onboard-card" style="margin-bottom:12px;padding:13px 14px">
-          <div style="font-size:13.5px;font-weight:700;margin-bottom:4px">1 秒设定你的备考身份</div>
+        <div class="card onboard-card" style="margin-bottom:12px;padding:14px 16px;text-align:center">
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">1 秒设定你的备考身份</div>
           <div class="muted" style="font-size:11.5px;margin-bottom:10px">自动为你置顶常用学科与每日背诵目标，随时可改</div>
-          <div class="chip-row" style="margin:0">
+          <div class="chip-row chip-row-center" style="margin:0">
             ${Store.IDENTITY_PRESETS.map(
               (pr) => `<button class="chip" onclick="MemoryApp.selectIdentityPreset('${pr.key}')">${esc(pr.label)}</button>`
             ).join('')}
@@ -646,7 +653,7 @@ window.MemoryApp = (function () {
         <div class="section-bar-title">常用工具</div>
       </div>
 
-      <div class="app-grid">
+      <div class="app-grid app-grid-2">
         ${gridCards
           .map(
             (c) => `
@@ -977,7 +984,7 @@ window.MemoryApp = (function () {
         <button class="seg-tab ${ui.courseSeg === 'k12' ? 'active' : ''}" onclick="MemoryApp.setCourseSeg('k12')">中小学成长</button>
         <button class="seg-tab ${ui.courseSeg === 'adult' ? 'active' : ''}" onclick="MemoryApp.setCourseSeg('adult')">大学与考证</button>
       </div>
-      <div class="app-grid">
+      <div class="${gridClassFor(list.length)}">
         ${cardsHtml}
       </div>
     `;
@@ -2441,7 +2448,7 @@ window.MemoryApp = (function () {
       ui.practiceSeg === 'auto' ? (focusTiles.length ? 'focus' : 'k12') : ui.practiceSeg;
 
     const renderTileGrid = (tiles) => `
-      <div class="app-grid">
+      <div class="${gridClassFor(tiles.length)}">
         ${tiles
           .map(
             (t) => `
@@ -2873,7 +2880,7 @@ window.MemoryApp = (function () {
           </div>
           <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="MemoryApp.startPracticeBatch()">开始背诵</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <div class="action-bar-center" style="margin-top:10px">
           <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleFocusSubject('${subjKey}')">${isFocused ? '已设为首页主攻' : '设为主攻学科'}</button>
           ${
             wrongCount > 0
@@ -3648,7 +3655,7 @@ window.MemoryApp = (function () {
                 <strong style="font-size:13.5px">选择备考身份（一键配置主攻与每日目标）</strong>
                 <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleMineIdentity()">收起</button>
               </div>
-              <div class="chip-row" style="margin:0">
+              <div class="chip-row chip-row-center" style="margin:0">
                 ${Store.IDENTITY_PRESETS.map(
                   (pr) => `<button class="chip ${profile.identityKey === pr.key ? 'active' : ''}" onclick="MemoryApp.selectIdentityPreset('${pr.key}')">${esc(pr.label)}</button>`
                 ).join('')}

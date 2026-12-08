@@ -117,6 +117,8 @@ palaceFloors.forEach((fl) => {
   assert.strictEqual(fl.rooms.length, 10, `第 ${fl.floor} 层必须满 10 间房`);
   fl.rooms.forEach((r) => {
     assert.strictEqual(r.loci.length, 10, `房间 ${r.id} 必须满 10 桩`);
+    const spots = r.loci.map((l) => l.spot);
+    assert.strictEqual(new Set(spots).size, 10, `房间 ${r.id} 存在重复或空桩名: ${spots}`);
     totalPalaceLoci += r.loci.length;
     assert.ok(r.img && fs.existsSync(path.join(ROOT, r.img.replace(/^\.\//, ''))), `缺少宫殿场景图: ${r.img}`);
   });
@@ -182,7 +184,7 @@ assert.strictEqual(fakaoCards.length, 460, `法考八科完整考点应满 460 �
   assert.ok(fakaoCards.some((c) => c.grade === mod), `法考缺少学科模块: ${mod}`);
 });
 const jiaoziCards = pData.filter((c) => c.track === 'adult' && c.subject === '教师资格证');
-assert.ok(jiaoziCards.length >= 290, `教师资格证完整考点应 >= 290 条，当前 ${jiaoziCards.length}`);
+assert.ok(jiaoziCards.length >= 280, `教师资格证完整考点应 >= 280 条，当前 ${jiaoziCards.length}`);
 ['综合素质', '教育学与教学', '教育心理学', '保教与面试'].forEach((mod) => {
   assert.ok(jiaoziCards.some((c) => c.grade === mod), `教师资格证缺少模块: ${mod}`);
 });
@@ -222,6 +224,17 @@ manifest.forEach((m) => {
   });
 });
 assert.strictEqual(sandbox.MemoryPracticeLoader.getTotalCount(), pData.length, '懒加载目录总数应与全库净条数完全一致');
+manifest.forEach((m) => {
+  const actualCnt = pData.filter((c) => c.track === m.track && c.subject === m.subject).length;
+  assert.strictEqual(actualCnt, m.count, `目录计数不匹配 ${m.subject}: manifest=${m.count} vs actual=${actualCnt}`);
+});
+pData.forEach((c) => {
+  const txt = `${c.front} ${c.detail} ${c.quiz.prompt} ${c.quiz.explanation} ${(c.quiz.options || []).join(' ')}`;
+  assert.ok(!txt.includes('**') && !txt.includes('`'), `卡片残留裸 Markdown: ${c.id}`);
+  if (!/^(null|undefined)\b/i.test(c.front)) {
+    assert.ok(!/\bundefined\b/i.test(txt), `卡片含 undefined 脏数据: ${c.id}`);
+  }
+});
 
 const s1 = sandbox.MemorySRS.evaluate(null, true, 1000);
 assert.strictEqual(s1.level, 1, '首次答对升级为 Lv.1');
@@ -465,7 +478,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   assert.strictEqual(title(), '语文');
   assert.ok(domNodes['main-view'].innerHTML.includes('四年级上册'), '语文应显示人教版四年级上册分组');
   App.setPracticePhase('高中');
-  assert.ok(domNodes['main-view'].innerHTML.includes('高一·必修上册'), '语文切高中应显示高一·必修上册');
+  assert.ok(domNodes['main-view'].innerHTML.includes('高一·必修上下册'), '语文切高中应显示高一·必修上下册');
   App.setPracticePhase('全部');
   App.setPracticeGrade('五年级');
   assert.ok(domNodes['main-view'].innerHTML.includes('五年级上册'), '语文切五年级应显示五年级上册');

@@ -1,5 +1,5 @@
 // 全站 20 个纯考纲学科轻量目录索引 + 按需懒加载引擎（首屏免加载 4.4MB 题库）
-window.MEMORY_PRACTICE_VERSION = '66';
+window.MEMORY_PRACTICE_VERSION = '67';
 
 window.MEMORY_PRACTICE_MANIFEST = [
   // K12 中小学 9 科（人教/统编版四年级至高三）
@@ -97,8 +97,8 @@ window.MEMORY_PRACTICE_MANIFEST = [
     ]
   },
   {
-    track: 'adult', subject: '教师资格证', count: 294,
-    sub: '294 条 · 综素/教育学/心理学', glow: 'glow-teal', art: 'spark',
+    track: 'adult', subject: '教师资格证', count: 282,
+    sub: '282 条 · 综素/教育学/心理学/保教', glow: 'glow-teal', art: 'spark',
     files: ['data/practice_jiaozi1.js', 'data/practice_jiaozi2.js', 'data/practice_jiaozi3.js']
   },
   {

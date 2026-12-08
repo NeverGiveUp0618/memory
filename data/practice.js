@@ -45,17 +45,19 @@ window.MemoryPracticeMerge = (function () {
     'MEMORY_PRACTICE_YAOHU'
   ];
 
-  // 移除非考纲应试套话/答题模板/忘词急救类条目，保持纯考纲知识点
+  // 移除非考纲应试套话/答题模板/忘词急救/穿搭技巧类条目，保持纯考纲知识点
   const DROP_IDS = new Set([
     'ext_geo_12_08',
     'gk_sk_11', 'gk_sk_17', 'gk_sk_20', 'gk_dp_40',
     'jz_nl_11', 'jz_nl_12', 'jz_nl_13', 'jz_nl_15',
-    'jz_yj_09', 'jz_ms_15'
+    'jz_yj_09',
+    'jz_ms_02', 'jz_ms_03', 'jz_ms_04', 'jz_ms_05', 'jz_ms_06', 'jz_ms_07',
+    'jz_ms_08', 'jz_ms_09', 'jz_ms_10', 'jz_ms_11', 'jz_ms_12', 'jz_ms_13', 'jz_ms_15'
   ]);
 
-  // 规整过碎或带硬编码条数的专题分组名
+  // 规整过碎或带硬编码条数的专题分组名（消灭 1–2 条孤儿分组）
   function normalizeTerm(c) {
-    let t = String(c.term || c.stage || '').replace(/\(\d+条\)/g, '').trim();
+    let t = String(c.term || c.stage || '').replace(/[(\uff08]\d+\s*[条词题][)\uff09]/g, '').trim();
     if (c.subject === '考公') {
       if (t.startsWith('公基法律·') && !t.includes('刑法分则')) return '公基法律·核心法条';
       if (t.startsWith('公文常识·') || t.startsWith('党政管理·')) return '公文写作与党政管理';
@@ -67,7 +69,15 @@ window.MemoryPracticeMerge = (function () {
         return '行测核心公式与申论规范';
       }
     }
+    if (c.subject === '教师资格证' && (t.startsWith('小幼·') || t.startsWith('面试·'))) {
+      return '小幼·保教与面试考纲';
+    }
     if (c.track === 'k12') {
+      if (c.subject === '语文' && c.grade === '高一') return '高一·必修上下册';
+      if (c.subject === '化学' && c.grade === '高一') return '高一·必修第一、二册';
+      if (c.subject === '道德与法治' && c.grade === '九年级') return '九年级全册';
+      if (c.subject === '道德与法治' && c.grade === '高二') return '高二·必修政治与哲学文化';
+      if (c.subject === '道德与法治' && c.grade === '高三') return '高三·选必国际、法律与逻辑';
       if (c.subject === '地理' && c.grade === '高二') return '高二·选必自然与区域地理';
       if (c.subject === '化学' && c.grade === '高三') return '高三·有机化学与实验综合';
       if (c.subject === '化学' && c.grade === '高二') return '高二·反应原理与物质结构';
@@ -76,6 +86,37 @@ window.MemoryPracticeMerge = (function () {
       if (c.subject === '生物' && c.grade === '高三') return '高三·生态与生物技术工程';
     }
     return t;
+  }
+
+  // 消除选择题“唯独正确选项带长括号补充说明”的长度泄题隐患，将括号说明移入解析
+  const VOCAB_SUBJECTS = new Set(['英语', '考研英语', '四六级', '雅思托福']);
+  function sanitizeCardQuiz(c) {
+    if (!c.quiz || c.quiz.type !== 'choice' || !Array.isArray(c.quiz.options) || VOCAB_SUBJECTS.has(c.subject)) return;
+    const ans = String(c.quiz.answer || '');
+    const others = c.quiz.options.filter((o) => o !== ans).map(String);
+    if (others.length !== 3) return;
+    const maxOther = Math.max(...others.map((o) => o.length));
+    const m = ans.match(/^(.+?)（([^（）]{4,})）$/);
+    if (!m) return;
+    const core = m[1].trim();
+    const note = m[2].trim();
+    const othersHaveParen = others.some((o) => /（.+）/.test(o));
+    if (
+      !core.includes('（') &&
+      !othersHaveParen &&
+      ans.length >= maxOther + 6 &&
+      ans.length >= maxOther * 1.5 &&
+      core.length >= 2 &&
+      !others.includes(core) &&
+      !/分别|依次|哪两/.test(String(c.quiz.prompt || ''))
+    ) {
+      c.quiz.options = c.quiz.options.map((o) => (o === ans ? core : o));
+      c.quiz.answer = core;
+      const exp = String(c.quiz.explanation || '');
+      if (note && !exp.includes(note)) {
+        c.quiz.explanation = exp ? `${exp.replace(/[。.]$/, '')}（${note}）。` : `${core}（${note}）。`;
+      }
+    }
   }
 
   const mergedSources = new Set();
@@ -98,6 +139,7 @@ window.MemoryPracticeMerge = (function () {
           else c.phase = '小学';
         }
         c.term = normalizeTerm(c);
+        sanitizeCardQuiz(c);
         // 保留已按用户亲授规则编写的「历史年代」助记；其余科目暂清空旧助记待统一回填
         if (c.subject !== '历史年代') {
           c.methodType = '';

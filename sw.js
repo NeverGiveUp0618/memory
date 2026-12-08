@@ -1,22 +1,22 @@
 // 网络优先策略（Network-First），保证发给别人永远看到最新版，离线时再降级读缓存
-const CACHE_NAME = 'memory-web-v66';
+const CACHE_NAME = 'memory-web-v67';
 const PRECACHE = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css?v=66',
-  './data/codes.js?v=66',
-  './data/arena_data.js?v=66',
-  './data/palace_all.js?v=66',
-  './data/courses_subject_method.js?v=66',
-  './data/courses.js?v=66',
-  './data/practice_manifest.js?v=66',
-  './data/practice.js?v=66',
-  './js/guard.js?v=66',
-  './js/srs.js?v=66',
-  './js/store.js?v=66',
-  './js/arena.js?v=66',
-  './js/app.js?v=66'
+  './css/style.css?v=67',
+  './data/codes.js?v=67',
+  './data/arena_data.js?v=67',
+  './data/palace_all.js?v=67',
+  './data/courses_subject_method.js?v=67',
+  './data/courses.js?v=67',
+  './data/practice_manifest.js?v=67',
+  './data/practice.js?v=67',
+  './js/guard.js?v=67',
+  './js/srs.js?v=67',
+  './js/store.js?v=67',
+  './js/arena.js?v=67',
+  './js/app.js?v=67'
 ];
 
 self.addEventListener('install', (event) => {

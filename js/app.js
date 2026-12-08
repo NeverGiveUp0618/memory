@@ -3540,9 +3540,10 @@ window.MemoryApp = (function () {
       text: ui.quickPalaceModal.text,
       img: ''
     };
+    const spotName = locus.spot || locus.name || `第${locusIdx + 1}桩`;
     savePalaceNotes(notes);
     ui.quickPalaceModal = null;
-    toast(`已挂入 ${fl.floor}F ${room.name} 第 ${locusIdx + 1} 桩（${locus.name}）`);
+    toast(`已挂入 ${fl.floor}F ${room.name} 第 ${locusIdx + 1} 桩（${spotName}）`);
     render();
   }
 
@@ -3580,9 +3581,10 @@ window.MemoryApp = (function () {
               .map((loc, idx) => {
                 const gNum = (fl.floor - 1) * 100 + m.roomIdx * 10 + (idx + 1);
                 const existing = normalizePalaceNote(notes[gNum]);
+                const spotName = loc.spot || loc.name || `第${idx + 1}桩`;
                 return `
                   <button class="quick-locus-btn ${existing ? 'has-note' : ''}" onclick="MemoryApp.confirmQuickPalaceMount(${idx})">
-                    <span class="quick-locus-idx">${idx + 1}. ${esc(loc.name)}</span>
+                    <span class="quick-locus-idx">${idx + 1}. ${esc(spotName)}</span>
                     <span class="quick-locus-sub">${existing ? esc(existing.text || existing.codeLabel || '已挂') : '空桩 · 点击挂载'}</span>
                   </button>
                 `;

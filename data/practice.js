@@ -12,6 +12,7 @@ window.MemoryPracticeMerge = (function () {
     'MEMORY_PRACTICE_DAOFA_P46',
     'MEMORY_PRACTICE_POL_JH',
     'MEMORY_PRACTICE_HIS_JH',
+    'MEMORY_PRACTICE_HISTORY_DATES',
     'MEMORY_PRACTICE_GEOBIO_JH',
     'MEMORY_PRACTICE_PC_JH',
     'MEMORY_PRACTICE_K12_EXT1',
@@ -97,9 +98,11 @@ window.MemoryPracticeMerge = (function () {
           else c.phase = '小学';
         }
         c.term = normalizeTerm(c);
-        // 暂清空旧助记内容，待用户定好统一助记规则后再按规则统一生成
-        c.methodType = '';
-        c.mnemonic = '';
+        // 保留已按用户亲授规则编写的「历史年代」助记；其余科目暂清空旧助记待统一回填
+        if (c.subject !== '历史年代') {
+          c.methodType = '';
+          c.mnemonic = '';
+        }
         // 同赛道同学科同标题去重（保留首次出现的完整版本）
         const dedupeKey = `${c.track}|${c.subject}|${String(c.front || '').trim().toLowerCase()}`;
         if (seenKey.has(dedupeKey)) return;

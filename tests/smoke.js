@@ -42,6 +42,7 @@ loadInSandbox('data/practice_math_k12.js', sandbox);
 loadInSandbox('data/practice_daofa_p46.js', sandbox);
 loadInSandbox('data/practice_pol_jh.js', sandbox);
 loadInSandbox('data/practice_his_jh.js', sandbox);
+loadInSandbox('data/practice_history_dates.js', sandbox);
 loadInSandbox('data/practice_geo_bio_jh.js', sandbox);
 loadInSandbox('data/practice_pc_jh.js', sandbox);
 loadInSandbox('data/practice_k12_ext1.js', sandbox);
@@ -210,7 +211,10 @@ assert.ok(yhCards.length >= 145, `药师护理考点应 >= 145 条，当前 ${yh
 
 // 校验按需懒加载目录索引完整性
 const manifest = sandbox.MEMORY_PRACTICE_MANIFEST;
-assert.strictEqual(manifest.length, 20, `懒加载目录应有 20 个学科，当前 ${manifest.length}`);
+assert.strictEqual(manifest.length, 21, `懒加载目录应有 21 个学科，当前 ${manifest.length}`);
+const hdateCards = pData.filter((c) => c.subject === '历史年代');
+assert.strictEqual(hdateCards.length, 116, `历史年代专题应满 116 条，当前 ${hdateCards.length}`);
+assert.ok(hdateCards.every((c) => c.mnemonic && c.mnemonic.length >= 6), '历史年代专题每条均应含编码联想助记');
 manifest.forEach((m) => {
   assert.ok(Array.isArray(m.files) && m.files.length > 0, `学科缺少文件列表: ${m.subject}`);
   m.files.forEach((f) => {
@@ -324,6 +328,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_daofa_p46.js', navBox);
   loadInSandbox('data/practice_pol_jh.js', navBox);
   loadInSandbox('data/practice_his_jh.js', navBox);
+  loadInSandbox('data/practice_history_dates.js', navBox);
   loadInSandbox('data/practice_geo_bio_jh.js', navBox);
   loadInSandbox('data/practice_pc_jh.js', navBox);
   loadInSandbox('data/practice_k12_ext1.js', navBox);

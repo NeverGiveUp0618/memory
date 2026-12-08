@@ -2680,6 +2680,7 @@ window.MemoryApp = (function () {
         countText: `${cnt}${unit}`,
         shortSub: tail,
         sub: `${cnt} ${unit}${tail ? ' · ' + tail : ''}`,
+        featuredFull: Boolean(m.featuredFull),
         glow: m.glow,
         art: ART[m.art] || ART.book
       };
@@ -2687,6 +2688,8 @@ window.MemoryApp = (function () {
 
     const allTiles = manifest.map(toTile);
     const k12Tiles = allTiles.filter((t) => t.track === 'k12');
+    const k12CoreTiles = k12Tiles.filter((t) => !t.featuredFull);
+    const k12FeaturedTiles = k12Tiles.filter((t) => t.featuredFull);
     const adultTiles = allTiles.filter((t) => t.track === 'adult');
     const focusTiles = focusKeys
       .map((k) => allTiles.find((t) => t.key === k))
@@ -2713,10 +2716,10 @@ window.MemoryApp = (function () {
       </div>
     `;
 
-    // 中小学 9 科采用 3 列紧凑图标格（一屏完整看完 9 科，不滚动）
+    // 中小学 9 科保持严格对称 3×3 九宫格，专题（如历史年代）居中通栏置底，绝无孤儿卡片
     const k12GridHtml = `
       <div class="compact-subj-grid">
-        ${k12Tiles
+        ${k12CoreTiles
           .map(
             (t) => `
             <button class="compact-subj-tile ${t.glow}" onclick="MemoryApp.openPracticeSubject('${t.track}', '${t.subject}')">
@@ -2728,6 +2731,19 @@ window.MemoryApp = (function () {
           )
           .join('')}
       </div>
+      ${k12FeaturedTiles
+        .map(
+          (t) => `
+          <div class="featured-subj-banner ${t.glow}" onclick="MemoryApp.openPracticeSubject('${t.track}', '${t.subject}')">
+            <div class="app-card-text">
+              <div class="app-card-title">${esc(t.subject)} <span class="tag tag-gold" style="margin-left:6px;vertical-align:middle">含编码联想</span></div>
+              <div class="app-card-sub">${esc(t.sub)}</div>
+            </div>
+            <div class="app-card-art">${t.art}</div>
+          </div>
+        `
+        )
+        .join('')}
     `;
 
     // 成人考证 11 大考纲按 3 个清晰考证大类手风琴收纳（一次只展开 1 类，清晰不乱）
@@ -2816,7 +2832,7 @@ window.MemoryApp = (function () {
 
       <div class="seg-tabs" style="margin-bottom:12px">
         <button class="seg-tab ${activeSeg === 'focus' ? 'active' : ''}" onclick="MemoryApp.setPracticeSeg('focus')">我的主攻${focusTiles.length ? ` (${focusTiles.length})` : ''}</button>
-        <button class="seg-tab ${activeSeg === 'k12' ? 'active' : ''}" onclick="MemoryApp.setPracticeSeg('k12')">中小学 (9)</button>
+        <button class="seg-tab ${activeSeg === 'k12' ? 'active' : ''}" onclick="MemoryApp.setPracticeSeg('k12')">中小学 (${k12Tiles.length})</button>
         <button class="seg-tab ${activeSeg === 'adult' ? 'active' : ''}" onclick="MemoryApp.setPracticeSeg('adult')">成人考证 (11)</button>
       </div>
 
@@ -3728,6 +3744,15 @@ window.MemoryApp = (function () {
           `
           : '';
 
+      const mnemonicHtml = card.mnemonic
+        ? `
+          <div class="study-mnemonic-box">
+            <div class="study-mnemonic-head">${esc(card.methodType || '联想助记')}</div>
+            <div class="study-mnemonic-txt">${esc(card.mnemonic)}</div>
+          </div>
+        `
+        : '';
+
       body = `
         <div class="card study-card ${poemCls}">
           ${metaLabel ? `<div class="study-meta">${esc(metaLabel)}</div>` : ''}
@@ -3735,6 +3760,7 @@ window.MemoryApp = (function () {
           <div class="study-body">
             ${formatStudyDetail(card)}
           </div>
+          ${mnemonicHtml}
           <div class="study-tools-bar">
             ${
               numGroups.length

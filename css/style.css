@@ -3837,3 +3837,44 @@ html, body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ==================== V66 历史年代专题通栏卡与编码助记卡 ==================== */
+.featured-subj-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 680px;
+  margin: 12px auto 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+}
+
+.featured-subj-banner:active {
+  transform: scale(0.985);
+}
+
+.study-mnemonic-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--primary-soft, rgba(59, 102, 245, 0.08));
+  border: 1px solid rgba(59, 102, 245, 0.22);
+}
+
+.study-mnemonic-head {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+
+.study-mnemonic-txt {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}

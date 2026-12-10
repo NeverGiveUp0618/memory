@@ -224,6 +224,8 @@ Object.entries(sceneMap).forEach(([word, m]) => {
   assert.ok(['sound-scene','borrowed-sound','word-parts','context-scene'].includes(m.kind), `助记类型缺失: ${word}`);
   assert.ok(m.scene.length >= 15 && m.link && m.cue && m.recall, `助记缺少场景、英词联系或回想题: ${word}`);
   assert.strictEqual(m.ready, true, `核心词不能遗留未审核草稿: ${word}`);
+  assert.ok(!m.recall.toLowerCase().includes(word), `回想题不能泄露目标英文: ${word}`);
+  assert.notStrictEqual(m.recall, '盖住上方英文，回想这幅情景，试着说出要记的英文单词。', `回想题应针对本词场景: ${word}`);
   if (['word-parts','context-scene'].includes(m.kind)) {
     assert.ok((m.cue + ' ' + m.scene).toLowerCase().includes(word), `情境或构词必须明确连到英文: ${word}`);
   }
@@ -311,7 +313,7 @@ assert.ok(swText.includes('fetch(event.request)'), 'SW 必须走网络优先');
 assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSearch');
 
 // 6. 全站菜单点击与逐级返回（含浏览器 history.back + 页内 goBack）回归测试
-(function testNavigationAndBack() {
+(async function testNavigationAndBack() {
   const domNodes = {
     'topbar-title': { textContent: '' },
     'back-btn': { style: { display: 'none' } },
@@ -593,6 +595,24 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   assert.ok(domNodes['main-view'].innerHTML.includes('中基·阴阳五行与藏象经络'), '中西医应显示中基模块分组');
   App.goBack();
   assert.strictEqual(title(), '实战背诵');
-})();
-
+  // 主站发音同样要防止切词导致旧Promise降级读出旧词。
+  const audioPlayers = [], spokenWords = [];
+  navBox.Audio = class {
+    constructor() { audioPlayers.push(this); }
+    play() { return new Promise((resolve,reject) => { this.reject=reject; }); }
+    pause() { if (this.reject) this.reject(Object.assign(new Error('paused'),{name:'AbortError'})); }
+  };
+  navBox.speechSynthesis = {cancel(){},speak(u){spokenWords.push(u.text);}};
+  navBox.SpeechSynthesisUtterance = function(text){this.text=text;};
+  App.speakEnglishWord('window');
+  App.speakEnglishWord('doctor');
+  await Promise.resolve(); await Promise.resolve();
+  assert.deepStrictEqual(spokenWords,[], '切词不能降级读出旧词');
+  audioPlayers[1].reject(new Error('network failed'));
+  await Promise.resolve(); await Promise.resolve();
+  assert.deepStrictEqual(spokenWords,['doctor'], '当前词网络失败才降级朗读');
+  audioPlayers[1].onerror(new Error('repeat error'));
+  assert.deepStrictEqual(spokenWords,['doctor'], '同词不能重复降级朗读');
+})().then(() => {
 console.log(`ALL SMOKE CHECKS PASSED: codes(100+52), WMC(10/10+3drills), practice(${pData.length}: K12 8-subjects p4-g12), courses, SRS, backup, SW, navBack(6 routes)`);
+}).catch(error => { console.error(error); process.exitCode = 1; });

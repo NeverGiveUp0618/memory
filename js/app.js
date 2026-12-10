@@ -3431,10 +3431,16 @@ window.MemoryApp = (function () {
   }
 
   let ttsAudio = null;
+  let ttsRequestId = 0;
   function speakEnglishWord(rawWord) {
     const clean = String(rawWord || '').replace(/\/[^/]+\//g, '').trim();
     if (!clean) return;
-    const tryWebSpeech = () => {
+    const requestId = ++ttsRequestId;
+    let usedFallback = false;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    const tryWebSpeech = (error) => {
+      if (requestId !== ttsRequestId || usedFallback || (error && error.name === 'AbortError')) return;
+      usedFallback = true;
       try {
         if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
           window.speechSynthesis.cancel();
@@ -3450,6 +3456,7 @@ window.MemoryApp = (function () {
     try {
       if (typeof Audio !== 'undefined') {
         if (ttsAudio) {
+          ttsAudio.onerror = null;
           ttsAudio.pause();
           ttsAudio.currentTime = 0;
         }

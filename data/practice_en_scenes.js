@@ -1,5 +1,5 @@
 // 小学、初中、高中按年级核心词情景助记，共291词。
-// 自然近音、熟悉译名、真实构词、情境用词分别标注；不含中高考大纲扩展词。
+// 已逐条复核近音、场景、英文用法与构词；近音仅作提示，不替代标准发音。
 window.MEMORY_EN_SCENE_MNEMONICS = {
   "classroom": {
     "kind": "word-parts",
@@ -14,8 +14,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "温度",
     "scene": "你一推开窗户，冷风就灌进屋，赶紧缩缩脖子说：这窗一开，温度都降了！",
     "link": "开窗改变室内温度的直接体验，把近音“温度”连到窗户。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "打开后冷风吹进房间、室温下降的那扇窗，英文叫什么？",
+    "ready": true
   },
   "blackboard": {
     "kind": "word-parts",
@@ -26,12 +26,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "picture": {
-    "kind": "sound-scene",
-    "cue": "拍，咔嚓",
-    "scene": "全家在镜头前摆好姿势，你喊一声：拍！随即咔嚓一声，一张合照就拍好了。",
-    "link": "拍照的动作和快门声，直接生成一张 picture；“拍，咔嚓”只取大致声音轮廓。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "take a picture",
+    "scene": "全家在镜头前站好，你举起相机说：“Let's take a picture.”快门一响，屏幕上出现大家的合照。",
+    "link": "take a picture是拍照；按快门生成照片，把动作和目标词直接连接。",
+    "recall": "按下快门后留下的合照，用哪个英文词表示？",
+    "ready": true
   },
   "computer": {
     "kind": "context-scene",
@@ -70,8 +70,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "扶人哩",
     "scene": "新同学抱着书差点绊倒，你笑着扶稳他，又热情邀他一起坐。大家夸道：“主动扶人哩，真友好！”",
     "link": "主动帮忙的行为体现友好；“扶人哩”借方言口吻宽松提示 friendly。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "主动友好地扶住新同学并邀他一起坐，表现出什么品质？请说英文词。",
+    "ready": true
   },
   "quiet": {
     "kind": "context-scene",
@@ -86,8 +86,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "死壮",
     "scene": "搬家时，别人两人抬的箱子，他一个人就抱起来了：这胳膊可真“死壮”！",
     "link": "抱得动重箱子的力量，把近音“死壮”直接连到强壮。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "一个人抱得动别人两人抬的重箱子，表示强壮的英文词是什么？",
+    "ready": true
   },
   "glasses": {
     "kind": "context-scene",
@@ -110,8 +110,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "砌成",
     "scene": "灶台终于砌成，水槽也装好了，妈妈把锅架上去说：厨房砌成了，今晚能在这里做饭啦！",
     "link": "砌灶、装水槽让做饭的厨房成形；用“砌成”的近音提示 kitchen。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "有灶台、水槽、用来准备饭菜的房间，英文叫什么？",
+    "ready": true
   },
   "bathroom": {
     "kind": "word-parts",
@@ -146,20 +146,20 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "vegetable": {
-    "kind": "sound-scene",
-    "cue": "喂鸡，它饱了",
-    "scene": "你把一小盆青菜切碎喂给小鸡，它啄完菜叶就走开了。奶奶问你在干啥，你指着青菜叶回答：“喂鸡，它饱了！”",
-    "link": "用蔬菜喂鸡的动作把菜叶与“喂鸡，它饱了”的近音连在一起。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "a green vegetable",
+    "scene": "你从菜篮里拿出一颗白菜，洗净菜叶准备炒菜，向弟弟介绍：“This is a green vegetable.”再把它切好下锅。",
+    "link": "vegetable指蔬菜；用可食用的菜叶、洗切和炒菜建立类别记忆。",
+    "recall": "白菜、青菜这类能做菜的植物，英文统称是什么？",
+    "ready": true
   },
   "chicken": {
     "kind": "sound-scene",
     "cue": "鸡啃",
     "scene": "烤鸡端上桌，你拿起一只鸡腿咬了一口，笑着说：真香，今晚就抱着鸡啃！",
     "link": "“鸡啃”出现在实际吃鸡肉的动作里，两个近音音节直接关联鸡肉。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "你拿起鸡腿大口啃，吃的鸡肉英文叫什么？",
+    "ready": true
   },
   "parents": {
     "kind": "context-scene",
@@ -178,20 +178,20 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "doctor": {
-    "kind": "sound-scene",
-    "cue": "大褂的",
-    "scene": "你发烧去看病，看见医生拿着听诊器过来，赶紧招呼：就是那位穿大褂的医生！",
-    "link": "白大褂加听诊检查的就诊场景，用“大褂的”提示 doctor 的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "see a doctor",
+    "scene": "你发烧后到诊室，妈妈说：“We need to see a doctor.”医生问症状、用听诊器检查，再给出诊疗建议。",
+    "link": "see a doctor是看医生；问诊与检查让doctor对应有明确职责的人。",
+    "recall": "诊室里问症状、检查并提供诊疗的人，英文叫什么？",
+    "ready": true
   },
   "driver": {
-    "kind": "sound-scene",
-    "cue": "带我",
-    "scene": "司机把车停稳、打开车门，你走上前问：师傅，这趟车能带我到车站吗？",
-    "link": "司机驾车载人的工作，让近音“带我”与司机直接关联。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "word-parts",
+    "cue": "drive＋-r → driver",
+    "scene": "那个人坐在方向盘后驾驶（drive），你指着他说：“He is the driver.”他确认乘客坐好后再开车。",
+    "link": "drive表示驾驶；在词尾加-r成为driver，指驾驶车辆的人。方向盘后的驾驶动作连住司机这个职业。",
+    "recall": "坐在方向盘后负责驾驶的人，英文由驾驶一词怎样变成职业名？",
+    "ready": true
   },
   "playground": {
     "kind": "word-parts",
@@ -230,24 +230,24 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "狼吃",
     "scene": "中午铃一响，你饿得端起饭盒就大口吃，同桌笑道：这午饭吃得像“狼吃”！",
     "link": "中午的饭与狼吞虎咽的吃法，把近音“狼吃”连到午餐。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "中午打开饭盒吃的这一餐，英文叫什么？",
+    "ready": true
   },
   "dinner": {
     "kind": "sound-scene",
     "cue": "订哪",
     "scene": "天快黑了，全家商量今晚出去吃晚饭，你拿着手机问：晚餐“订哪”？",
     "link": "订晚餐地点这件事，把近音“订哪”与晚餐连在一起。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "天黑前商量预订晚上吃饭的地方，这顿晚餐英文叫什么？",
+    "ready": true
   },
   "weather": {
-    "kind": "sound-scene",
-    "cue": "外头",
-    "scene": "出门前不知道该带伞还是戴太阳帽，你先推开窗看“外头”：太阳照着，还是正在下雨？",
-    "link": "看外头是晴是雨，就是查看天气；“外头”宽松提示 weather 的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "What's the weather like?",
+    "scene": "出门前你拿不准带伞还是戴太阳帽，推窗看看天空，问：“What's the weather like?”爸爸回答今天晴朗。",
+    "link": "问天气状况自然使用weather；晴雨、风和冷热都属于它。",
+    "recall": "想问今天晴雨冷热如何，表示天气的英文词是什么？",
+    "ready": true
   },
   "sunny": {
     "kind": "word-parts",
@@ -294,8 +294,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "偷没偷",
     "scene": "篮里的西红柿少了一颗，孩子嘴边还沾着红汁，妈妈指着西红柿笑问：你刚才偷没偷吃？",
     "link": "西红柿少了、嘴边留下红汁，让“偷没偷”自然出现在偷吃西红柿的情景里；提示美式 tomato 的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "篮里少了一颗、偷吃后嘴边沾红汁的那种圆红蔬果，英文叫什么？",
+    "ready": true
   },
   "potato": {
     "kind": "context-scene",
@@ -342,16 +342,16 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "夹克",
     "scene": "门外起风了，你从衣架取下短外套，拉好前面的拉链说：穿上夹克再出门！",
     "link": "借助熟悉的中文名“夹克”提示英文声音，并用穿衣动作固定词义。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "起风时穿上、前面有拉链的短外套，英文叫什么？",
+    "ready": true
   },
   "umbrella": {
     "kind": "sound-scene",
     "cue": "俺不淋啦",
     "scene": "雨越下越大，你赶紧撑开伞，听着雨点落在伞面上，笑着说：俺不淋啦！",
     "link": "雨伞挡住雨水的作用，直接引出近音“俺不淋啦”。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "撑开后在头顶挡雨、让人不再淋湿的物品，英文叫什么？",
+    "ready": true
   },
   "sunglasses": {
     "kind": "word-parts",
@@ -394,20 +394,20 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "polite": {
-    "kind": "sound-scene",
-    "cue": "不赖的",
-    "scene": "你进门先问好，借东西先说请，受到帮助还道谢，长辈笑道：“这孩子懂礼貌，不赖的！”",
-    "link": "礼貌行为获得“不赖的”评价，近音随具体的待人行为出现。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "be polite",
+    "scene": "你进门先敲门，借东西说please，得到帮助说thank you，妈妈笑着提醒：“Always be polite.”",
+    "link": "这些尊重他人的用语和举动直接表现polite，有礼貌的。",
+    "recall": "先敲门、说请和谢谢，这些行为表现出哪种品质？请回想英文词。",
+    "ready": true
   },
   "helpful": {
-    "kind": "sound-scene",
-    "cue": "还扶了",
-    "scene": "你先帮老人提好袋子，还扶了她一把，让她稳稳走上台阶，老人连声道谢。",
-    "link": "“还扶了”这项实际帮助，直接表现乐于助人的 helpful。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "word-parts",
+    "cue": "help＋-ful → helpful",
+    "scene": "你先帮同学接住快掉的书（help），又陪他送到办公室，他道谢：“You are very helpful.”",
+    "link": "help是帮助；helpful描述愿意提供帮助、有帮助的，真实构词与动作对应。",
+    "recall": "从主动提供帮助想到乐于助人的品质，help对应的形容词是什么？",
+    "ready": true
   },
   "clever": {
     "kind": "context-scene",
@@ -426,12 +426,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "monday": {
-    "kind": "sound-scene",
-    "cue": "忙得",
-    "scene": "周末休息后，这周一学校重新开课，你收作业、交作业，“忙得”团团转。",
-    "link": "用自己周一恢复学习的忙碌场景，联系近音“忙得”。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "on Monday",
+    "scene": "周末结束，老师在周一的课程表贴上新任务，指着星期一说：“We start school again on Monday.”你圈出第一天。",
+    "link": "on Monday表示在星期一；周末之后恢复上学的日历位置固定词义。",
+    "recall": "周末结束后恢复上学的星期一，英文叫什么？",
+    "ready": true
   },
   "wednesday": {
     "kind": "context-scene",
@@ -452,26 +452,26 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   "weekend": {
     "kind": "word-parts",
     "cue": "week＋end → weekend",
-    "scene": "周五放学，你在一周（week）末尾（end）圈出周六和周日，开心地说：“It's the weekend!”",
-    "link": "week加end组成周末；一周末尾的休息安排让两个部分和整词对应。",
+    "scene": "周五放学，你在周历上圈出接下来的周六和周日，对朋友说：“The weekend starts tomorrow.”把一周week末尾end的休息安排合起来记。",
+    "link": "week加end构成weekend；本场景将通常休息的周六、周日连成周末，不把周五白天当成固定定义。",
     "recall": "一周末尾通常包括周六、周日的时段，英文复合词是什么？",
     "ready": true
   },
   "sandwich": {
-    "kind": "sound-scene",
-    "cue": "三位吃",
-    "scene": "一个大三明治端上桌，你把夹着馅的两层面包切成三份：这份三明治，够三位吃！",
-    "link": "三明治分给三个人吃，动作中自然带出“三位吃”的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "borrowed-sound",
+    "cue": "三明治",
+    "scene": "你在两片面包中放好鸡蛋和生菜，合起来说：“I'd like a sandwich.”把熟悉的三明治名称和夹心面包一起记。",
+    "link": "“三明治”是sandwich的音译名称；夹心面包对应整词，中文名称只作声音线索。",
+    "recall": "两片面包之间夹着馅料，这种食物英文叫什么？",
+    "ready": true
   },
   "delicious": {
-    "kind": "sound-scene",
-    "cue": "多来些",
-    "scene": "刚尝一口新鲜出锅的饭菜，你就连连点头，端着碗说：“真好吃，再给我多来些！”",
-    "link": "觉得美味所以还想再吃；“多来些”宽松提示 delicious，声似较弱。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "It's delicious!",
+    "scene": "你尝了一口刚出锅的饭菜，忍不住点头，又夹了一口，赞道：“It's delicious!”说完还想再添一点。",
+    "link": "美味让人想继续吃；当场夸好吃的It's delicious把感受和英文连接。",
+    "recall": "尝到饭菜很好吃、还想继续吃，夸它美味用哪个英文形容词？",
+    "ready": true
   },
   "healthy": {
     "kind": "word-parts",
@@ -502,8 +502,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "卡通",
     "scene": "电视上的小动物一边说话一边冒险，你拿起遥控器招呼弟弟：卡通片开播，来看呀！",
     "link": "中文“卡通”和 cartoon 的声音本来就接近，场景直接是动画片。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "电视里绘制的小动物动起来并展开冒险，这类动画片英文叫什么？",
+    "ready": true
   },
   "basketball": {
     "kind": "word-parts",
@@ -538,12 +538,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "between": {
-    "kind": "sound-scene",
-    "cue": "别推俺",
-    "scene": "拍合影时，你站在两个朋友中间，两边都往中间靠，你笑着说：别推俺，俺在你俩中间呢！",
-    "link": "被左右两人夹在中间的站位，直接引出近音“别推俺”。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "between my friends",
+    "scene": "拍合影时，你站在两位朋友正中间，左边一位、右边一位，介绍站位：“I'm between my friends.”",
+    "link": "between说明处在两个参照对象中间；合影站位使空间关系直接可见。",
+    "recall": "左边一位朋友、右边一位朋友，你处于他们中间，用哪个英文介词？",
+    "ready": true
   },
   "forest": {
     "kind": "context-scene",
@@ -630,16 +630,16 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "温的",
     "scene": "冬天你冻得手发凉，家人递来一杯水说：是“温的”，抱着暖暖手。",
     "link": "寒冷冬日喝温水，把 winter 的近音“温的”嵌进冬天场景。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "天气寒冷、冻得需要抱温水暖手的这个季节，英文叫什么？",
+    "ready": true
   },
   "season": {
-    "kind": "sound-scene",
-    "cue": "四阵",
-    "scene": "你把四季画成四阵风：春风吹花，夏风吹短袖，秋风吹落叶，冬风吹雪，每阵风代表一个季节。",
-    "link": "春夏秋冬四阵风各代表一个季节，用“四阵”提示 season 的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "my favorite season",
+    "scene": "你在春夏秋冬四张画中选出春天，指着花开的那张说：“Spring is my favorite season.”再把它贴到自己的卡上。",
+    "link": "season指一个季节；从四个季节中选一个，用真实表达固定词义。",
+    "recall": "春夏秋冬分别都是一种什么？请回想表示季节的英文单词。",
+    "ready": true
   },
   "picnic": {
     "kind": "context-scene",
@@ -770,12 +770,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "science": {
-    "kind": "sound-scene",
-    "cue": "啥因素",
-    "scene": "两盆植物长得一快一慢，你问：啥因素影响的？于是做实验，只让光照不同，浇水等其他条件保持一致。",
-    "link": "围绕影响因素提出问题、做实验，直接表现科学探究，“啥因素”提示大致声音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "a science experiment",
+    "scene": "两盆植物长得不同，你控制浇水一致，只改变光照，记录生长数据：“This is a science experiment.”",
+    "link": "science experiment是科学实验；提出问题、控制变量和记录证据对应science。",
+    "recall": "用观察和实验研究世界的这门知识体系，英文是什么？",
+    "ready": true
   },
   "museum": {
     "kind": "context-scene",
@@ -820,9 +820,9 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   "subway": {
     "kind": "context-scene",
     "cue": "take the subway",
-    "scene": "路上车多，你走下地铁站台阶，对家人说：“Let's take the subway.”刷卡进站后，沿轨道等下一班列车。",
-    "link": "take the subway是乘地铁；进站、站台、轨道列车把subway和出行方式相连。",
-    "recall": "下到车站、在轨道站台等的城市列车系统，英文叫什么？",
+    "scene": "路上车多，你和家人走下地铁站的台阶，说：“Let’s take the subway.”刷卡进站后，你们在站台安全线内等下一班列车。",
+    "link": "take the subway是乘地铁；进站、站台候车和轨道列车共同对应subway。",
+    "recall": "进入车站，在站台等候城市轨道列车，这种地铁系统英文叫什么？",
     "ready": true
   },
   "traffic": {
@@ -924,8 +924,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   "pilot": {
     "kind": "context-scene",
     "cue": "The pilot flies the plane.",
-    "scene": "登机时，你看见驾驶员坐进驾驶舱、检查仪表，随后操纵飞机起飞，说：“The pilot flies the plane.”",
-    "link": "pilot 是驾驶飞机的人；用“飞行员驾驶飞机”的动作关系记住职业。",
+    "scene": "你观看驾驶舱教学视频：飞行员检查仪表、联系塔台，再操纵飞机起飞。老师指着画面说：“The pilot flies the plane.”",
+    "link": "pilot是驾驶飞机的专业人员；检查仪表并操纵飞机的动作，把职业和英文对应。",
     "recall": "坐在驾驶舱、负责操纵飞机的人，英文叫什么？",
     "ready": true
   },
@@ -942,8 +942,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "啊，飞的",
     "scene": "角落里的蟑螂突然展翅，你吓得连退两步：啊，飞的！别过来，我害怕！",
     "link": "害怕会飞虫子的反应，直接引出近音“啊，飞的”。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "蟑螂突然飞来，你吓得退后，这种害怕的状态用哪个英文词？",
+    "ready": true
   },
   "worried": {
     "kind": "word-parts",
@@ -982,16 +982,16 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "细呢",
     "scene": "你穿上以前的裤子，发现腰间松了一圈，对着镜子说：腰比以前还“细呢”！",
     "link": "腰更细的比较场景，把近音“细呢”直接连到更瘦。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "以前合身的裤子现在腰间更松，比较后表示更瘦的英文词是什么？",
+    "ready": true
   },
   "dinosaur": {
     "kind": "sound-scene",
     "cue": "逮那兽",
     "scene": "桌上的遥控恐龙模型跑开了，你和朋友伸手拦住它，笑着喊：逮那兽，别让它跑啦！",
     "link": "追赶遥控恐龙模型的动作，带出“逮那兽”的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "遥控模型模仿的那种史前动物，英文叫什么？",
+    "ready": true
   },
   "kilogram": {
     "kind": "word-parts",
@@ -1014,8 +1014,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "是待",
     "scene": "同学问你昨天去了哪，你摆摆手说：哪儿也没去，昨天是待在家里的，一步都没出门。",
     "link": "回顾过去在家停留的经历，“是待”提示 stayed；过去式的意思仍由“昨天”明确。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "回忆昨天没有出门而一直待在家，表示停留的过去式英文是什么？",
+    "ready": true
   },
   "slept": {
     "kind": "context-scene",
@@ -1030,8 +1030,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "卖个新",
     "scene": "书摊上这期杂志的封面卷了边，你指着后面整齐的新刊说：老板，卖个新的给我吧！",
     "link": "挑选并购买一本新杂志的动作，引出近音“卖个新”。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "书摊上按期出版、含多篇文章和图片的读物，英文叫什么？",
+    "ready": true
   },
   "yesterday": {
     "kind": "context-scene",
@@ -1044,8 +1044,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   "before": {
     "kind": "context-scene",
     "cue": "before lunch",
-    "scene": "午饭已经摆好，但你先去洗手，边走边说：“Wash your hands before lunch.”把洗手排在吃饭前面。",
-    "link": "before lunch 是午饭之前；before 标出前后顺序中的“在……之前”。",
+    "scene": "午饭已经摆好，你正想坐下，妈妈提醒：“Wash your hands before lunch.”你先去洗手，再回桌边吃饭，把洗手排在午饭前。",
+    "link": "before lunch是午饭之前；先洗手、后吃饭的顺序直接对应before。",
     "recall": "洗手要排在午饭前，连接 hands 和 lunch 的“在……之前”用哪个词？",
     "ready": true
   },
@@ -1102,8 +1102,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "别吃",
     "scene": "弟弟在海滩玩沙，把沾着沙的小手往嘴边送，你赶紧拦住：别吃！这都是沙子！",
     "link": "海滩玩沙的真实活动引出“别吃”，近音与海滩的沙直接关联。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "海浪拍到岸边、弟弟在沙上玩耍的那片海滩，英文叫什么？",
+    "ready": true
   },
   "badminton": {
     "kind": "context-scene",
@@ -1142,7 +1142,7 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "因特网",
     "scene": "你给平板连上网络，打开网站与远方朋友视频，说：“I'm using the internet.”用已有借音“因特网”把互联画面和单词连接。",
     "link": "“因特网”是 internet 的音意合译名：前部借近音，末尾“网”提示网络含义；不是整串照搬英文读音。",
-    "recall": "让你打开网站、与远方朋友视频的互联网，英文是什么？",
+    "recall": "打开网站、和远方朋友视频依靠的互联网，英文是什么？",
     "ready": true
   },
   "different": {
@@ -1154,12 +1154,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "difficult": {
-    "kind": "sound-scene",
-    "cue": "低分哭了",
-    "scene": "这道题太难，反复算仍没解开；试卷发下来分数很低，你难过得“低分哭了”，决定找老师讲懂。",
-    "link": "难题导致失分、失落的情景对应“困难的”；“低分哭了”宽松提示 difficult。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "This question is difficult.",
+    "scene": "你认真读完题，尝试两种办法仍没解开，举手对老师说：“This question is difficult.”请她帮助梳理条件。",
+    "link": "解决起来费力的题对应difficult；无需用考试低分或哭泣作额外桥梁。",
+    "recall": "尝试后仍觉得解题费力，表示困难的英文形容词是什么？",
+    "ready": true
   },
   "interesting": {
     "kind": "word-parts",
@@ -1190,7 +1190,7 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "汉堡",
     "scene": "你把圆面包分成上下两片，中间夹上肉饼和生菜，捧起它说：“I'd like a hamburger.”用已有近音“汉堡”连住夹肉面包。",
     "link": "“汉堡”只借用了 hamburger 的部分近音，不能代表整个英文词的读音；夹肉面包的形象对应整词。",
-    "recall": "两片圆面包夹着肉饼和生菜，这种食物的英文是什么？",
+    "recall": "两片圆面包夹着肉饼和生菜，这种食物英文叫什么？",
     "ready": true
   },
   "habit": {
@@ -1246,8 +1246,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "吉他",
     "scene": "你把吉他抱在胸前，一手按琴弦，一手拨弦，边弹边唱；直接用熟悉的借音“吉他”记 guitar。",
     "link": "“吉他”本身就是与外语读音有关的中文名称，拨弦动作指向乐器。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "一手按弦、一手拨弦、抱在胸前弹奏的乐器，英文叫什么？",
+    "ready": true
   },
   "musician": {
     "kind": "word-parts",
@@ -1322,12 +1322,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "popular": {
-    "kind": "sound-scene",
-    "cue": "跑步来",
-    "scene": "新到的故事书很受欢迎，大家下课就“跑步来”借，借阅柜台前一下排起了长队。",
-    "link": "许多人主动来借，表现受欢迎；“跑步来”宽松提示 popular，声似较弱。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "This book is popular.",
+    "scene": "新故事书一上架，就有很多同学来借，柜台前排起长队，管理员说：“This book is popular.”你也加入预约。",
+    "link": "很多人愿意选择同一本书，直接表现受欢迎的popular。",
+    "recall": "许多同学都想借同一本书，表示它受欢迎用哪个英文词？",
+    "ready": true
   },
   "surprise": {
     "kind": "context-scene",
@@ -1410,12 +1410,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "promise": {
-    "kind": "sound-scene",
-    "cue": "包没事",
-    "scene": "同学担心周六没人帮忙搬展板，你拍着胸脯承诺：“包没事，我说到做到，周六一定准时来！”",
-    "link": "这句保证本身就是一个承诺；“包没事”宽松提示 promise。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "I promise.",
+    "scene": "同学担心周六无人帮忙，你认真说：“I promise. I'll be there at nine.”周六你按约九点到场，把说过的话落实。",
+    "link": "I promise是作出承诺；约定具体时间并履行约定，使promise有可见内容。",
+    "recall": "认真说到并决心做到，表示承诺的英文动词是什么？",
+    "ready": true
   },
   "improve": {
     "kind": "context-scene",
@@ -1476,8 +1476,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   "communication": {
     "kind": "word-parts",
     "cue": "communicate → communication",
-    "scene": "小组意见不同时，你说：“Let's communicate.”大家轮流表达、认真听回应，问题解决后又说：“Good communication helps.”",
-    "link": "communicate 是沟通；communication 是名词沟通、交流，注意去 e 后加 -ion。",
+    "scene": "小组意见不同时，你说：“We need to communicate clearly.”大家轮流说理由、认真听回应，问题解决后说：“Good communication helps.”",
+    "link": "communicate是沟通；communication是名词沟通、交流，拼写上去掉词尾e再加-ion。清楚表达和倾听对应沟通。",
     "recall": "大家相互表达并倾听，这种“沟通”的名词形式是什么？",
     "ready": true
   },
@@ -1490,12 +1490,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "pressure": {
-    "kind": "sound-scene",
-    "cue": "怕输",
-    "scene": "比赛越来越近，你总担心发挥不好、输给对手，睡前还在想名次。越“怕输”，心里的压力越重。",
-    "link": "担心输掉比赛是具体的心理压力来源；“怕输”宽松提示 pressure。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "under pressure",
+    "scene": "比赛临近，你既要训练又要完成作业，感到任务压在心上，向教练说：“I'm under pressure.”一起商量合理安排。",
+    "link": "under pressure表示承受压力；任务要求带来的紧张负担对应pressure。",
+    "recall": "任务多、要求高，感到心里有负担，表示压力的英文名词是什么？",
+    "ready": true
   },
   "realize": {
     "kind": "context-scene",
@@ -1514,12 +1514,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "remind": {
-    "kind": "sound-scene",
-    "cue": "你慢点",
-    "scene": "同学走得太急，没注意到门槛，你赶紧提醒：“你慢点，前面有门槛！”他听见后放慢了脚步。",
-    "link": "“你慢点”这句话本身就是提醒；只宽松提示 remind，声似较弱。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "remind me to bring it",
+    "scene": "你怕明天忘带水杯，请同桌帮忙：“Please remind me to bring it.”第二天他指指书包，你便想起装杯子。",
+    "link": "remind me to do是提醒我做某事；别人一句提示让你记起要做的事。",
+    "recall": "同桌的提示让你想起带水杯，表示提醒的英文动词是什么？",
+    "ready": true
   },
   "achievement": {
     "kind": "word-parts",
@@ -1566,24 +1566,24 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "陪婶",
     "scene": "婶婶住院后总担心检查结果，你坐在床边“陪婶”，不催不烦，耐心听她把担忧一遍遍说完。",
     "link": "“陪婶”提示 patient 的近音；婶婶是病人，你的行为又表现有耐心，兼顾两个词义。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "有人反复诉说担忧，你仍不催不烦地听；表示有耐心的英文词是什么？",
+    "ready": true
   },
   "knowledge": {
-    "kind": "sound-scene",
-    "cue": "脑里记",
-    "scene": "电路符号的含义，你理解后往“脑里记”；小灯泡不亮时，再把这些知识调出来，找到接错的线路。",
-    "link": "学到并能运用的知识记在脑中；“脑里记”宽松提示 knowledge 的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "use our knowledge",
+    "scene": "小灯泡不亮，你回想课堂学过的电路规则，对同伴说：“Let's use our knowledge.”查出接错的线路后灯亮了。",
+    "link": "knowledge是学到并能运用的知识；用规则解决问题展示其含义。",
+    "recall": "把学过的规则拿来解决问题，这些学到的知识英文叫什么？",
+    "ready": true
   },
   "admire": {
-    "kind": "sound-scene",
-    "cue": "俺的妈呀",
-    "scene": "木雕师傅把普通木块刻成逼真的小鸟，你看得入神，忍不住赞叹：“俺的妈呀，这手艺真厉害！”",
-    "link": "赞叹手艺直接表现欣赏、钦佩；“俺的妈呀”宽松提示 admire，不能照中文练发音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "admire her skill",
+    "scene": "木雕师把普通木块刻成逼真的小鸟，你看她细致操作，对朋友说：“I admire her skill.”想进一步学习她的技法。",
+    "link": "admire her skill表示欣赏、钦佩她的技艺；持续认可比单纯惊呼更贴切。",
+    "recall": "看见精湛手艺而心生欣赏和钦佩，英文动词是什么？",
+    "ready": true
   },
   "convenient": {
     "kind": "context-scene",
@@ -1682,12 +1682,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "challenge": {
-    "kind": "sound-scene",
-    "cue": "拆轮子",
-    "scene": "比赛要求只用规定工具拆下自行车轮，你以前没独立做过，还是决定挑战自己：“这次我来拆轮子！”",
-    "link": "“拆轮子”是这次有难度的挑战任务，也宽松提示 challenge。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "a new challenge",
+    "scene": "你以前只在平地骑车，今天第一次尝试安全的上坡路线，对教练说：“It's a new challenge.”准备在指导下试一试。",
+    "link": "a new challenge是新的挑战；有难度、需要努力完成的任务对应challenge。",
+    "recall": "第一次面对需要努力完成的新任务，表示挑战的英文名词是什么？",
+    "ready": true
   },
   "concentrate": {
     "kind": "context-scene",
@@ -1730,12 +1730,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "destination": {
-    "kind": "sound-scene",
-    "cue": "的士停那儿",
-    "scene": "坐的士去博物馆，你指着前方入口说：“的士停那儿，就到目的地了。”司机把车稳稳停在下客点。",
-    "link": "车停在本次旅程的终点，直接对应目的地；中文只宽松提示 destination 的部分音节。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "reach our destination",
+    "scene": "车开到博物馆门口，你看看导航上已完成的路线说：“We've reached our destination.”大家取好行李下车。",
+    "link": "reach our destination是到达目的地；本次旅程计划抵达的位置对应destination。",
+    "recall": "这次旅程计划到达、如今已经抵达的终点，英文叫什么？",
+    "ready": true
   },
   "recognize": {
     "kind": "context-scene",
@@ -1786,12 +1786,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "attitude": {
-    "kind": "sound-scene",
-    "cue": "爱踢土",
-    "scene": "分到清扫任务，你不拿扫帚却在一旁踢土玩，还说“我就爱踢土！”老师提醒你先端正做事态度。",
-    "link": "踢土、敷衍的举止显示对任务的态度；“爱踢土”宽松提示 attitude。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "a positive attitude",
+    "scene": "小组任务遇到困难，你仍愿意尝试、认真听建议，老师说：“You have a positive attitude.”大家又继续合作完成任务。",
+    "link": "positive attitude是积极的态度；面对任务的想法和做事方式体现attitude。",
+    "recall": "面对任务的想法和做事方式，表示态度的英文名词是什么？",
+    "ready": true
   },
   "preserve": {
     "kind": "context-scene",
@@ -1828,18 +1828,18 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   "measure": {
     "kind": "context-scene",
     "cue": "measure the width",
-    "scene": "书桌差点塞不进墙角，你拿来卷尺贴着墙量一遍，说：Let's measure the width first. 再决定买多宽的桌子。",
+    "scene": "买书桌前，你拿卷尺贴着准备放桌子的墙角说：Let's measure the width first. 读出宽度后，再选择能放进去的桌子。",
     "link": "measure the width表示测量宽度；卷尺读数是测量得到的结果。",
     "recall": "用卷尺确定墙角到底有多宽，“测量”用哪个英文动词？",
     "ready": true
   },
   "benefit": {
-    "kind": "sound-scene",
-    "cue": "帮你飞",
-    "scene": "坚持科学训练后，你跳高比以前进步很多，队友笑着说“训练帮你飞”，这就是训练带来的益处。",
-    "link": "跳得更高是训练带来的具体好处；“帮你飞”宽松提示 benefit。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "a benefit of exercise",
+    "scene": "坚持适当运动后，你走楼梯比以前轻松，老师说：“That's a benefit of exercise.”你把这项身体变化记进活动记录。",
+    "link": "a benefit of exercise是运动的一项益处；具体改善把benefit与好处对应。",
+    "recall": "一种做法带来的具体好处，表示益处的英文名词是什么？",
+    "ready": true
   },
   "approach": {
     "kind": "context-scene",
@@ -1906,12 +1906,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "persuade": {
-    "kind": "sound-scene",
-    "cue": "怕水的",
-    "scene": "朋友怕水，不肯参加游泳课。你给这个“怕水的”朋友讲清课程安排，劝他先向教练了解，终于说服他去咨询。",
-    "link": "通过理由让朋友改变想法，表现说服；“怕水的”宽松提示 persuade。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "persuade him to come",
+    "scene": "朋友本来不想参观展览，你介绍他喜欢的机器人展区，说：“Let's persuade him to come.”听完理由，他愿意同行。",
+    "link": "persuade someone to do是说服某人做某事；合理理由使对方改变想法。",
+    "recall": "通过讲理由使朋友改变主意愿意同行，表示说服的英文动词是什么？",
+    "ready": true
   },
   "available": {
     "kind": "context-scene",
@@ -1958,8 +1958,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "俺肯陪你",
     "scene": "奶奶第一次去医院，怕自己找不到诊室。你说“俺肯陪你”，一路走在她身边，陪她完成检查。",
     "link": "“俺肯陪你”是陪伴情景中自然说出的话，并宽松提示 accompany。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "奶奶去医院，你一路走在身边陪她检查，表示陪伴的英文动词是什么？",
+    "ready": true
   },
   "distinguish": {
     "kind": "context-scene",
@@ -2010,12 +2010,12 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "consume": {
-    "kind": "sound-scene",
-    "cue": "啃薯嘛",
-    "scene": "大家问下午吃什么，你指着蒸熟的红薯说“啃薯嘛”。每人拿一个慢慢吃，盘里的红薯越来越少。",
-    "link": "吃掉食物的过程直接表现 consume 的吃、消耗；“啃薯嘛”宽松提示读音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "consume electricity",
+    "scene": "家里的灯和电脑都开着，你观察电表变化，爸爸解释：“These devices consume electricity.”不用时你把它们关掉。",
+    "link": "consume electricity是消耗电能；设备使用让电能被消耗，直接解释consume。",
+    "recall": "电器工作时用掉电能，表示消耗的英文动词是什么？",
+    "ready": true
   },
   "consistent": {
     "kind": "context-scene",
@@ -2027,10 +2027,10 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   },
   "qualify": {
     "kind": "context-scene",
-    "cue": "qualify for the final",
-    "scene": "预赛成绩公布，你刚好达到决赛标准。教练指着晋级名单说：You qualify for the final. 你的名字也在上面。",
-    "link": "qualify for表示达到条件、取得参加某事的资格；达标后才能进入决赛。",
-    "recall": "预赛达标，具备参加决赛的资格，“取得资格”用哪个英文动词？",
+    "cue": "qualify someone for",
+    "scene": "预赛成绩公布，你达到决赛标准。教练指着成绩单说：These results qualify you for the final. 达标成绩使你具备参加决赛的资格。",
+    "link": "qualify someone for表示使某人具备参加某事的资格；这里达标成绩是资格依据，you是获得资格的人。",
+    "recall": "达标的成绩使选手具备决赛资格，表示“使具备资格”的英文动词是什么？",
     "ready": true
   },
   "cooperate": {
@@ -2094,8 +2094,8 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "和睦呢",
     "scene": "两家邻居一起照管花园，轮流浇水，有事好好商量。别人夸他们：“相处得真和睦呢！”",
     "link": "“和睦呢”直接表现和谐相处，也宽松提示 harmony 的节奏与近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "邻居互相照应、轮流浇水、有事好好商量，这种和谐关系的英文名词是什么？",
+    "ready": true
   },
   "inevitable": {
     "kind": "context-scene",
@@ -2107,9 +2107,9 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   },
   "substantial": {
     "kind": "context-scene",
-    "cue": "a substantial amount",
-    "scene": "仓库原来只有几箱物资，捐赠后装满了食品和饮水。管理员说：We received a substantial amount of supplies. 足够支持许多家庭。",
-    "link": "a substantial amount表示相当大量；从几箱到满仓的变化使数量可见。",
+    "cue": "substantial quantities of supplies",
+    "scene": "仓库原来只有几箱物资，捐赠后装满食品和饮水。管理员说：We received substantial quantities of supplies. 这些物资足够支持许多家庭。",
+    "link": "substantial quantities of supplies表示大量物资；满仓食品和饮水让数量规模具体可见。",
     "recall": "物资从几箱增到满仓，形容数量“很可观、大量的”，用哪个英文词？",
     "ready": true
   },
@@ -2124,18 +2124,18 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   "implement": {
     "kind": "context-scene",
     "cue": "implement the plan",
-    "scene": "节水方案通过后，你们真的修好漏水龙头、安上计量表。组长说：Let's implement the plan. 方案开始变成实际行动。",
+    "scene": "节水方案通过后，组长说：Let's implement the plan. 大家随即修漏水龙头、装计量表，让纸面方案真正变成行动。",
     "link": "implement the plan表示实施计划；从纸面决定进入执行阶段。",
     "recall": "让通过的方案真正开始执行，“实施”用哪个英文动词？",
     "ready": true
   },
   "allocate": {
-    "kind": "sound-scene",
-    "cue": "俺来给",
-    "scene": "三十盒彩笔要分给几个小组，你说“俺来给”，按各组人数一盒盒分好，再核对每组拿到的数量。",
-    "link": "“俺来给”发生在分配资源的动作里，宽松提示 allocate 的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "allocate the supplies",
+    "scene": "三十盒彩笔要分给几个小组，老师说：“Let's allocate the supplies.”你按各组人数分好，再核对每组数量。",
+    "link": "allocate the supplies是分配物资；按需要安排各组份额，比泛泛给予更准确。",
+    "recall": "按照各组需要安排物资份额，表示分配的英文动词是什么？",
+    "ready": true
   },
   "ambiguous": {
     "kind": "context-scene",
@@ -2179,19 +2179,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
   },
   "fluctuate": {
     "kind": "context-scene",
-    "cue": "fluctuate throughout",
+    "cue": "fluctuate throughout the day",
     "scene": "气象屏上温度曲线早上升、午后降、傍晚又升。你观察后说：Temperatures fluctuate throughout the day. 并非一直上升或下降。",
-    "link": "fluctuate表示数值上下波动；同一天反复升降的曲线把波动与单向变化区分。",
+    "link": "fluctuate表示上下波动；throughout the day表示一整天。当天反复升降的曲线将波动与单向变化区分。",
     "recall": "温度数值一会儿升一会儿降，“波动”用哪个英文动词？",
     "ready": true
   },
   "fundamental": {
-    "kind": "sound-scene",
-    "cue": "风大门塌",
-    "scene": "门框没固定牢，大风一来门就歪倒。师傅说：“风大门塌，安装得先把基础做牢！”",
-    "link": "“风大门塌”的后果突出基础的重要性，宽松提示 fundamental 的音节。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "kind": "context-scene",
+    "cue": "a fundamental skill",
+    "scene": "学游泳时教练先教你安全换气，说：“Breathing is a fundamental skill.”你掌握这项基础能力后再继续练完整动作。",
+    "link": "fundamental skill是基础技能；其他学习需要建立在它之上，体现fundamental。",
+    "recall": "其他技能需要以它为基础，表示基础的或根本的英文形容词是什么？",
+    "ready": true
   },
   "hypothesis": {
     "kind": "context-scene",
@@ -2314,11 +2314,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "unprecedented": {
-    "kind": "word-parts",
-    "cue": "un-＋precedent＋-ed",
-    "scene": "校史馆首次接通太空课堂，老师翻遍往年记录也没有先例，感叹：This event is unprecedented. 过去从未发生过。",
-    "link": "precedent是先例，un-表示否定；组合后的形容词表示没有先例、史无前例的。",
-    "recall": "校史记录里从没出现过这种活动，形容它“史无前例”，用哪个英文词？",
+    "kind": "context-scene",
+    "cue": "an unprecedented event",
+    "scene": "校史馆首次接通太空课堂，老师查遍历年记录也找不到先例，说：“This is an unprecedented event.”把第一次发生、过去无先例和整句相连。",
+    "link": "an unprecedented event是史无前例的事件；查遍历年记录没有先例、如今首次发生，对应整词含义。",
+    "recall": "校史记录里从没出现过这种活动，形容它“史无前例的”，用哪个英文词？",
     "ready": true
   },
   "ambition": {
@@ -2326,7 +2326,7 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "cue": "俺必胜",
     "scene": "运动员盯着冠军领奖台，握紧拳头说：“俺必胜！”他决心夺冠，一刻也不肯松懈。",
     "link": "“俺必胜”的争冠宣言直接表现雄心，也提示 ambition 的近音。",
-    "ready": true,
-    "recall": "盖住上方英文，回想这幅情景，试着说出要记的英文单词。"
+    "recall": "运动员决心争取冠军、握拳宣告必胜，这份雄心英文叫什么？",
+    "ready": true
   }
 };

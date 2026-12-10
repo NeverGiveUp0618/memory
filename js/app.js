@@ -3752,13 +3752,14 @@ window.MemoryApp = (function () {
           `
           : '';
 
-      const scene = card.sceneMnemonic && ['sound-scene', 'borrowed-sound'].includes(card.sceneMnemonic.kind) ? card.sceneMnemonic : null;
+      const scene = card.sceneMnemonic && card.sceneMnemonic.ready === true ? card.sceneMnemonic : null;
       const mnemonicHtml = scene
         ? `<div class="study-mnemonic-box">
-            <div class="study-mnemonic-head">${esc({'sound-scene':'情景谐音助记','borrowed-sound':'熟悉译名联想','word-parts':'构词情景 · 谐音待打磨','meaning-scene':'词义情景 · 谐音待打磨'}[scene.kind] || '词义情景')}</div>
+            <div class="study-mnemonic-head">${esc({'sound-scene':'情景谐音助记','borrowed-sound':'熟悉译名联想','word-parts':'构词情景','context-scene':'情境用词'}[scene.kind] || '词义情景')}</div>
             ${scene.cue ? `<div class="study-scene-cue">${esc(scene.cue)}</div>` : ''}
             <div class="study-mnemonic-txt">${esc(scene.scene)}</div>
             <div class="study-scene-link">${esc(scene.link)}</div>
+            ${scene.recall ? `<details class="study-scene-recall"><summary>情景回想</summary><p>${esc(scene.recall)}</p></details>` : ''}
             ${['sound-scene','borrowed-sound'].includes(scene.kind) ? '<div class="muted study-scene-note">中文提示只帮助联想；单词读音请听上方发音。</div>' : ''}
           </div>`
         : card.mnemonic

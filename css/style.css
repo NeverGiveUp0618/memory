@@ -3882,3 +3882,7 @@ html, body {
 .study-scene-cue { font-size:21px; font-weight:800; color:var(--primary); margin:7px 0 10px; }
 .study-scene-link { font-size:13px; line-height:1.65; margin-top:10px; padding-top:9px; border-top:1px solid rgba(59,102,245,.15); }
 .study-scene-note { margin-top:9px; font-size:12px; line-height:1.6; }
+
+.study-scene-recall { margin-top:12px; font-size:13px; line-height:1.7; }
+.study-scene-recall summary { cursor:pointer; color:var(--primary); font-weight:700; }
+.study-scene-recall p { margin:7px 0 0; }

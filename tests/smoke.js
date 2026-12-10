@@ -212,7 +212,7 @@ assert.ok(yhCards.length >= 145, `药师护理考点应 >= 145 条，当前 ${yh
   assert.ok(yhCards.some((c) => c.grade === mod), `药师护理缺少模块: ${mod}`);
 });
 
-// 核心词情景覆盖、去重与范围：不能误给中高考大纲扩展词加草稿。
+// 核心词情景覆盖、去重与范围：不能误给中高考大纲扩展词加助记。
 const sceneMap = sandbox.MEMORY_EN_SCENE_MNEMONICS;
 const coreWords = new Set([
   ...sandbox.MEMORY_PRACTICE_EN_P46, ...sandbox.MEMORY_PRACTICE_EN_JH
@@ -221,15 +221,19 @@ assert.strictEqual(coreWords.size, 291, '按年级核心词去重后应为291个
 assert.strictEqual(Object.keys(sceneMap).length, coreWords.size, '每个核心词必须有独立情景');
 Object.entries(sceneMap).forEach(([word, m]) => {
   assert.ok(coreWords.has(word), `助记超出核心词范围: ${word}`);
-  assert.ok(['sound-scene','borrowed-sound','word-parts','meaning-scene'].includes(m.kind), `助记类型缺失: ${word}`);
-  assert.ok(m.scene.length >= 15 && m.link, `助记缺少场景或联系: ${word}`);
+  assert.ok(['sound-scene','borrowed-sound','word-parts','context-scene'].includes(m.kind), `助记类型缺失: ${word}`);
+  assert.ok(m.scene.length >= 15 && m.link && m.cue && m.recall, `助记缺少场景、英词联系或回想题: ${word}`);
+  assert.strictEqual(m.ready, true, `核心词不能遗留未审核草稿: ${word}`);
+  if (['word-parts','context-scene'].includes(m.kind)) {
+    assert.ok((m.cue + ' ' + m.scene).toLowerCase().includes(word), `情境或构词必须明确连到英文: ${word}`);
+  }
   assert.ok(m.kind !== 'sound-scene' || m.cue, `谐音必须有近音提示: ${word}`);
 });
 const coreSceneCards = pData.filter(c => c.track === 'k12' && c.subject === '英语' && coreWords.has(c.front.toLowerCase()));
 assert.strictEqual(coreSceneCards.length, coreWords.size, '合并后的核心词必须全部保留');
-assert.ok(coreSceneCards.every(c => c.sceneMnemonic), '每个核心词都应保留情景草稿');
+assert.ok(coreSceneCards.every(c => c.sceneMnemonic && c.sceneMnemonic.ready && c.mnemonic === c.sceneMnemonic.scene), '291词的已完成助记必须全部进入学习卡');
 assert.ok(coreSceneCards.filter(c => ['sound-scene','borrowed-sound'].includes(c.sceneMnemonic.kind)).every(c => c.mnemonic === c.sceneMnemonic.scene), '已写出的近音不能再被合并逻辑清空');
-assert.ok(coreSceneCards.filter(c => !['sound-scene','borrowed-sound'].includes(c.sceneMnemonic.kind)).every(c => !c.mnemonic), '尚无近音的草稿不能冒充已完成助记进入学习卡');
+
 assert.ok(pData.filter(c => c.subject === '英语' && !coreWords.has(c.front.toLowerCase())).every(c => !c.sceneMnemonic && !c.mnemonic), '本次不能扩展到中高考大纲词');
 assert.ok(pData.filter(c => c.track === 'adult').every(c => !c.sceneMnemonic), '不能扩展到成人词库');
 assert.ok(pData.filter(c => c.subject === '英语').every(c => !/记忆法[：:]/.test(c.quiz.explanation)), '检测解析不能残留旧助记');
@@ -378,6 +382,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   loadInSandbox('data/practice_en_p46.js', navBox);
   loadInSandbox('data/practice_en_jh.js', navBox);
   loadInSandbox('data/practice_en_syllabus.js', navBox);
+  loadInSandbox('data/practice_en_scenes.js', navBox);
   loadInSandbox('data/practice_math_k12.js', navBox);
   loadInSandbox('data/practice_daofa_p46.js', navBox);
   loadInSandbox('data/practice_pol_jh.js', navBox);
@@ -512,6 +517,21 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   assert.strictEqual(title(), '我的记忆宫殿');
   App.goBack();
   assert.strictEqual(title(), '竞技记忆');
+
+  // 已完成的非谐音助记也必须在真实学习卡呈现，而不是只出现在检查页。
+  App.switchTab('practice');
+  App.openPracticeSubject('k12','英语');
+  App.openPracticeCard('en_4a_01');
+  assert.ok(domNodes['main-view'].innerHTML.includes('构词情景'), 'classroom应呈现真实构词场景');
+  assert.ok(domNodes['main-view'].innerHTML.includes('情景回想'), '学习卡应可展开回想问题');
+  App.goBack();
+  const contextCard = pData.find(c => c.subject === '英语' && c.phase === '高中' && c.sceneMnemonic && c.sceneMnemonic.kind === 'context-scene');
+  assert.ok(contextCard, '应含高中情境用词助记');
+  App.openPracticeCard(contextCard.id);
+  assert.ok(domNodes['main-view'].innerHTML.includes('情境用词'), '高中情境助记应在学习卡实际显示');
+  assert.ok(!domNodes['main-view'].innerHTML.includes('待打磨'), '成稿页面不能再显示旧草稿标签');
+  App.goBack();
+  App.goBack();
 
   // 路径 6: 实战 -> 语文/道德与法治 -> 年级筛选与学期折叠 -> 拆解检测 -> 逐级返回
   App.switchTab('practice');

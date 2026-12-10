@@ -153,9 +153,9 @@ window.MemoryPracticeMerge = (function () {
             const scene = (window.MEMORY_EN_SCENE_MNEMONICS || {})[word];
             if (scene) {
               c.sceneMnemonic = scene;
-              // 词义与构词稿留在集中检查页；学习卡只展示已写出的近音关联。
-              if (['sound-scene', 'borrowed-sound'].includes(scene.kind)) {
-                c.methodType = scene.kind === 'sound-scene' ? '情景谐音助记' : '熟悉译名联想';
+              // 审核后的近音、真实构词和情境用词均进入学习卡。
+              if (scene.ready === true) {
+                c.methodType = {'sound-scene':'情景谐音助记','borrowed-sound':'熟悉译名联想','word-parts':'构词情景','context-scene':'情境用词'}[scene.kind] || '情景助记';
                 c.mnemonic = scene.scene;
               }
             }

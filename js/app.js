@@ -3185,6 +3185,12 @@ window.MemoryApp = (function () {
           : ''
       }
 
+      ${ui.practiceTrack === 'k12' && ui.practiceSubject === '英语'
+        ? `<div class="card" style="margin-bottom:12px;text-align:center;padding:14px">
+             <div style="font-weight:700;margin-bottom:6px">小学 · 初中 · 高中核心词场景助记</div>
+             <a class="btn btn-outline btn-sm" href="./english-scenes.html">集中查看与检查助记</a>
+           </div>` : ''}
+
       <input class="input" style="margin-bottom:12px" value="${esc(ui.practiceSearch)}" placeholder="搜索本学科诗名、单词或考点关键词..." oninput="MemoryApp.setPracticeSearch(this.value)" />
 
       ${groupsHtml}
@@ -3746,7 +3752,16 @@ window.MemoryApp = (function () {
           `
           : '';
 
-      const mnemonicHtml = card.mnemonic
+      const scene = card.sceneMnemonic && ['sound-scene', 'borrowed-sound'].includes(card.sceneMnemonic.kind) ? card.sceneMnemonic : null;
+      const mnemonicHtml = scene
+        ? `<div class="study-mnemonic-box">
+            <div class="study-mnemonic-head">${esc({'sound-scene':'情景谐音助记','borrowed-sound':'熟悉译名联想','word-parts':'构词情景 · 谐音待打磨','meaning-scene':'词义情景 · 谐音待打磨'}[scene.kind] || '词义情景')}</div>
+            ${scene.cue ? `<div class="study-scene-cue">${esc(scene.cue)}</div>` : ''}
+            <div class="study-mnemonic-txt">${esc(scene.scene)}</div>
+            <div class="study-scene-link">${esc(scene.link)}</div>
+            ${['sound-scene','borrowed-sound'].includes(scene.kind) ? '<div class="muted study-scene-note">中文提示只帮助联想；单词读音请听上方发音。</div>' : ''}
+          </div>`
+        : card.mnemonic
         ? `
           <div class="study-mnemonic-box">
             <div class="study-mnemonic-head">${esc(card.methodType || '联想助记')}</div>

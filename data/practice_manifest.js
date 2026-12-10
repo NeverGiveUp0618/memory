@@ -1,5 +1,5 @@
 // 全站 20 个纯考纲学科轻量目录索引 + 按需懒加载引擎（首屏免加载 4.4MB 题库）
-window.MEMORY_PRACTICE_VERSION = '67';
+window.MEMORY_PRACTICE_VERSION = '68';
 
 window.MEMORY_PRACTICE_MANIFEST = [
   // K12 中小学 9 科（人教/统编版四年级至高三）
@@ -16,7 +16,7 @@ window.MEMORY_PRACTICE_MANIFEST = [
   {
     track: 'k12', subject: '英语', count: 3956,
     sub: '3956 词 · 小初高人教核心词', glow: 'glow-blue', art: 'calendar',
-    files: ['data/practice_en_p46.js', 'data/practice_en_jh.js', 'data/practice_en_syllabus.js']
+    files: ['data/practice_en_p46.js', 'data/practice_en_jh.js', 'data/practice_en_syllabus.js', 'data/practice_en_scenes.js']
   },
   {
     track: 'k12', subject: '道德与法治', count: 148,

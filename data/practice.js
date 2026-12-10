@@ -129,6 +129,10 @@ window.MemoryPracticeMerge = (function () {
       if (mergedSources.has(k)) return;
       const list = window[k];
       if (!Array.isArray(list)) return;
+      // 其他学科也可能触发合并：英语数据必须等场景字典一起到齐，
+      // 避免先被标为已合并、后到的新助记永远无法回填。
+      if (['MEMORY_PRACTICE_EN_P46', 'MEMORY_PRACTICE_EN_JH', 'MEMORY_PRACTICE_EN_SYLLABUS'].includes(k)
+          && !window.MEMORY_EN_SCENE_MNEMONICS) return;
       mergedSources.add(k);
       list.forEach((c) => {
         if (!c || DROP_IDS.has(c.id)) return;
@@ -140,10 +144,26 @@ window.MemoryPracticeMerge = (function () {
         }
         c.term = normalizeTerm(c);
         sanitizeCardQuiz(c);
-        // 保留已按用户亲授规则编写的「历史年代」助记；其余科目暂清空旧助记待统一回填
+        // 仅接入按词义审核的新情景助记，不恢复旧词根/谐音内容。
         if (c.subject !== '历史年代') {
           c.methodType = '';
           c.mnemonic = '';
+          if (c.track === 'k12' && c.subject === '英语') {
+            const word = String(c.front || '').trim().toLowerCase();
+            const scene = (window.MEMORY_EN_SCENE_MNEMONICS || {})[word];
+            if (scene) {
+              c.sceneMnemonic = scene;
+              // 词义与构词稿留在集中检查页；学习卡只展示已写出的近音关联。
+              if (['sound-scene', 'borrowed-sound'].includes(scene.kind)) {
+                c.methodType = scene.kind === 'sound-scene' ? '情景谐音助记' : '熟悉译名联想';
+                c.mnemonic = scene.scene;
+              }
+            }
+            // 旧助记仍曾藏在检测解析中，避免新旧内容相互冲突。
+            if (c.quiz && c.quiz.explanation) {
+              c.quiz.explanation = c.quiz.explanation.replace(/。?\s*记忆法[：:][\s\S]*$/, '。');
+            }
+          }
         }
         // 同赛道同学科同标题去重（保留首次出现的完整版本）
         const dedupeKey = `${c.track}|${c.subject}|${String(c.front || '').trim().toLowerCase()}`;

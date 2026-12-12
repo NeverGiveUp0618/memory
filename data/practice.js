@@ -155,7 +155,7 @@ window.MemoryPracticeMerge = (function () {
               c.sceneMnemonic = scene;
               // 审核后的近音、真实构词和情境用词均进入学习卡。
               if (scene.ready === true) {
-                c.methodType = {'sound-scene':'情景谐音助记','borrowed-sound':'熟悉译名联想','word-parts':'构词情景','context-scene':'情境用词'}[scene.kind] || '情景助记';
+                c.methodType = {'phonics':'自然拼读','word-parts':'构词拆解','word-family':'词族串记','letter-shape':'字母象形','causal-sound':'因果谐音'}[scene.kind] || '分龄助记';
                 c.mnemonic = scene.scene;
               }
             }

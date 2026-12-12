@@ -4,9 +4,9 @@
   const $ = id => document.getElementById(id);
   const esc = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const count = kind => pool.filter(c => c.sceneMnemonic && c.sceneMnemonic.kind === kind).length;
-  const sound = count('sound-scene'), borrowed = count('borrowed-sound'), parts = count('word-parts'), contextual = count('context-scene');
+  const phonics = count('phonics'), parts = count('word-parts'), family = count('word-family'), shape = count('letter-shape'), causal = count('causal-sound');
   const ready = pool.filter(c => c.sceneMnemonic && c.sceneMnemonic.ready === true).length;
-  $('summary').innerHTML = `<div class="stat"><b>${ready}/${pool.length}</b>已完成</div><div class="stat"><b>${sound}</b>情景谐音</div><div class="stat"><b>${borrowed}</b>译名联想</div><div class="stat"><b>${parts}</b>构词情景</div><div class="stat"><b>${contextual}</b>情境用词</div>`;
+  $('summary').innerHTML = `<div class="stat"><b>${ready}/${pool.length}</b>已完成</div><div class="stat"><b>${parts}</b>构词拆解</div><div class="stat"><b>${phonics}</b>自然拼读</div><div class="stat"><b>${family}</b>词族串记</div><div class="stat"><b>${shape}</b>字母象形</div><div class="stat"><b>${causal}</b>因果谐音</div>`;
   const initialSearch = window.location ? new URLSearchParams(window.location.search).get('q') : '';
   if (initialSearch) { $('search').value = initialSearch; $('kind').value = ''; }
   let audio;
@@ -42,7 +42,7 @@
         return `<article class="card recall-card"><div class="label">情景回想</div><p class="scene">${esc(m && m.recall || '回想刚学的场景，试着说出英文。')}</p><button data-recall="${esc(c.id)}" aria-label="显示答案">显示答案</button></article>`;
       }
 
-      return `<article class="card"><div class="top"><span class="word">${esc(c.front)}</span><button class="audio" data-word="${esc(c.front)}" aria-label="朗读 ${esc(c.front)}">听发音</button></div><div class="meta">${esc(c.phase)} · ${esc(c.term || c.grade)}</div><p class="meaning">${esc(String(c.detail).split(' ｜ ')[0])}</p>${m ? `<div class="box"><div class="label">${esc({'sound-scene':'情景谐音','borrowed-sound':'熟悉译名联想','word-parts':'构词情景','context-scene':'情境用词'}[m.kind] || '词义情景')}</div>${m.cue ? `<div class="cue">${esc(m.cue)}</div>` : ''}<p class="scene">${esc(m.scene)}</p><p class="link">${esc(m.link)}</p>${m.recall ? `<div class="recall"><button data-recall="${esc(c.id)}">遮住答案，情景回想</button></div>` : ''}</div>${['sound-scene','borrowed-sound'].includes(m.kind) ? '<p class="note">中文只帮联想；单词读音请听标准发音。</p>' : ''}` : '<p class="pending">这条助记尚待编写。</p>'}</article>`;
+      return `<article class="card"><div class="top"><span class="word">${esc(c.front)}</span><button class="audio" data-word="${esc(c.front)}" aria-label="朗读 ${esc(c.front)}">听发音</button></div><div class="meta">${esc(c.phase)} · ${esc(c.term || c.grade)}</div><p class="meaning">${esc(String(c.detail).split(' ｜ ')[0])}</p>${m ? `<div class="box"><div class="label">${esc({'phonics':'自然拼读','word-parts':'构词拆解','word-family':'词族串记','letter-shape':'字母象形','causal-sound':'因果谐音'}[m.kind] || '分龄助记')}</div>${m.cue ? `<div class="cue">${esc(m.cue)}</div>` : ''}<p class="scene">${esc(m.scene)}</p>${m.link ? `<p class="link">${esc(m.link)}</p>` : ''}${m.recall ? `<div class="recall"><button data-recall="${esc(c.id)}">遮住答案，情景回想</button></div>` : ''}</div>${m.kind === 'causal-sound' ? '<p class="note">大白话钩子只帮联想；标准读音请听上方原声。</p>' : ''}` : '<p class="pending">这条助记尚待编写。</p>'}</article>`;
     }).join('') : '<div class="empty">没有匹配的单词，换个筛选条件试试。</div>';
   }
   ['phase','kind'].forEach(id => $(id).addEventListener('change',() => { recalling.clear(); render(); }));

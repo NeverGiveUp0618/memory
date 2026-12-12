@@ -13,13 +13,13 @@ class FakeAudio {
   play() { return new Promise((resolve,reject) => {this.resolve=resolve;this.reject=reject;}); }
   pause() { if (this.reject) this.reject(Object.assign(new Error('paused'),{name:'AbortError'})); }
 }
-const card = (word,kind,phase) => ({id:word,track:'k12',subject:'英语',front:word,phase,term:phase,detail:'n. 示例',sceneMnemonic:{kind,ready:true,recall:'回想刚才的场景，要用哪个英文词？',cue:kind==='sound-scene'?'提示':'Open the dictionary.',scene:'一个与这个词的含义直接有关的具体生活情景。',link:'与词义相连。'}});
-const context = vm.createContext({window:{MEMORY_PRACTICE_DATA:[card('strong','sound-scene','小学'),card('dictionary','context-scene','初中')],speechSynthesis:{cancel(){},speak(u){spoken.push(u.text);}}},document:{getElementById:id=>nodes[id]},Audio:FakeAudio,SpeechSynthesisUtterance:function(text){this.text=text;},encodeURIComponent});
+const card = (word,kind,phase) => ({id:word,track:'k12',subject:'英语',front:word,phase,term:phase,detail:'n. 示例',sceneMnemonic:{kind,ready:true,recall:'回想刚学的记忆钩子，要用哪个英文词？',cue:kind==='phonics'?'str-ong':'dict + -ionary',scene:'一个与这个词的拼写或词义直接相连的精炼记忆句。',link:''}});
+const context = vm.createContext({window:{MEMORY_PRACTICE_DATA:[card('strong','phonics','小学'),card('dictionary','word-parts','初中')],speechSynthesis:{cancel(){},speak(u){spoken.push(u.text);}}},document:{getElementById:id=>nodes[id]},Audio:FakeAudio,SpeechSynthesisUtterance:function(text){this.text=text;},encodeURIComponent});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/english-scenes.js'),'utf8'),context);
 assert.ok(nodes.cards.innerHTML.includes('strong'));
-assert.ok(nodes.cards.innerHTML.includes('dictionary'),'默认必须显示完成的情境助记');
+assert.ok(nodes.cards.innerHTML.includes('dictionary'),'默认必须显示完成的分龄助记');
 assert.ok(nodes.summary.innerHTML.includes('2/2'),'完成数应覆盖所有方法');
-nodes.kind.value='context-scene';nodes.kind.listeners.change();
+nodes.kind.value='word-parts';nodes.kind.listeners.change();
 assert.ok(nodes.cards.innerHTML.includes('dictionary'));
 assert.ok(!nodes.cards.innerHTML.includes('strong'));
 nodes.kind.value='';nodes.phase.value='初中';nodes.search.value='dictionary';nodes.search.listeners.input();
@@ -29,10 +29,10 @@ const recall = id => nodes.cards.listeners.click({target:{closest(){return {data
 recall('dictionary');
 assert.ok(nodes.cards.innerHTML.includes('显示答案'));
 assert.strictEqual(nodes.search.hidden,true,'回想时搜索栏也不能显示目标词');
-assert.ok(!nodes.cards.innerHTML.includes('Open the dictionary.'),'回想时必须遮住提示、例句与英文答案');
+assert.ok(!nodes.cards.innerHTML.includes('dict + -ionary'),'回想时必须遮住提示与英文答案');
 assert.ok(!nodes.cards.innerHTML.includes('>dictionary<'),'回想时必须遮住单词标题');
 recall('dictionary');
-assert.ok(nodes.cards.innerHTML.includes('Open the dictionary.'),'显示答案应恢复完整助记');
+assert.ok(nodes.cards.innerHTML.includes('dict + -ionary'),'显示答案应恢复完整助记');
 assert.strictEqual(nodes.search.hidden,false,'结束回想应恢复搜索栏');
 recall('dictionary');
 nodes.phase.value='小学';nodes.phase.listeners.change();

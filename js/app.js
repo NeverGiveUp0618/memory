@@ -551,7 +551,7 @@ window.MemoryApp = (function () {
     const welcomeSubLine =
       reviewMode === 'tiered'
         ? `强弱分级模式 · 连续打卡 ${streak} 天（可切艾宾浩斯）`
-        : `已连续打卡 ${streak} 天 · 艾宾浩斯智能排程`;
+        : `连续打卡 ${streak} 天 · 艾宾浩斯排程`;
 
     const backupBanner =
       Store.needsBackupReminder() && !ui.backupDismissed
@@ -2815,14 +2815,14 @@ window.MemoryApp = (function () {
         : k12GridHtml;
 
     return `
-      <div class="card row" style="padding:12px 14px;margin-bottom:12px">
+      <div class="card row prac-top-bar" style="padding:13px 15px;margin-bottom:12px">
         <div>
-          <div style="font-size:14.5px;font-weight:700">${
+          <div style="font-size:15px;font-weight:700">${
             focusTiles.length ? `主攻待复习 ${totalDue} 条` : totalDue > 0 ? `已加载待复习 ${totalDue} 条` : '20 学科纯考纲 · 按需秒开'
           }</div>
-          <div class="muted" style="font-size:11.5px">艾宾浩斯间隔复习 · 点选下方频道切换</div>
+          <div class="muted" style="font-size:11.5px;margin-top:2px">艾宾浩斯间隔复习 · 点选下方频道切换</div>
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0">
+        <div class="prac-top-actions" style="display:flex;gap:8px;flex-shrink:0">
           <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleFocusPicker()">${focusTiles.length ? '主攻' : '选主攻'}</button>
           <button class="btn btn-primary btn-sm" onclick="MemoryApp.startAllDuePractice()">去复习</button>
         </div>
@@ -3139,7 +3139,7 @@ window.MemoryApp = (function () {
       <div class="card" style="margin-bottom:10px;padding:13px 15px">
         <div class="row">
           <div>
-            <div style="font-size:15px;font-weight:700">${esc(ui.practiceSubject)} · 待复习 ${dueCount} / 共 ${filtered.length} 条</div>
+            <div style="font-size:15.5px;font-weight:700">${esc(ui.practiceSubject)} <span class="muted" style="font-weight:500;font-size:12.5px">共 ${filtered.length} 条 · 待复习 ${dueCount}</span></div>
             <div class="muted">${ui.practiceTrack === 'adult' ? '考纲高频必背 · 点击专题标题可折叠/展开' : '人教版考纲必背（四年级起至高三）· 点击学期标题可折叠/展开'}</div>
           </div>
           <button class="btn btn-primary btn-sm" style="flex-shrink:0" onclick="MemoryApp.startPracticeBatch()">开始背诵</button>
@@ -3940,7 +3940,7 @@ window.MemoryApp = (function () {
         <div class="row">
           <div>
             <div class="hero-title">${profile.identityLabel ? esc(profile.identityLabel) : '记忆训练者'}</div>
-            <div class="hero-sub">${vipActive ? 'VIP 有效至 ' + vipDate : `已连续打卡 ${streak} 天 · 本地进度自动守护`}</div>
+            <div class="hero-sub">${vipActive ? 'VIP 有效至 ' + vipDate : `连续打卡 ${streak} 天 · 本地进度守护中`}</div>
           </div>
           <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#FFF;border:1px solid rgba(255,255,255,0.28)" onclick="MemoryApp.toggleMineIdentity()">切换身份</button>
         </div>

@@ -1,5 +1,5 @@
 // 全站 20 个纯考纲学科轻量目录索引 + 按需懒加载引擎（首屏免加载 4.4MB 题库）
-window.MEMORY_PRACTICE_VERSION = '71';
+window.MEMORY_PRACTICE_VERSION = '72';
 
 window.MEMORY_PRACTICE_MANIFEST = [
   // K12 中小学 9 科（人教/统编版四年级至高三）
@@ -50,7 +50,7 @@ window.MEMORY_PRACTICE_MANIFEST = [
   },
   {
     track: 'k12', subject: '历史年代', count: 116, featuredFull: true,
-    sub: '116 条 · 中外古今全景时间轴 + 00-99编码联想', glow: 'glow-amber', art: 'clock',
+    sub: '116 条 · 中外古今时间轴 + 00-99 编码联想', glow: 'glow-amber', art: 'clock',
     files: ['data/practice_history_dates.js']
   },
   // 成人考证与职业资格 11 大考纲

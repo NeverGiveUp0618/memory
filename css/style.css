@@ -3886,3 +3886,199 @@ html, body {
 .study-scene-recall { margin-top:12px; font-size:13px; line-height:1.7; }
 .study-scene-recall summary { cursor:pointer; color:var(--primary); font-weight:700; }
 .study-scene-recall p { margin:7px 0 0; }
+
+/* ==================== V72 移动端防乱换行与排版呼吸感精修 ==================== */
+.topbar-inner {
+  gap: 8px;
+  padding: 0 14px;
+}
+
+.topbar-left {
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+}
+
+#topbar-right {
+  flex-shrink: 0;
+}
+
+.back-btn,
+.theme-pill,
+.btn-sm,
+.chip,
+.tag,
+.star-btn,
+.welcome-cta,
+.focus-pill-btn,
+.seg-tab,
+.resume-go {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  display: block;
+  position: relative;
+  padding-left: 12px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-title::before {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.row > div:first-child {
+  min-width: 0;
+}
+
+.app-card-title {
+  line-height: 1.35;
+}
+
+@media (max-width: 520px) {
+  .topbar-title {
+    font-size: 16.5px;
+  }
+
+  .back-btn {
+    padding: 5px 10px 5px 7px;
+    font-size: 13px;
+  }
+
+  .theme-pill {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .welcome-top {
+    padding: 18px 16px 14px;
+  }
+
+  .welcome-bar {
+    padding: 13px 16px;
+    gap: 10px;
+  }
+
+  .welcome-bar-sub {
+    font-size: 11.5px;
+  }
+
+  .welcome-cta {
+    padding: 9px 18px;
+    font-size: 13.5px;
+  }
+
+  /* 移动端双列 app-card 改为「上图下文」纵向排版，释放全宽，杜绝单字换行 */
+  .app-grid:not(.app-grid-1) .app-card,
+  .arena-drill-grid .app-card {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 13px;
+    min-height: 112px;
+  }
+
+  .app-grid:not(.app-grid-1) .app-card-text,
+  .arena-drill-grid .app-card-text {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .app-grid:not(.app-grid-1) .app-card-art,
+  .arena-drill-grid .app-card-art {
+    width: 36px;
+    height: 36px;
+  }
+
+  .app-grid:not(.app-grid-1) .app-card-art svg,
+  .arena-drill-grid .app-card-art svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .app-grid:not(.app-grid-1) .app-card-title,
+  .arena-drill-grid .app-card-title {
+    font-size: 14.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-grid:not(.app-grid-1) .app-card-sub,
+  .arena-drill-grid .app-card-sub {
+    font-size: 12px;
+    line-height: 1.45;
+    margin-top: 4px;
+  }
+
+  /* 跨满整行的第 3 张孤儿卡保持舒展的左文右图横向排版 */
+  .app-grid.app-grid-3 > .app-card:nth-child(3):last-child,
+  .arena-drill-grid > .app-card:nth-child(3):last-child {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 82px;
+    padding: 15px 14px;
+  }
+
+  .app-grid.app-grid-3 > .app-card:nth-child(3):last-child .app-card-text,
+  .arena-drill-grid > .app-card:nth-child(3):last-child .app-card-text {
+    width: auto;
+    flex: 1;
+  }
+
+  .app-grid.app-grid-3 > .app-card:nth-child(3):last-child .app-card-art,
+  .arena-drill-grid > .app-card:nth-child(3):last-child .app-card-art {
+    width: 44px;
+    height: 44px;
+  }
+
+  .app-grid.app-grid-3 > .app-card:nth-child(3):last-child .app-card-art svg,
+  .arena-drill-grid > .app-card:nth-child(3):last-child .app-card-art svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .featured-subj-banner {
+    padding: 13px 14px;
+    gap: 10px;
+  }
+
+  .featured-subj-banner .app-card-art {
+    width: 40px;
+    height: 40px;
+  }
+
+  .featured-subj-banner .app-card-sub {
+    font-size: 12px;
+  }
+
+  .prac-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .prac-top-actions {
+    width: 100%;
+  }
+
+  .prac-top-actions .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .tile-grid > .tile:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+    min-height: 92px;
+  }
+}

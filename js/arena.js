@@ -369,7 +369,7 @@ window.MemoryArena = (function () {
         <div class="app-card glow-indigo" onclick="MemoryApp.openCodes()">
           <div class="app-card-text">
             <div class="app-card-title">编码库</div>
-            <div class="app-card-sub">00–99 实图 · 52 姚记扑克</div>
+            <div class="app-card-sub">00–99 实图 · 52 扑克</div>
           </div>
           <div class="app-card-art">${ART.palace}</div>
         </div>

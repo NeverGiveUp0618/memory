@@ -13,8 +13,8 @@ class FakeAudio {
   play() { return new Promise((resolve,reject) => {this.resolve=resolve;this.reject=reject;}); }
   pause() { if (this.reject) this.reject(Object.assign(new Error('paused'),{name:'AbortError'})); }
 }
-const card = (word,kind,phase) => ({id:word,track:'k12',subject:'英语',front:word,phase,term:phase,detail:'n. 示例',sceneMnemonic:{kind,ready:true,recall:'回想刚学的记忆钩子，要用哪个英文词？',cue:kind==='phonics'?'str-ong':'dict + -ionary',scene:'一个与这个词的拼写或词义直接相连的精炼记忆句。',link:''}});
-const context = vm.createContext({window:{MEMORY_PRACTICE_DATA:[card('strong','phonics','小学'),card('dictionary','word-parts','初中')],speechSynthesis:{cancel(){},speak(u){spoken.push(u.text);}}},document:{getElementById:id=>nodes[id]},Audio:FakeAudio,SpeechSynthesisUtterance:function(text){this.text=text;},encodeURIComponent});
+const card = (word,kind,phase) => ({id:word,track:'k12',subject:'英语',front:word,phase,term:phase,detail:'n. 示例',sceneMnemonic:{kind,ready:true,recall:'回想刚学的记忆钩子，要用哪个英文词？',cue:kind==='causal-sound'?'死壮（strong）':'dict + -ionary',scene:'一个与这个词的拼写或词义直接相连的精炼记忆句。',link:''}});
+const context = vm.createContext({window:{MEMORY_PRACTICE_DATA:[card('strong','causal-sound','小学'),card('dictionary','word-parts','初中')],speechSynthesis:{cancel(){},speak(u){spoken.push(u.text);}}},document:{getElementById:id=>nodes[id]},Audio:FakeAudio,SpeechSynthesisUtterance:function(text){this.text=text;},encodeURIComponent});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/english-scenes.js'),'utf8'),context);
 assert.ok(nodes.cards.innerHTML.includes('strong'));
 assert.ok(nodes.cards.innerHTML.includes('dictionary'),'默认必须显示完成的分龄助记');

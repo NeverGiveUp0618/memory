@@ -222,8 +222,7 @@ assert.strictEqual(Object.keys(sceneMap).length, coreWords.size, '每个核心�
 const primaryWords = new Set(sandbox.MEMORY_PRACTICE_EN_P46.map(c => c.front.toLowerCase()));
 Object.entries(sceneMap).forEach(([word, m]) => {
   assert.ok(coreWords.has(word), `助记超出核心词范围: ${word}`);
-  assert.ok(['phonics','word-parts','word-family','letter-shape','causal-sound'].includes(m.kind), `助记类型不合法: ${word} (${m.kind})`);
-  assert.ok(!primaryWords.has(word) || m.kind !== 'causal-sound', `小学词严禁使用中文谐音: ${word}`);
+  assert.ok(['word-parts','word-family','letter-shape','causal-sound'].includes(m.kind), `助记类型不合法（已淘汰自然拼读与普通例句）: ${word} (${m.kind})`);
   assert.ok(m.scene.length >= 12 && m.cue && m.recall, `助记缺少记忆钩子、画面或回想题: ${word}`);
   assert.strictEqual(m.ready, true, `核心词不能遗留未审核草稿: ${word}`);
   assert.ok(!m.recall.toLowerCase().includes(word), `回想题不能泄露目标英文: ${word}`);
@@ -232,7 +231,8 @@ Object.entries(sceneMap).forEach(([word, m]) => {
 const coreSceneCards = pData.filter(c => c.track === 'k12' && c.subject === '英语' && coreWords.has(c.front.toLowerCase()));
 assert.strictEqual(coreSceneCards.length, coreWords.size, '合并后的核心词必须全部保留');
 assert.ok(coreSceneCards.every(c => c.sceneMnemonic && c.sceneMnemonic.ready && c.mnemonic === c.sceneMnemonic.scene), '291词的已完成助记必须全部进入学习卡');
-assert.ok(coreSceneCards.filter(c => c.sceneMnemonic.kind === 'causal-sound').every(c => c.phase !== '小学' && c.mnemonic === c.sceneMnemonic.scene), '因果谐音仅限初高且必须保留在学习卡');
+assert.ok(coreSceneCards.filter(c => c.sceneMnemonic.kind === 'causal-sound').every(c => c.mnemonic === c.sceneMnemonic.scene), '全学段因果谐音必须保留在学习卡');
+assert.ok(coreSceneCards.some(c => c.phase === '小学' && c.sceneMnemonic.kind === 'causal-sound'), '小学核心词应已启用好记优先的因果谐音');
 
 assert.ok(pData.filter(c => c.subject === '英语' && !coreWords.has(c.front.toLowerCase())).every(c => !c.sceneMnemonic && !c.mnemonic), '本次不能扩展到中高考大纲词');
 assert.ok(pData.filter(c => c.track === 'adult').every(c => !c.sceneMnemonic), '不能扩展到成人词库');
@@ -518,17 +518,17 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.goBack();
   assert.strictEqual(title(), '竞技记忆');
 
-  // 分龄双轨助记必须在真实学习卡呈现，而不是只出现在检查页。
+  // 好记优先助记必须在真实学习卡呈现，而不是只出现在检查页。
   App.switchTab('practice');
   App.openPracticeSubject('k12','英语');
   App.openPracticeCard('en_4a_01');
   assert.ok(domNodes['main-view'].innerHTML.includes('构词拆解'), 'classroom应呈现构词拆解');
   assert.ok(domNodes['main-view'].innerHTML.includes('情景回想'), '学习卡应可展开回想问题');
   App.goBack();
-  const causalCard = pData.find(c => c.subject === '英语' && c.phase === '高中' && c.sceneMnemonic && c.sceneMnemonic.kind === 'causal-sound');
-  assert.ok(causalCard, '应含高中零负担因果谐音助记');
-  App.openPracticeCard(causalCard.id);
-  assert.ok(domNodes['main-view'].innerHTML.includes('因果谐音'), '高中因果谐音应在学习卡实际显示');
+  const primaryCausalCard = pData.find(c => c.subject === '英语' && c.phase === '小学' && c.sceneMnemonic && c.sceneMnemonic.kind === 'causal-sound');
+  assert.ok(primaryCausalCard, '小学应含零负担因果谐音助记');
+  App.openPracticeCard(primaryCausalCard.id);
+  assert.ok(domNodes['main-view'].innerHTML.includes('因果谐音'), '小学因果谐音应在学习卡实际显示');
   assert.ok(!domNodes['main-view'].innerHTML.includes('待打磨'), '成稿页面不能再显示旧草稿标签');
   App.goBack();
   App.goBack();

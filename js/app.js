@@ -3762,7 +3762,7 @@ window.MemoryApp = (function () {
       const scene = card.sceneMnemonic && card.sceneMnemonic.ready === true ? card.sceneMnemonic : null;
       const mnemonicHtml = scene
         ? `<div class="study-mnemonic-box">
-            <div class="study-mnemonic-head">${esc({'phonics':'自然拼读','word-parts':'构词拆解','word-family':'词族串记','letter-shape':'字母象形','causal-sound':'因果谐音'}[scene.kind] || '分龄助记')}</div>
+            <div class="study-mnemonic-head">${esc({'word-parts':'构词拆解','causal-sound':'因果谐音','word-family':'词族串记','letter-shape':'字母象形'}[scene.kind] || '记忆助记')}</div>
             ${scene.cue ? `<div class="study-scene-cue">${esc(scene.cue)}</div>` : ''}
             <div class="study-mnemonic-txt">${esc(scene.scene)}</div>
             ${scene.link ? `<div class="study-scene-link">${esc(scene.link)}</div>` : ''}

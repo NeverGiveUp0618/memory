@@ -1,5 +1,5 @@
-// 小学、初中、高中按年级核心词分龄助记，共291词（2026-12-12 全面重构）。
-// 规则：小学禁用中文谐音（自然拼读/积木合成/词族串记/字母象形）；初高主打构词词族 + 零负担大白话因果谐音。
+// 小学、初中、高中按年级核心词好记优先助记，共291词（2026-12-26 全面升级）。
+// 规则：取消自然拼读切音节与小学谐音限制，全学段择优采用构词拆解 / 因果谐音 / 词族串记 / 字母象形，零负担好记优先。
 window.MEMORY_EN_SCENE_MNEMONICS = {
   "classroom": {
     "kind": "word-parts",
@@ -10,11 +10,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "window": {
-    "kind": "phonics",
-    "cue": "win-dow",
-    "scene": "切成两拍拼读：win + dow（ow 发 /oʊ/，像 snow），看音就能默写窗户。",
+    "kind": "word-parts",
+    "cue": "wind（风）+ ow（洞口）",
+    "scene": "风（wind）呼呼吹进来的那个洞口（ow），就是窗户。",
     "link": "",
-    "recall": "由 win 和 dow 两拍拼成的“窗户”怎么拼？",
+    "recall": "能让风（wind）吹进来的洞口，是哪个“窗户”词？",
     "ready": true
   },
   "blackboard": {
@@ -26,11 +26,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "picture": {
-    "kind": "phonics",
-    "cue": "pic-ture",
-    "scene": "按两拍记：pic（像拍立得咔嚓）+ ture（常见词尾，同 future），图画/照片。",
+    "kind": "causal-sound",
+    "cue": "拍着（pic-ture）",
+    "scene": "拿相机对着风景“拍着”，咔嚓留下的就是图画和照片。",
     "link": "",
-    "recall": "以 -ture 结尾、表示“图画/照片”的词是什么？",
+    "recall": "拿相机“拍着”留下的图画/照片，对应的英文是什么？",
     "ready": true
   },
   "computer": {
@@ -74,19 +74,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "quiet": {
-    "kind": "phonics",
-    "cue": "qui-et",
-    "scene": "qu 固定搭档发 /kw/，后接 i-et 两拍轻读，记准别和 quite 写混。",
+    "kind": "causal-sound",
+    "cue": "快闭嘴（qui-et 轻声“快呀”）",
+    "scene": "图书馆里有人说话，老师轻声提醒“快呀”别出声，保持安静。",
     "link": "",
-    "recall": "表示“安静的”、以 qu 开头的词怎么拼？",
+    "recall": "提醒大家轻声别出声、表示“安静的”是哪个词？",
     "ready": true
   },
   "strong": {
-    "kind": "phonics",
-    "cue": "str-ong",
-    "scene": "str 开头带力量感，词尾 -ong 同 long/song，强壮的。",
+    "kind": "causal-sound",
+    "cue": "死壮（strong）",
+    "scene": "天天举铁练得浑身肌肉“死壮”的，一看就特别强壮。",
     "link": "",
-    "recall": "以 str 开头、-ong 结尾的“强壮的”是什么？",
+    "recall": "浑身肌肉“死壮”的，表示“强壮的”英文怎么拼？",
     "ready": true
   },
   "glasses": {
@@ -106,11 +106,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "kitchen": {
-    "kind": "phonics",
-    "cue": "kit-chen",
-    "scene": "切成 kit + chen 两拍，中间 tch 连写发 /tʃ/（同 watch），厨房。",
+    "kind": "causal-sound",
+    "cue": "开吃（kit-chen 切菜开吃）",
+    "scene": "听见切菜声“咔嚓”响、马上就能“开吃”的地方，就是厨房。",
     "link": "",
-    "recall": "中间含 tch、表示“厨房”的词怎么拼？",
+    "recall": "切菜叮当响、准备开吃的地方，“厨房”怎么拼？",
     "ready": true
   },
   "bathroom": {
@@ -146,35 +146,35 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "vegetable": {
-    "kind": "phonics",
-    "cue": "ve-ge-ta-ble",
-    "scene": "按四拍切开背拼写：ve-ge-ta-ble（末尾有 table 餐桌，蔬菜端上餐桌）。",
+    "kind": "word-parts",
+    "cue": "vege + table（餐桌）",
+    "scene": "端上餐桌（table）那盘绿油油的菜，就是新鲜蔬菜。",
     "link": "",
-    "recall": "末尾藏着 table（餐桌）的“蔬菜”怎么拼？",
+    "recall": "词尾藏着“餐桌（table）”、表示“蔬菜”的词是什么？",
     "ready": true
   },
   "chicken": {
-    "kind": "phonics",
-    "cue": "chi-cken",
-    "scene": "ch 开头 + ck 组合 + en 结尾，两拍读准，小鸡/鸡肉。",
+    "kind": "causal-sound",
+    "cue": "吃啃（chick-en）",
+    "scene": "炸得金黄酥脆的鸡腿，拿起来大口“吃啃”，就是鸡肉和小鸡。",
     "link": "",
-    "recall": "ch 开头、中间含 ck 的“鸡肉/小鸡”怎么拼？",
+    "recall": "炸鸡腿拿起来大口“吃啃”，表示“鸡肉/小鸡”的词是什么？",
     "ready": true
   },
   "parents": {
-    "kind": "phonics",
-    "cue": "pa-rents",
-    "scene": "两拍 pa-rents，爸妈两个人所以常用复数 -s（单数只指父或母一方）。",
+    "kind": "causal-sound",
+    "cue": "陪儿女（par-ents）",
+    "scene": "从小到大一直“陪儿女”长大的人，就是爸爸妈妈（父母）。",
     "link": "",
-    "recall": "表示“父母（双亲）”的复数词怎么拼？",
+    "recall": "一直“陪儿女”长大的两个人，“父母”怎么拼？",
     "ready": true
   },
   "cousin": {
-    "kind": "phonics",
-    "cue": "cou-sin",
-    "scene": "两拍 cou-sin（ou 发 /ʌ/，同 country），堂兄弟姐妹、表兄弟姐妹全用它。",
+    "kind": "causal-sound",
+    "cue": "靠咱（cou-sin）",
+    "scene": "血缘很近、过年常来“靠咱”串门的同辈亲戚，就是堂/表兄弟姐妹。",
     "link": "",
-    "recall": "堂哥、表姐统称的英文词怎么拼？",
+    "recall": "过年常来“靠咱”串门的同辈亲戚，英文怎么说？",
     "ready": true
   },
   "doctor": {
@@ -202,11 +202,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "library": {
-    "kind": "phonics",
-    "cue": "li-bra-ry",
-    "scene": "切三拍记拼写：li-bra-ry，注意中间有两个 r，别漏写第二个 r。",
+    "kind": "causal-sound",
+    "cue": "来补阅（li-bra-ry）",
+    "scene": "周末“来补阅”各种课外书的安静大楼，就是图书馆。",
     "link": "",
-    "recall": "含两个 r、表示“图书馆”的词怎么拼？",
+    "recall": "周末“来补阅”课外书的地方，“图书馆”怎么拼？",
     "ready": true
   },
   "homework": {
@@ -226,11 +226,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "lunch": {
-    "kind": "phonics",
-    "cue": "l-un-ch",
-    "scene": "l + un（同 sun）+ ch（同 chair），一拍拼准午餐。",
+    "kind": "causal-sound",
+    "cue": "狼吃（lunch）",
+    "scene": "上完一上午课饿坏了，中午像“狼吃”一样大口干饭，就是午餐。",
     "link": "",
-    "recall": "以 ch 结尾表示“午餐”的词怎么拼？",
+    "recall": "中午饿得像“狼吃”一样干饭，“午餐”怎么拼？",
     "ready": true
   },
   "dinner": {
@@ -242,11 +242,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "weather": {
-    "kind": "phonics",
-    "cue": "wea-ther",
-    "scene": "ea 发 /e/（同 bread/head）+ ther，记住别和 where 写混，天气。",
+    "kind": "word-parts",
+    "cue": "w（风）+ eather（像 feather 羽毛）",
+    "scene": "风把羽毛吹得忽高忽低，一看就知道今天天气怎么样。",
     "link": "",
-    "recall": "ea 发 /e/、表示“天气”的词怎么拼？",
+    "recall": "风吹羽毛看晴雨，表示“天气”的词怎么拼？",
     "ready": true
   },
   "sunny": {
@@ -290,19 +290,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "tomato": {
-    "kind": "phonics",
-    "cue": "to-ma-to",
-    "scene": "三拍拼读 to-ma-to，和 potato（土豆）成对记，复数都加 -es。",
+    "kind": "word-parts",
+    "cue": "to + ma + to（送妈妈两个圆番茄）",
+    "scene": "两头各一个圆滚滚的 o 夹着 ma，像送给妈妈两个红西红柿。",
     "link": "",
-    "recall": "和 potato 成对记的“西红柿”怎么拼？",
+    "recall": "两头带 o 夹着 ma、表示“西红柿”的词怎么拼？",
     "ready": true
   },
   "potato": {
-    "kind": "phonics",
-    "cue": "po-ta-to",
-    "scene": "三拍拼读 po-ta-to，和 tomato（西红柿）同韵尾，土豆。",
+    "kind": "causal-sound",
+    "cue": "扑地豆（po-ta-to）",
+    "scene": "埋在泥土里、挖出来满身土的“扑地豆”，就是土豆。",
     "link": "",
-    "recall": "和 tomato 成对记的“土豆”怎么拼？",
+    "recall": "埋在土里的“扑地豆”，“土豆”怎么拼？",
     "ready": true
   },
   "carrot": {
@@ -322,11 +322,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "horse": {
-    "kind": "phonics",
-    "cue": "h-or-se",
-    "scene": "or 发 /ɔː/（同 short/fork）+ 结尾不发音 e，和 house（房子）区分开。",
+    "kind": "causal-sound",
+    "cue": "好嘶（horse 嘶鸣）",
+    "scene": "草原上扬蹄长啸、声音“好嘶”亮的那匹坐骑，就是马。",
     "link": "",
-    "recall": "中间是 or、表示“马”的词怎么拼？",
+    "recall": "草原上扬蹄嘶鸣的动物，“马”怎么拼？",
     "ready": true
   },
   "sweater": {
@@ -338,19 +338,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "jacket": {
-    "kind": "phonics",
-    "cue": "ja-cket",
-    "scene": "两拍 ja-cket，末尾 cket 同 pocket（口袋），夹克衫。",
+    "kind": "causal-sound",
+    "cue": "夹克（音译直连）",
+    "scene": "中文“夹克”就是直接按它音译的，天凉随手一套就能出门。",
     "link": "",
-    "recall": "以 -cket 结尾的“夹克衫”怎么拼？",
+    "recall": "中文直接音译过来的“夹克衫”怎么拼？",
     "ready": true
   },
   "umbrella": {
-    "kind": "phonics",
-    "cue": "um-brel-la",
-    "scene": "三拍切开记：um-brel-la，注意中间双写 ll，雨伞。",
+    "kind": "causal-sound",
+    "cue": "俺不热啦（um-brel-la）",
+    "scene": "大太阳底下撑开这把伞，立刻凉快得喊出“俺不热啦”！",
     "link": "",
-    "recall": "三拍拼读、含双写 ll 的“雨伞”怎么拼？",
+    "recall": "撑开就能喊出“俺不热啦”的东西，“雨伞”怎么拼？",
     "ready": true
   },
   "sunglasses": {
@@ -370,35 +370,35 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "cheap": {
-    "kind": "phonics",
-    "cue": "ch + eap",
-    "scene": "ch 开头 + ea 发 /iː/（同 tea/meat），一拍拼出便宜的。",
+    "kind": "causal-sound",
+    "cue": "气破（cheap）",
+    "scene": "砍价砍得太狠，价格便宜到把老板都“气破”了。",
     "link": "",
-    "recall": "ch 开头、ea 发长音的“便宜的”怎么拼？",
+    "recall": "砍价便宜到把老板“气破”，“便宜的”怎么拼？",
     "ready": true
   },
   "expensive": {
-    "kind": "phonics",
-    "cue": "ex-pen-sive",
-    "scene": "三拍切分 ex-pen-sive，中间藏着 pen（钢笔），贵的钢笔很昂贵。",
+    "kind": "word-parts",
+    "cue": "ex-（出去）+ pens（花钱）+ -ive",
+    "scene": "买它得往外（ex）大把花钱（pens），所以特别昂贵。",
     "link": "",
-    "recall": "三拍拼读、中间藏着 pen 的“昂贵的”怎么拼？",
+    "recall": "要往外大把花钱的，表示“昂贵的”词怎么拼？",
     "ready": true
   },
   "strict": {
-    "kind": "phonics",
-    "cue": "str-ict",
-    "scene": "str 开头（同 strong）+ ict，一拍利落收尾，严厉的、严格的。",
+    "kind": "causal-sound",
+    "cue": "死规矩（strict 死抠条条）",
+    "scene": "每条纪律都“死抠”不放水的老师，就是特别严厉的。",
     "link": "",
-    "recall": "str 开头表示“严格的”的词怎么拼？",
+    "recall": "纪律抓得死紧不放水，“严厉的”英文怎么拼？",
     "ready": true
   },
   "polite": {
-    "kind": "phonics",
-    "cue": "po-lite",
-    "scene": "两拍 po-lite，末尾 lite 像 light（轻柔），说话轻声细语就是有礼貌。",
+    "kind": "causal-sound",
+    "cue": "颇礼貌（po-lite）",
+    "scene": "见人主动问好、举止“颇礼貌”，人人都夸他有礼貌。",
     "link": "",
-    "recall": "两拍拼读、表示“有礼貌的”的词怎么拼？",
+    "recall": "举止“颇礼貌”的，表示“有礼貌的”词怎么拼？",
     "ready": true
   },
   "helpful": {
@@ -410,11 +410,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "clever": {
-    "kind": "phonics",
-    "cue": "cle-ver",
-    "scene": "两拍 cle-ver，末尾 -ver 同 never/ever，聪明的。",
+    "kind": "causal-sound",
+    "cue": "快来哇（cle-ver）",
+    "scene": "这道难题他一眼就会，大家惊呼“快来哇”看这个聪明娃！",
     "link": "",
-    "recall": "两拍拼读、表示“聪明的”的词怎么拼？",
+    "recall": "大家惊呼“快来哇”夸他机灵，“聪明的”怎么拼？",
     "ready": true
   },
   "hard-working": {
@@ -434,19 +434,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "wednesday": {
-    "kind": "phonics",
-    "cue": "Wed-nes-day",
-    "scene": "默写必背三块：Wed + nes + day，中间的 d 不发音但绝不能漏写！",
+    "kind": "word-parts",
+    "cue": "wed（结婚）+ nes + day",
+    "scene": "记住中间藏着“结婚（wed）”二字，挑周三办婚礼，绝不漏掉静音 d。",
     "link": "",
-    "recall": "中间藏着不发音字母 d 的“星期三”怎么拼？",
+    "recall": "开头藏着 wed（结婚）、带静音 d 的“星期三”怎么拼？",
     "ready": true
   },
   "thursday": {
-    "kind": "phonics",
-    "cue": "Thurs-day",
-    "scene": "th 咬舌音 + ur（同 nurse）+ s + day，别和 Tuesday 星期二混了。",
+    "kind": "word-parts",
+    "cue": "Thurs（雷神索尔 Thor）+ day",
+    "scene": "北欧雷神索尔（Thor）值班的日子，就是星期四。",
     "link": "",
-    "recall": "以 th 开头、含 ur 的“星期四”怎么拼？",
+    "recall": "以雷神索尔命名的“星期四”怎么拼？",
     "ready": true
   },
   "weekend": {
@@ -458,19 +458,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "sandwich": {
-    "kind": "phonics",
-    "cue": "sand-wich",
-    "scene": "两块拼写：sand（沙子）+ wich，音译熟词“三明治”。",
+    "kind": "causal-sound",
+    "cue": "三明治（音译直连）",
+    "scene": "中文“三明治”就是按它直接音译的，两片面包夹一层馅。",
     "link": "",
-    "recall": "前半截是 sand 的“三明治”怎么拼？",
+    "recall": "中文直接音译过来的“三明治”怎么拼？",
     "ready": true
   },
   "delicious": {
-    "kind": "phonics",
-    "cue": "de-li-cious",
-    "scene": "三拍拼读 de-li-cious，末尾 -cious 是高频形容词尾，美味的。",
+    "kind": "causal-sound",
+    "cue": "得力吃（de-li-cious）",
+    "scene": "菜做得太香太可口，端起碗大口“得力吃”光盘！",
     "link": "",
-    "recall": "三拍拼读、表示“美味的”的词怎么拼？",
+    "recall": "香得让人大口“得力吃”，“美味的”怎么拼？",
     "ready": true
   },
   "healthy": {
@@ -482,27 +482,27 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "fresh": {
-    "kind": "phonics",
-    "cue": "fr-esh",
-    "scene": "fr 开头（同 fruit 水果）+ esh，水果刚摘下来就是新鲜的。",
+    "kind": "causal-sound",
+    "cue": "风来洗（fresh 清爽）",
+    "scene": "清晨一阵“风来洗”过果园，空气和果子都格外新鲜。",
     "link": "",
-    "recall": "fr 开头、表示“新鲜的”的词怎么拼？",
+    "recall": "清晨微风拂过般清爽，“新鲜的”怎么拼？",
     "ready": true
   },
   "thirsty": {
-    "kind": "phonics",
-    "cue": "thir-sty",
-    "scene": "th + ir（发 /ɜː/，同 bird）+ sty，别和 thirty（三十）写混，口渴的。",
+    "kind": "causal-sound",
+    "cue": "渴死他（thir-sty）",
+    "scene": "烈日下跑完八百米，“渴死他”了，一口气灌下半瓶水。",
     "link": "",
-    "recall": "和 thirty 长得很像、中间多一个 s 的“口渴的”怎么拼？",
+    "recall": "跑完步喊“渴死他”了，表示“口渴的”怎么拼？",
     "ready": true
   },
   "cartoon": {
-    "kind": "phonics",
-    "cue": "car-toon",
-    "scene": "两拍 car + toon（oo 发长音），音译熟词“卡通/动画片”。",
+    "kind": "causal-sound",
+    "cue": "卡通（音译直连）",
+    "scene": "中文“卡通”就是它的直接音译，指爱看的漫画和动画片。",
     "link": "",
-    "recall": "前半截是 car、后半截带 oo 的“动画片”怎么拼？",
+    "recall": "中文直接音译过来的“漫画/动画片”怎么拼？",
     "ready": true
   },
   "basketball": {
@@ -522,11 +522,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "clock": {
-    "kind": "phonics",
-    "cue": "cl-ock",
-    "scene": "cl 开头 + ock 词族（同 lock 锁 / block 积木），时钟。",
+    "kind": "letter-shape",
+    "cue": "c-l-o-c-k（中间 o 是圆表盘）",
+    "scene": "中间圆圆的 o 像大表盘，旁边的 l 像指针，滴答走动的时钟。",
     "link": "",
-    "recall": "属于 -ock 词族、表示“时钟”的词怎么拼？",
+    "recall": "中间圆 o 像表盘、l 像指针的“时钟”怎么拼？",
     "ready": true
   },
   "bottle": {
@@ -546,43 +546,43 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "forest": {
-    "kind": "phonics",
-    "cue": "fo-rest",
-    "scene": "两拍 fo-rest，后半截藏着 rest（休息），在森林里歇脚乘凉。",
+    "kind": "word-parts",
+    "cue": "for（为了）+ rest（休息）",
+    "scene": "走累了钻进绿荫里专门“为了休息（for rest）”，这就是大森林。",
     "link": "",
-    "recall": "后半截藏着 rest 的“森林”怎么拼？",
+    "recall": "藏着“为了休息（for rest）”的“森林”怎么拼？",
     "ready": true
   },
   "mountain": {
-    "kind": "phonics",
-    "cue": "moun-tain",
-    "scene": "两拍 moun + tain（ou 发 /aʊ/，同 house），高山。",
+    "kind": "causal-sound",
+    "cue": "满天（moun-tain）",
+    "scene": "高山高得直插云霄，抬头望去山顶几乎占“满天”。",
     "link": "",
-    "recall": "以 -tain 结尾的“高山”怎么拼？",
+    "recall": "高耸入云几乎占“满天”，“高山”怎么拼？",
     "ready": true
   },
   "village": {
-    "kind": "phonics",
-    "cue": "vil-lage",
-    "scene": "两拍 vil-lage，中间双写 ll，末尾 -age 常见名词尾，村庄。",
+    "kind": "causal-sound",
+    "cue": "屋里静（vil-lage）",
+    "scene": "远离闹市、傍晚“屋里静”悄悄听得见虫鸣的地方，就是村庄。",
     "link": "",
-    "recall": "中间双写 ll、表示“村庄”的词怎么拼？",
+    "recall": "远离闹市、“屋里静”悄悄的地方，“村庄”怎么拼？",
     "ready": true
   },
   "bridge": {
-    "kind": "phonics",
-    "cue": "br-idge",
-    "scene": "br 开头 + idge（同 fridge 冰箱），一拍拼准“桥”。",
+    "kind": "letter-shape",
+    "cue": "b-r-i-d-g-e（拱桥跨河）",
+    "scene": "b 和 d 像桥头两根立柱，中间搭起横梁跨过小河，就是桥。",
     "link": "",
-    "recall": "和 fridge 同尾韵 -idge 的“桥”怎么拼？",
+    "recall": "像两根桥柱架在河上的“桥”怎么拼？",
     "ready": true
   },
   "exercise": {
-    "kind": "phonics",
-    "cue": "ex-er-cise",
-    "scene": "三拍切开记：ex-er-cise，锻炼身体、做练习都用它。",
+    "kind": "causal-sound",
+    "cue": "爱可赛（ex-er-cise）",
+    "scene": "“爱可赛”跑、爱做操的人天天动起来，这就是锻炼和运动。",
     "link": "",
-    "recall": "三拍拼读、表示“锻炼/练习”的词怎么拼？",
+    "recall": "爱赛跑爱做操，“锻炼/运动”对应的英文是什么？",
     "ready": true
   },
   "usually": {
@@ -602,11 +602,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "spring": {
-    "kind": "phonics",
-    "cue": "spr-ing",
-    "scene": "spr 开头 + ing（同 sing/ring），春天鸟儿唱起歌。",
+    "kind": "causal-sound",
+    "cue": "死拼（spring 冒芽/弹簧）",
+    "scene": "春天万物复苏，小草“死拼”顶破泥土往上弹，也顺带记住“弹簧”。",
     "link": "",
-    "recall": "属于 -ing 词族的“春天”怎么拼？",
+    "recall": "小草“死拼”破土往上弹，既指“春天”又指“弹簧”的词是什么？",
     "ready": true
   },
   "summer": {
@@ -618,91 +618,91 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "autumn": {
-    "kind": "phonics",
-    "cue": "au-tumn",
-    "scene": "两拍 au-tumn（au 发 /ɔː/），结尾的 n 不发音但默写绝不能漏！",
+    "kind": "causal-sound",
+    "cue": "熬天凉（au-tumn）",
+    "scene": "落叶飘下、开始“熬天凉”加外套的季节，就是秋天（末尾 n 不发音）。",
     "link": "",
-    "recall": "结尾藏着不发音字母 n 的“秋天”怎么拼？",
+    "recall": "落叶纷飞开始“熬天凉”、末尾藏着静音 n 的“秋天”怎么拼？",
     "ready": true
   },
   "winter": {
-    "kind": "phonics",
-    "cue": "win-ter",
-    "scene": "两拍 win-ter，开头像 wind（风），冬天北风呼呼吹。",
+    "kind": "word-parts",
+    "cue": "win（赢）+ ter",
+    "scene": "穿好棉袄、不怕大雪“赢（win）”过严寒的季节，就是冬天。",
     "link": "",
-    "recall": "两拍拼读的“冬天”怎么拼？",
+    "recall": "开头藏着 win（赢）、要扛过寒风的“冬天”怎么拼？",
     "ready": true
   },
   "season": {
-    "kind": "phonics",
-    "cue": "sea-son",
-    "scene": "两块熟词拼写记忆：sea（大海）+ son（儿子），春夏秋冬的季节。",
+    "kind": "word-parts",
+    "cue": "sea（海）+ son（太阳音近）",
+    "scene": "大海（sea）与太阳（son 音近 sun）一年轮转，变出春夏秋冬四个季节。",
     "link": "",
-    "recall": "由 sea 和 son 拼出字形的“季节”怎么拼？",
+    "recall": "大海配太阳轮转出春夏秋冬，“季节”怎么拼？",
     "ready": true
   },
   "picnic": {
-    "kind": "phonics",
-    "cue": "pic-nic",
-    "scene": "两拍叠韵 pic-nic，节奏轻快好记，郊游野餐。",
+    "kind": "word-parts",
+    "cue": "pic（拍照）+ nic（草地 nice）",
+    "scene": "在草地上铺开格子布，边吃美食边拍照（pic），真 nice，就是野餐。",
     "link": "",
-    "recall": "前后都以 -ic 结尾的“野餐”怎么拼？",
+    "recall": "在草地上边吃边拍（pic），“野餐”怎么拼？",
     "ready": true
   },
   "vacation": {
-    "kind": "phonics",
-    "cue": "va-ca-tion",
-    "scene": "三拍 va-ca-tion，-tion 固定发 /ʃn/，假期。",
+    "kind": "word-parts",
+    "cue": "vac（空下来）+ -ation",
+    "scene": "作业和日程全都“空下来（vac）”的日子，就是开心的假期。",
     "link": "",
-    "recall": "以 -tion 结尾的“假期”怎么拼？",
+    "recall": "日程全部“空下来（vac）”的日子，“假期”怎么拼？",
     "ready": true
   },
   "january": {
-    "kind": "phonics",
-    "cue": "Jan-u-a-ry",
-    "scene": "四拍切分 Jan-u-a-ry，缩写 Jan.，一年开头的一月。",
+    "kind": "causal-sound",
+    "cue": "新年剪窗花（Jan-u-ary）",
+    "scene": "一月过新年，家家“剪（Jan）”起红窗花迎接新一年。",
     "link": "",
-    "recall": "缩写为 Jan. 的“一月”全拼怎么写？",
+    "recall": "新年“剪（Jan）”窗花迎新岁，“一月”怎么拼？",
     "ready": true
   },
   "february": {
-    "kind": "phonics",
-    "cue": "Feb-ru-a-ry",
-    "scene": "四拍切分 Feb-ru-a-ry，默写重点：中间有两个 r（ru + ry）别漏！",
+    "kind": "causal-sound",
+    "cue": "飞雪二月（Feb-ru-ary）",
+    "scene": "二月寒风吹、“飞（Feb）”雪还没化，记住中间有两个 r。",
     "link": "",
-    "recall": "缩写为 Feb.、含两个 r 的“二月”怎么拼？",
+    "recall": "寒风“飞（Feb）”雪、中间带两个 r 的“二月”怎么拼？",
     "ready": true
   },
   "april": {
-    "kind": "phonics",
-    "cue": "A-pril",
-    "scene": "两拍 A-pril，月份首字母永远大写，四月。",
+    "kind": "causal-sound",
+    "cue": "爱飘雨（A-pril）",
+    "scene": "四月清明时节最“爱飘”细雨，春花全被浇开了。",
     "link": "",
-    "recall": "两拍拼读的“四月”怎么拼？",
+    "recall": "清明时节“爱飘”细雨，“四月”怎么拼？",
     "ready": true
   },
   "august": {
-    "kind": "phonics",
-    "cue": "Au-gust",
-    "scene": "两拍 Au-gust（au 发 /ɔː/，同 autumn），八月。",
+    "kind": "causal-sound",
+    "cue": "熬过暑天（Au-gust）",
+    "scene": "八月是一年最热的时候，吹着风扇“熬过暑天”！",
     "link": "",
-    "recall": "以 Au 开头、两拍拼读的“八月”怎么拼？",
+    "recall": "吹着风扇“熬过暑天”的“八月”怎么拼？",
     "ready": true
   },
   "october": {
-    "kind": "phonics",
-    "cue": "Oc-to-ber",
-    "scene": "三拍 Oc-to-ber，和 November/December 同尾 -ber，十月。",
+    "kind": "word-parts",
+    "cue": "oct（八/章鱼八爪）+ -ober",
+    "scene": "章鱼有八只爪（oct-），古罗马历排第 8、如今变成国庆节所在的十月。",
     "link": "",
-    "recall": "以 -ber 结尾的“十月”怎么拼？",
+    "recall": "词头 oct 和章鱼八爪同源，如今指国庆所在的“十月”怎么拼？",
     "ready": true
   },
   "december": {
-    "kind": "phonics",
-    "cue": "De-cem-ber",
-    "scene": "三拍 De-cem-ber，一年最后一个月，十二月。",
+    "kind": "causal-sound",
+    "cue": "底三白（De-cem-ber 年底雪白）",
+    "scene": "一年到了最“底（De）”、大雪盖得一片白，就是压轴的十二月。",
     "link": "",
-    "recall": "以 -ber 结尾的“十二月”怎么拼？",
+    "recall": "一年到了最“底（De）”、雪花纷飞的“十二月”怎么拼？",
     "ready": true
   },
   "twelfth": {
@@ -722,11 +722,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "special": {
-    "kind": "phonics",
-    "cue": "spe-cial",
-    "scene": "两拍 spe-cial，结尾 -cial 发 /ʃl/，特殊的、特别的。",
+    "kind": "causal-sound",
+    "cue": "死别致（spe-cial）",
+    "scene": "这份礼物长得“死别致”，全班独一份，特别又特殊。",
     "link": "",
-    "recall": "以 -cial 结尾的“特别的”怎么拼？",
+    "recall": "长得“死别致”、全班独一份，“特殊的”怎么拼？",
     "ready": true
   },
   "climbing": {
@@ -762,27 +762,27 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "keep": {
-    "kind": "phonics",
-    "cue": "k + eep",
-    "scene": "k 开头 + eep 词族（同 sleep 睡觉 / sheep 绵羊），保持。",
+    "kind": "letter-shape",
+    "cue": "k-ee-p（两只眼睛 ee 盯着）",
+    "scene": "两只大眼睛（ee）一直盯着不松手，就是好好保持、留住。",
     "link": "",
-    "recall": "属于 -eep 词族、表示“保持”的动词怎么拼？",
+    "recall": "中间像两只眼睛（ee）盯着不放，“保持”怎么拼？",
     "ready": true
   },
   "science": {
-    "kind": "phonics",
-    "cue": "sci-ence",
-    "scene": "两拍 sci-ence，开头 sc 连写只发 /s/，别漏写 c，科学。",
+    "kind": "causal-sound",
+    "cue": "赛恩斯（音译“赛先生”）",
+    "scene": "历史上把“科学”昵称为“赛先生”，读音直接对应赛恩斯。",
     "link": "",
-    "recall": "开头是 sc、表示“科学”的词怎么拼？",
+    "recall": "历史上被称为“赛先生”的学科，“科学”怎么拼？",
     "ready": true
   },
   "museum": {
-    "kind": "phonics",
-    "cue": "mu-se-um",
-    "scene": "三拍 mu-se-um，注意结尾是 -eum，博物馆。",
+    "kind": "causal-sound",
+    "cue": "妙藏院（mu-se-um）",
+    "scene": "把古代奇妙宝贝全“妙藏”起来给大家看的大馆，就是博物馆。",
     "link": "",
-    "recall": "以 -eum 结尾的“博物馆”怎么拼？",
+    "recall": "把古代宝贝“妙藏”起来展览的地方，“博物馆”怎么拼？",
     "ready": true
   },
   "bookstore": {
@@ -794,11 +794,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "hospital": {
-    "kind": "phonics",
-    "cue": "hos-pi-tal",
-    "scene": "三拍切开记：hos-pi-tal，一拍一拍拼写不出错，医院。",
+    "kind": "causal-sound",
+    "cue": "好似怕疼（hos-pi-tal）",
+    "scene": "发烧要去打针，“好似怕疼”不敢进门的地方，就是医院。",
     "link": "",
-    "recall": "三拍拼读的“医院”怎么拼？",
+    "recall": "打针时“好似怕疼”不敢进门的地方，“医院”怎么拼？",
     "ready": true
   },
   "crossing": {
@@ -810,11 +810,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "straight": {
-    "kind": "phonics",
-    "cue": "str + aight",
-    "scene": "str 开头 + aight（gh 不发音，同 eight/light），笔直地走。",
+    "kind": "word-parts",
+    "cue": "str + eight（把 8 拉直）",
+    "scene": "str 开头像拉绳子，把弯弯的 eight（8）一拉就变成笔直的。",
     "link": "",
-    "recall": "含不发音 gh、表示“笔直地”的词怎么拼？",
+    "recall": "把弯弯的 8 拉直，表示“笔直地”怎么拼？",
     "ready": true
   },
   "subway": {
@@ -834,11 +834,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "attention": {
-    "kind": "phonics",
-    "cue": "at-ten-tion",
-    "scene": "三拍 at-ten-tion，双写 tt + 常见尾 -tion，注意力。",
+    "kind": "word-parts",
+    "cue": "at（朝向）+ tent（拉紧）+ -ion",
+    "scene": "把神经朝前（at）拉紧（tent）盯住黑板，就是集中注意。",
     "link": "",
-    "recall": "双写 tt、以 -tion 结尾的“注意”怎么拼？",
+    "recall": "把神经拉紧盯住黑板，“注意”对应的英文是什么？",
     "ready": true
   },
   "dictionary": {
@@ -922,27 +922,27 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "pilot": {
-    "kind": "phonics",
-    "cue": "pi-lot",
-    "scene": "两拍 pi-lot（i 发字母本身音 /aɪ/），开飞机的飞行员。",
+    "kind": "causal-sound",
+    "cue": "拍乐特（pi-lot）",
+    "scene": "开着飞机冲上云霄、俯瞰大地“拍乐特”的人，就是飞行员。",
     "link": "",
-    "recall": "两拍拼读、表示“飞行员”的词怎么拼？",
+    "recall": "开飞机上天俯瞰拍照的人，“飞行员”怎么拼？",
     "ready": true
   },
   "factory": {
-    "kind": "phonics",
-    "cue": "fac-to-ry",
-    "scene": "三拍 fac-to-ry（fact 做 + -ory 场所），制造东西的工厂。",
+    "kind": "word-parts",
+    "cue": "fact（制造）+ -ory（场所）",
+    "scene": "机器轰隆隆不停“制造（fact）”商品的场所（-ory），就是工厂。",
     "link": "",
-    "recall": "三拍拼读、以 -ory 结尾的“工厂”怎么拼？",
+    "recall": "由 fact（制造）加场所后缀 -ory 构成的“工厂”是什么？",
     "ready": true
   },
   "afraid": {
-    "kind": "phonics",
-    "cue": "a-fraid",
-    "scene": "两拍 a-fraid，ai 发 /eɪ/（同 rain/train），害怕的。",
+    "kind": "causal-sound",
+    "cue": "阿飞的（a-fraid）",
+    "scene": "听说那是“阿飞的”大狼狗，路过门口心里直发怵、好害怕。",
     "link": "",
-    "recall": "含 ai 字母组合、表示“害怕的”的词怎么拼？",
+    "recall": "路过“阿飞的”大狼狗心里发怵，“害怕的”怎么拼？",
     "ready": true
   },
   "worried": {
@@ -986,11 +986,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "dinosaur": {
-    "kind": "phonics",
-    "cue": "di-no-saur",
-    "scene": "三拍 di-no-saur，结尾 -saur（蜥蜴）在很多恐龙名里都会出现。",
+    "kind": "causal-sound",
+    "cue": "呆脑兽（di-no-saur）",
+    "scene": "身子像大楼、脑袋却小小的远古“呆脑兽”，就是恐龙。",
     "link": "",
-    "recall": "三拍拼读、以 -saur 结尾的“恐龙”怎么拼？",
+    "recall": "大身子小脑袋的远古“呆脑兽”，“恐龙”怎么拼？",
     "ready": true
   },
   "kilogram": {
@@ -1026,11 +1026,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "magazine": {
-    "kind": "phonics",
-    "cue": "ma-ga-zine",
-    "scene": "三拍 ma-ga-zine，重音在最后，末尾 -zine 读长音，杂志。",
+    "kind": "causal-sound",
+    "cue": "买个劲（ma-ga-zine）",
+    "scene": "书报亭里彩色封面特别好看，忍不住“买个劲”翻阅的，就是杂志。",
     "link": "",
-    "recall": "三拍拼读、以 -zine 结尾的“杂志”怎么拼？",
+    "recall": "封面彩图好看、忍不住买来翻阅的“杂志”怎么拼？",
     "ready": true
   },
   "yesterday": {
@@ -1042,19 +1042,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "before": {
-    "kind": "phonics",
-    "cue": "be-fore",
-    "scene": "两拍 be-fore，记住 fore- 代表“在前”（前额 forehead），在……之前。",
+    "kind": "word-parts",
+    "cue": "be（在）+ fore（前面）",
+    "scene": "站在最前面（fore），时间或位置都在别人前头，就是“在……之前”。",
     "link": "",
-    "recall": "表示“在……之前”的词怎么拼？",
+    "recall": "由 be + fore（前面）组成的“在……之前”怎么拼？",
     "ready": true
   },
   "hotel": {
-    "kind": "phonics",
-    "cue": "ho-tel",
-    "scene": "两拍 ho-tel，重音在后一拍，出门旅游住的旅馆/酒店。",
+    "kind": "causal-sound",
+    "cue": "好大哦（ho-tel）",
+    "scene": "出门旅游推开房门，大床亮堂得让人惊叹“好大哦”，就是酒店旅馆。",
     "link": "",
-    "recall": "两拍拼读的“旅馆/酒店”怎么拼？",
+    "recall": "旅游推开房门惊叹“好大哦”的住处，“旅馆/酒店”怎么拼？",
     "ready": true
   },
   "went": {
@@ -1090,27 +1090,27 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "gift": {
-    "kind": "phonics",
-    "cue": "g-i-f-t",
-    "scene": "四个字母直拼 g-i-f-t（和 give 给同源），送给别人的礼物。",
+    "kind": "causal-sound",
+    "cue": "给付他（gift）",
+    "scene": "过生日把扎好蝴蝶结的盒子“给付他”，这就是一份礼物。",
     "link": "",
-    "recall": "四个字母直拼、表示“礼物”的词是什么？",
+    "recall": "过生日把盒子“给付他”，“礼物”怎么拼？",
     "ready": true
   },
   "beach": {
-    "kind": "phonics",
-    "cue": "b + each",
-    "scene": "熟词 each（每个）前面加 b，ea 发长音 /iː/，海滩、沙滩。",
+    "kind": "causal-sound",
+    "cue": "碧海边（beach）",
+    "scene": "光脚踩在“碧”蓝大海边软绵绵的金沙上，就是海滩沙滩。",
     "link": "",
-    "recall": "在 each 前加 b 变成的“海滩”怎么拼？",
+    "recall": "光脚踩在碧蓝大海边的金沙上，“海滩”怎么拼？",
     "ready": true
   },
   "badminton": {
-    "kind": "phonics",
-    "cue": "bad-min-ton",
-    "scene": "三块熟词拼写：bad（坏）+ min + ton（吨），羽毛球运动。",
+    "kind": "word-parts",
+    "cue": "bad（坏）+ min（敏）+ ton（吨）",
+    "scene": "羽毛球轻飘飘，打“坏（bad）”一个球却像挥出一“吨（ton）”力气！",
     "link": "",
-    "recall": "切三拍 bad-min-ton 拼写的运动是什么？",
+    "recall": "开头是 bad、结尾是 ton 的“羽毛球运动”怎么拼？",
     "ready": true
   },
   "cycling": {
@@ -1122,11 +1122,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "gym": {
-    "kind": "phonics",
-    "cue": "g-y-m（gymnasium 简称）",
-    "scene": "三个字母超短词，y 发短音 /ɪ/，学校里的体育馆。",
+    "kind": "causal-sound",
+    "cue": "健美（gym）",
+    "scene": "三个字母超短好记，去“健美”撸铁、打室内球的地方就是体育馆。",
     "link": "",
-    "recall": "三个字母表示“体育馆”的词是什么？",
+    "recall": "只有三个字母、用来练“健美”的“体育馆”怎么拼？",
     "ready": true
   },
   "dining hall": {
@@ -1146,19 +1146,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "different": {
-    "kind": "phonics",
-    "cue": "dif-fe-rent",
-    "scene": "三拍切开记：dif-fe-rent，双写 ff，后半截藏着 rent，不同的。",
+    "kind": "word-family",
+    "cue": "differ（不同）+ -ent",
+    "scene": "熟词 differ（有差别）加形容词尾 -ent，就是“不同的”。",
     "link": "",
-    "recall": "双写 ff、三拍拼读的“不同的”怎么拼？",
+    "recall": "由 differ 变来的“不同的”怎么拼？",
     "ready": true
   },
   "difficult": {
-    "kind": "phonics",
-    "cue": "dif-fi-cult",
-    "scene": "三拍 dif-fi-cult，双写 ff（同 different），困难的。",
+    "kind": "word-parts",
+    "cue": "dif-（分开）+ fic（做）+ -ult",
+    "scene": "难得必须把大题“分开（dif）”一步步“做（fic）”，就是困难的。",
     "link": "",
-    "recall": "双写 ff、三拍拼读的“困难的”怎么拼？",
+    "recall": "必须把大题拆开才能做出来的“困难的”怎么拼？",
     "ready": true
   },
   "interesting": {
@@ -1186,11 +1186,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "hamburger": {
-    "kind": "phonics",
-    "cue": "ham-bur-ger",
-    "scene": "三拍 ham-bur-ger，源自德国汉堡市，音译熟词“汉堡包”。",
+    "kind": "causal-sound",
+    "cue": "汉堡哥（音译直连）",
+    "scene": "中文“汉堡”就是它的直接音译，想象汉堡哥端来双层肉饼大汉堡。",
     "link": "",
-    "recall": "三拍拼读的“汉堡包”怎么拼？",
+    "recall": "中文直接音译过来的“汉堡包”怎么拼？",
     "ready": true
   },
   "habit": {
@@ -1202,19 +1202,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "question": {
-    "kind": "phonics",
-    "cue": "ques-tion",
-    "scene": "两拍 ques-tion，qu 开头 + tion（这里发 /tʃən/），问题。",
+    "kind": "word-parts",
+    "cue": "quest（追问/探索）+ -ion",
+    "scene": "一路追着探求答案（quest），心里冒出来的就是一个个问题。",
     "link": "",
-    "recall": "qu 开头、以 -tion 结尾的“问题”怎么拼？",
+    "recall": "由 quest（探索追问）加 -ion 构成的“问题”怎么拼？",
     "ready": true
   },
   "festival": {
-    "kind": "phonics",
-    "cue": "fes-ti-val",
-    "scene": "三拍 fes-ti-val，记住词根 fest（欢庆，同 feast 盛宴），节日。",
+    "kind": "word-parts",
+    "cue": "fest（欢宴/庆祝）+ -ival",
+    "scene": "全城摆起欢宴（fest）载歌载舞庆祝的日子，就是节日。",
     "link": "",
-    "recall": "三拍拼读、表示“节日”的词怎么拼？",
+    "recall": "由 fest（欢宴庆祝）变来的“节日”怎么拼？",
     "ready": true
   },
   "favorite": {
@@ -1242,11 +1242,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "guitar": {
-    "kind": "phonics",
-    "cue": "gui-tar",
-    "scene": "两拍 gui-tar（u 不发音），音译熟词“吉他”，默写别漏 u。",
+    "kind": "causal-sound",
+    "cue": "吉他（音译直连）",
+    "scene": "中文“吉他”就是直接按它音译的，抱在怀里轻轻拨弦。",
     "link": "",
-    "recall": "默写时别漏掉中间不发音字母 u 的“吉他”怎么拼？",
+    "recall": "中文直接音译过来的乐器“吉他”怎么拼？",
     "ready": true
   },
   "musician": {
@@ -1258,19 +1258,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "quarter": {
-    "kind": "phonics",
-    "cue": "quar-ter",
-    "scene": "两拍 quar-ter，qu 开头，把一小时或一块饼切成四份中的一份：一刻钟/四分之一。",
+    "kind": "word-parts",
+    "cue": "quart（四分之一）+ -er",
+    "scene": "把一个钟表或披萨切成四份（quart），其中一份就是四分之一、一刻钟。",
     "link": "",
-    "recall": "表示“一刻钟/四分之一”的词怎么拼？",
+    "recall": "词头 quart 表“四”，指“一刻钟/四分之一”的词怎么拼？",
     "ready": true
   },
   "important": {
-    "kind": "phonics",
-    "cue": "im-por-tant",
-    "scene": "三拍切分 im-por-tant，中间藏着 port（港口），要紧的、重要的。",
+    "kind": "word-parts",
+    "cue": "im-（往里）+ port（搬运）+ -ant",
+    "scene": "出门前必须“搬进（im+port）”背包随身带走的，就是最重要的东西。",
     "link": "",
-    "recall": "三拍拼读、中间藏着 port 的“重要的”怎么拼？",
+    "recall": "由 im-（进）+ port（搬运）构成的“重要的”怎么拼？",
     "ready": true
   },
   "remember": {
@@ -1282,11 +1282,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "danger": {
-    "kind": "phonics",
-    "cue": "dan-ger",
-    "scene": "两拍 dan-ger，记住衍生词 dangerous（危险的），危险。",
+    "kind": "causal-sound",
+    "cue": "当心着（dan-ger）",
+    "scene": "前面路口亮红灯，大喊一声“当心着”，因为前面有危险！",
     "link": "",
-    "recall": "两拍拼读的名词“危险”怎么拼？",
+    "recall": "提醒路人“当心着”的警示词，“危险”怎么拼？",
     "ready": true
   },
   "message": {
@@ -1322,11 +1322,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "popular": {
-    "kind": "phonics",
-    "cue": "po-pu-lar",
-    "scene": "三拍 po-pu-lar，词根 popul（大众，同 people），大众都喜欢的就是受欢迎的。",
+    "kind": "word-family",
+    "cue": "pop（流行）+ -ular",
+    "scene": "就像流行音乐 pop music 一样人人都爱听，就是受欢迎的、普遍的。",
     "link": "",
-    "recall": "三拍拼读、表示“受欢迎的”的词怎么拼？",
+    "recall": "由流行音乐 pop 衍生出来的“受欢迎的”怎么拼？",
     "ready": true
   },
   "surprise": {
@@ -1426,19 +1426,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "environment": {
-    "kind": "phonics",
-    "cue": "en-vi-ron-ment",
-    "scene": "四拍切开记：en-vi-ron-ment，注意中间有字母 n（ron），别漏读漏写，环境。",
+    "kind": "word-parts",
+    "cue": "en-（围住）+ viron（圆圈）+ -ment",
+    "scene": "一圈圈把我们“围住（en+viron）”的蓝天绿树，就是周围的环境。",
     "link": "",
-    "recall": "四拍拼读、中间带 ron 的“环境”怎么拼？",
+    "recall": "一圈圈围在我们身边的蓝天绿树，“环境”怎么拼？",
     "ready": true
   },
   "experience": {
-    "kind": "phonics",
-    "cue": "ex-pe-ri-ence",
-    "scene": "四拍切分 ex-pe-ri-ence，末尾 -ence 名词尾，经验（不可数）/经历（可数）。",
+    "kind": "word-parts",
+    "cue": "ex-（出来）+ peri（尝试）+ -ence",
+    "scene": "亲手试（peri）出来（ex）的真本事，就是宝贵的经验与经历。",
     "link": "",
-    "recall": "四拍拼读、表示“经验/经历”的词怎么拼？",
+    "recall": "亲身“试出来”的本事，“经验/经历”怎么拼？",
     "ready": true
   },
   "situation": {
@@ -1450,11 +1450,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "volunteer": {
-    "kind": "phonics",
-    "cue": "vol-un-teer",
-    "scene": "三拍 vol-un-teer，-eer 表示做某事的人（同 engineer），志愿者。",
+    "kind": "word-parts",
+    "cue": "volunt（自愿）+ -eer（人）",
+    "scene": "凭自己意愿（volunt）主动站出来帮忙的人（-eer），就是志愿者。",
     "link": "",
-    "recall": "以 -eer 结尾的“志愿者”怎么拼？",
+    "recall": "凭自己意愿主动帮忙的人，“志愿者”怎么拼？",
     "ready": true
   },
   "satisfaction": {
@@ -1546,11 +1546,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "memory": {
-    "kind": "phonics",
-    "cue": "me-mo-ry",
-    "scene": "三拍 me-mo-ry，本站“记忆大师”的核心词：记忆、回忆。",
+    "kind": "word-family",
+    "cue": "memo（备忘录）+ -ry",
+    "scene": "手机里的备忘录叫 memo，大脑里专门存备忘的能力就是记忆。",
     "link": "",
-    "recall": "三拍拼读、表示“记忆”的词怎么拼？",
+    "recall": "由备忘录 memo 衍生出来的“记忆/回忆”怎么拼？",
     "ready": true
   },
   "pronunciation": {
@@ -1562,11 +1562,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "patient": {
-    "kind": "phonics",
-    "cue": "pa-tient",
-    "scene": "两拍 pa-tient，在医院排队看病的病人（n.），最需要的就是有耐心（adj.）。",
+    "kind": "causal-sound",
+    "cue": "陪善（pa-tient 耐心陪病人）",
+    "scene": "医生在床边“陪”着“善”待病人，顺口记住“有耐心的”和“病人”双义。",
     "link": "",
-    "recall": "既是“病人”又是“有耐心的”的词怎么拼？",
+    "recall": "既指“有耐心的”又指“病人”的英文词怎么拼？",
     "ready": true
   },
   "knowledge": {
@@ -1586,11 +1586,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "convenient": {
-    "kind": "phonics",
-    "cue": "con-ve-nient",
-    "scene": "四拍切分 con-ve-nient，日常高频词：便利的、方便的。",
+    "kind": "word-parts",
+    "cue": "con-（一起）+ veni（来）+ -ent",
+    "scene": "顺路“一起来（con+veni）”就能顺手办妥，用起来真方便。",
     "link": "",
-    "recall": "切拍拼读、表示“方便的”的形容词怎么拼？",
+    "recall": "顺路“一起来”就能办妥，“方便的”怎么拼？",
     "ready": true
   },
   "influence": {
@@ -1602,11 +1602,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "proud": {
-    "kind": "phonics",
-    "cue": "pr + oud",
-    "scene": "pr 开头 + oud（同 loud 大声、cloud 云），心里乐得想大声分享：自豪的。",
+    "kind": "causal-sound",
+    "cue": "跑得第一（proud）",
+    "scene": "校运会“跑得”第一名冲过终点，胸脯一挺特别自豪骄傲。",
     "link": "",
-    "recall": "和 loud/cloud 同尾韵的“自豪的”怎么拼？",
+    "recall": "运动会“跑得”第一名挺起胸脯，“自豪的”怎么拼？",
     "ready": true
   },
   "international": {
@@ -1626,19 +1626,19 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "mention": {
-    "kind": "phonics",
-    "cue": "men-tion",
-    "scene": "两拍 men-tion（同 attention 尾），顺嘴一提、提到、说到。",
+    "kind": "causal-sound",
+    "cue": "闷声提一句（men-tion）",
+    "scene": "平时不吭声，开会时突然“闷声”顺口提到这个名字。",
     "link": "",
-    "recall": "两拍拼读、以 -tion 结尾的“提到”怎么拼？",
+    "recall": "顺口“提到/说到”某件事，对应的英文怎么拼？",
     "ready": true
   },
   "regret": {
-    "kind": "phonics",
-    "cue": "re-gret",
-    "scene": "两拍 re-gret，过去式双写 t（regretted），感到遗憾、懊悔。",
+    "kind": "word-parts",
+    "cue": "re-（反复）+ gret（心痛懊恼）",
+    "scene": "事情做砸后反复（re-）想起心里发紧，就是感到遗憾和懊悔。",
     "link": "",
-    "recall": "两拍拼读、表示“懊悔/遗憾”的动词怎么拼？",
+    "recall": "事后反复（re-）想起心里发紧，“遗憾/懊悔”怎么拼？",
     "ready": true
   },
   "valuable": {
@@ -1682,11 +1682,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "challenge": {
-    "kind": "phonics",
-    "cue": "chal-lenge",
-    "scene": "两拍 chal-lenge，双写 ll，迎难而上的挑战。",
+    "kind": "causal-sound",
+    "cue": "差一点就（chal-lenge）",
+    "scene": "上次“差一点就”破纪录了，咬牙再发起一次新挑战！",
     "link": "",
-    "recall": "双写 ll、表示“挑战”的词怎么拼？",
+    "recall": "上次“差一点就”破纪录，再发起一次“挑战”怎么拼？",
     "ready": true
   },
   "concentrate": {
@@ -1714,11 +1714,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "schedule": {
-    "kind": "phonics",
-    "cue": "sche-dule",
-    "scene": "两拍拼读 sche-dule（美音 /ˈskedʒuːl/，英音 /ˈʃedjuːl/），工作计划、日程表。",
+    "kind": "causal-sound",
+    "cue": "死赶着（sche-dule）",
+    "scene": "一天排满八件事，从早到晚“死赶着”照着日程安排跑。",
     "link": "",
-    "recall": "以 sch 开头、表示“日程安排”的词怎么拼？",
+    "recall": "从早到晚“死赶着”照做的“日程安排”怎么拼？",
     "ready": true
   },
   "solution": {
@@ -1730,11 +1730,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "destination": {
-    "kind": "phonics",
-    "cue": "des-ti-na-tion",
-    "scene": "四拍切分 des-ti-na-tion，和 destiny（命运）同源，旅程最终到达的目的地。",
+    "kind": "word-parts",
+    "cue": "destin（注定）+ -ation",
+    "scene": "出发时就“注定（destin）”要抵达的那一站，就是目的地和终点。",
     "link": "",
-    "recall": "和 destiny 同源、表示“目的地”的词怎么拼？",
+    "recall": "出发时就“注定”要抵达的终点，“目的地”怎么拼？",
     "ready": true
   },
   "recognize": {
@@ -1786,11 +1786,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "attitude": {
-    "kind": "phonics",
-    "cue": "at-ti-tude",
-    "scene": "三拍 at-ti-tude，双写 tt + -tude 尾（同 altitude 高度），态度、看法。",
+    "kind": "word-parts",
+    "cue": "att（朝向）+ -itude（状态）",
+    "scene": "面对难题时你“朝向（att）”它的站姿与状态，就是你的态度。",
     "link": "",
-    "recall": "双写 tt、以 -tude 结尾的“态度”怎么拼？",
+    "recall": "由“朝向 + 状态”构成、表示“态度/看法”的词怎么拼？",
     "ready": true
   },
   "preserve": {
@@ -1826,11 +1826,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "measure": {
-    "kind": "phonics",
-    "cue": "mea-sure",
-    "scene": "两拍 mea-sure（ea 发 /e/），拿尺子量（v. 测量）出对策（n. 措施）。",
+    "kind": "causal-sound",
+    "cue": "没辙（mea-sure）",
+    "scene": "遇到难题“没辙”时，先拿尺子测量清楚，再定出解决措施。",
     "link": "",
-    "recall": "既作“测量”又作“措施”的词怎么拼？",
+    "recall": "遇到难题“没辙”，先去“测量”再出“措施”，这个词怎么拼？",
     "ready": true
   },
   "benefit": {
@@ -1850,11 +1850,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "opportunity": {
-    "kind": "phonics",
-    "cue": "op-por-tu-ni-ty",
-    "scene": "五拍切分，中间藏着 port（港口），船顺风进港就是好机会、时机。",
+    "kind": "word-parts",
+    "cue": "op-（朝向）+ port（港口）+ -unity",
+    "scene": "帆船顺着好风直奔港口（port），正是千载难逢的好机会。",
     "link": "",
-    "recall": "双写 pp、中间藏着 port 的“机会”怎么拼？",
+    "recall": "顺风直奔港口（port），表示“机会/时机”的词怎么拼？",
     "ready": true
   },
   "significant": {
@@ -1962,11 +1962,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "distinguish": {
-    "kind": "phonics",
-    "cue": "dis-tin-guish",
-    "scene": "三拍切分 dis-tin-guish，把混在一起的彻底分开（dis-），就是区分、辨别。",
+    "kind": "word-parts",
+    "cue": "dis-（分开）+ stingu（刺记号）+ -ish",
+    "scene": "拿小针刺出不同记号把两样东西分开（dis-），一眼就能区分辨别。",
     "link": "",
-    "recall": "以 dis- 开头、-guish 结尾的“区分”怎么拼？",
+    "recall": "做记号把两样东西分开（dis-），“区分/辨别”怎么拼？",
     "ready": true
   },
   "convince": {
@@ -2098,11 +2098,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "harmony": {
-    "kind": "phonics",
-    "cue": "har-mo-ny",
-    "scene": "三拍 har-mo-ny，音乐里多个声部合奏出“和声”，引申为融洽、和谐。",
+    "kind": "causal-sound",
+    "cue": "哈，猫呢（har-mo-ny）",
+    "scene": "家里猫狗和平共处，“哈，猫呢？”正靠在大狗身上融洽打呼噜。",
     "link": "",
-    "recall": "三拍拼读、表示“和谐/融洽”的名词怎么拼？",
+    "recall": "猫狗和平共处让人笑问“哈，猫呢”，“融洽/和谐”怎么拼？",
     "ready": true
   },
   "inevitable": {
@@ -2170,11 +2170,11 @@ window.MEMORY_EN_SCENE_MNEMONICS = {
     "ready": true
   },
   "enthusiastic": {
-    "kind": "phonics",
-    "cue": "en-thu-si-as-tic",
-    "scene": "五拍切分 en-thu-si-as-tic，词根指“内心燃起火焰”，热情的、热心的。",
+    "kind": "word-parts",
+    "cue": "en-（进入）+ thus（灵感神力）+ -iastic",
+    "scene": "心里像灌满灵感神力一样燃起来，干什么都热情洋溢。",
     "link": "",
-    "recall": "五拍拼读、表示“热情的”的形容词怎么拼？",
+    "recall": "心里像灌满神力一样燃起来，“热情的”怎么拼？",
     "ready": true
   },
   "facilitate": {

@@ -347,6 +347,13 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
       histIdx -= 1;
       const fn = listeners.popstate;
       if (fn) fn({ state: histStack[histIdx].state });
+    },
+    go(delta) {
+      const next = histIdx + delta;
+      assert.ok(next >= 0 && next < histStack.length, `history.go(${delta}) 越界`);
+      histIdx = next;
+      const fn = listeners.popstate;
+      if (fn) fn({ state: histStack[histIdx].state });
     }
   };
 
@@ -435,16 +442,23 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   assert.strictEqual(title(), '学习首页');
   assert.strictEqual(hasBack(), false);
 
-  // 路径 1: 首页 -> 每日计划 -> 切实战 -> 浏览器返回回每日计划 -> 页内返回回首页
+  // 路径 1: 顶层 Tab 切换不堆叠历史栈（在首页按系统返回直接退出网站），二级页返回正常回上一级
   App.openHomeSub('homePlan');
   assert.strictEqual(title(), '每日计划与看板');
   assert.strictEqual(hasBack(), true);
+  assert.strictEqual(histIdx, 1);
   App.switchTab('practice');
   assert.strictEqual(title(), '实战背诵');
-  mockHistory.back();
-  assert.strictEqual(title(), '每日计划与看板');
-  App.goBack();
+  assert.strictEqual(hasBack(), false);
+  assert.strictEqual(histIdx, 0, '从二级页切到底栏 Tab 必须回退到根历史位，避免返回乱跳');
+  App.switchTab('home');
   assert.strictEqual(title(), '学习首页');
+  assert.strictEqual(histIdx, 0, '在首页时历史栈位必须为 0，按系统返回直接退出网站');
+  App.openHomeSub('homePlan');
+  assert.strictEqual(title(), '每日计划与看板');
+  mockHistory.back();
+  assert.strictEqual(title(), '学习首页');
+  assert.strictEqual(histIdx, 0);
 
   // 路径 2: 首页 -> 复习提醒 -> 立刻复习到期 -> 逐级返回
   App.openHomeSub('homeReview');
@@ -560,7 +574,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   const p46Poems = pData.filter(c => c.subject === '语文' && c.phase === '小学');
   assert.strictEqual(p46Poems.length, 55, '小学古诗词应为 55 首');
   p46Poems.forEach(c => {
-    assert.ok(c.poemImg && fs.existsSync(path.join(ROOT, c.poemImg.replace(/^\.\//, ''))), `小学古诗词缺少配图文件: ${c.id}`);
+    assert.ok(c.poemImg && fs.existsSync(path.join(ROOT, c.poemImg.replace(/^\.\//, '').replace(/\?.*$/, ''))), `小学古诗词缺少配图文件: ${c.id}`);
     assert.ok(c.mnemonic && c.mnemonic.length >= 12, `小学古诗词缺少图像记忆引导: ${c.id}`);
   });
   App.goBack();

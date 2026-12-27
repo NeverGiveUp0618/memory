@@ -183,8 +183,22 @@ window.MemoryApp = (function () {
     return true;
   }
 
+  let pendingRootTab = null;
+
+  function replaceHistoryState() {
+    navSeq = ui.stack.length;
+    const snap = captureNavSnapshot();
+    const top = ui.stack[ui.stack.length - 1];
+    const hash = top ? `#/${ui.tab}/${top.viewName}` : `#/${ui.tab}`;
+    if (typeof history !== 'undefined' && history.replaceState) {
+      try {
+        history.replaceState(snap, '', hash);
+      } catch (e) {}
+    }
+  }
+
   function pushHistoryState() {
-    navSeq += 1;
+    navSeq = ui.stack.length;
     const snap = captureNavSnapshot();
     const top = ui.stack[ui.stack.length - 1];
     const hash = top ? `#/${ui.tab}/${top.viewName}` : `#/${ui.tab}`;
@@ -201,15 +215,37 @@ window.MemoryApp = (function () {
       return;
     }
     clearTimers();
+    const depth =
+      typeof history !== 'undefined' && history.state && typeof history.state.seq === 'number'
+        ? history.state.seq
+        : 0;
+    // 顶层 Tab 切换绝不向浏览器历史栈叠新记录：在首页（及任一顶层 Tab）按系统返回时直接退出网站
+    if (depth > 0 && typeof history !== 'undefined' && typeof history.go === 'function') {
+      pendingRootTab = tab;
+      ui.tab = tab;
+      ui.stack = [];
+      navSeq = 0;
+      render();
+      window.scrollTo(0, 0);
+      try {
+        history.go(-depth);
+      } catch (e) {
+        pendingRootTab = null;
+        replaceHistoryState();
+      }
+      return;
+    }
+    pendingRootTab = null;
     ui.tab = tab;
     ui.stack = [];
-    pushHistoryState();
+    replaceHistoryState();
     render();
     window.scrollTo(0, 0);
   }
 
   function pushView(viewName, payload) {
     clearTimers();
+    pendingRootTab = null;
     ui.stack.push({ viewName, payload });
     pushHistoryState();
     render();
@@ -221,6 +257,7 @@ window.MemoryApp = (function () {
     if (ui.stack.length > 0) {
       ui.stack.pop();
     }
+    navSeq = ui.stack.length;
     render();
     window.scrollTo(0, 0);
   }
@@ -236,6 +273,17 @@ window.MemoryApp = (function () {
 
   if (typeof window !== 'undefined') {
     window.addEventListener('popstate', function (e) {
+      if (pendingRootTab) {
+        const targetTab = pendingRootTab;
+        pendingRootTab = null;
+        clearTimers();
+        ui.tab = targetTab;
+        ui.stack = [];
+        replaceHistoryState();
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
       if (e && e.state && e.state.tab) {
         restoreNavSnapshot(e.state);
       } else if (ui.stack.length > 0) {
@@ -3310,11 +3358,18 @@ window.MemoryApp = (function () {
     const raw = String((card && card.detail) || '').trim();
     if (!raw) return '';
 
-    // 1. 古诗词专属居中对齐排版（逐联规范换行）
+    // 1. 古诗词专属宋体居中精排（五言成联一行、七言/词按逗号优雅折成两半句，绝不中途乱断行）
     if (isPoemCard(card)) {
       const lines = formatPoemLines(raw);
       return `<div class="study-poem">${lines
-        .map((ln) => (ln === '---' ? '<div class="poem-sep"></div>' : `<div class="poem-line">${esc(ln)}</div>`))
+        .map((ln) => {
+          if (ln === '---') return '<div class="poem-sep"></div>';
+          if (ln.length > 13 && ln.includes('，')) {
+            const halves = ln.split(/(?<=，)/).map((s) => s.trim()).filter(Boolean);
+            return `<div class="poem-line poem-line-split">${halves.map((h) => `<span class="poem-half">${esc(h)}</span>`).join('')}</div>`;
+          }
+          return `<div class="poem-line">${esc(ln)}</div>`;
+        })
         .join('')}</div>`;
     }
 
@@ -3813,7 +3868,7 @@ window.MemoryApp = (function () {
               onclick="MemoryApp.openPoemZoom('${esc(card.poemImg)}', '${esc(card.front)}')"
             />
             <div class="study-poem-fig-bar">
-              <span class="muted" style="font-size:11.5px">统编教材原版配图 · 点击放大</span>
+              <span class="muted" style="font-size:11.5px">高清意境配图 · 点击放大</span>
               <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleStudyHidePoem()">${ui.studyHidePoem ? '显示诗句' : '看图背诗'}</button>
             </div>
           </div>

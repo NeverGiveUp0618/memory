@@ -78,7 +78,7 @@ window.MEMORY_PRACTICE_CN_P46 = (function () {
     stage: r[2],
     front: r[3],
     detail: r[4],
-    poemImg: `./img/poems/${r[0]}.webp`,
+    poemImg: `./img/poems/${r[0]}.webp?v=75`,
     methodType: r[5],
     mnemonic: r[6],
     quiz: {

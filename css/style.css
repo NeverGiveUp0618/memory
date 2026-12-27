@@ -4083,24 +4083,82 @@ html, body {
   }
 }
 
-/* ==================== V74 小学古诗词教材原图与看图背诗（图像记忆法） ==================== */
+/* ==================== V74–V75 古诗词典雅书卷精排 + 高清意境配图 + 看图背诗 ==================== */
+.study-card.is-poem {
+  padding: 20px 16px 22px;
+}
+
+.study-card.is-poem .study-meta {
+  display: inline-block;
+  margin: 0 auto 10px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.study-card.is-poem {
+  text-align: center;
+}
+
+.study-card.is-poem .study-mnemonic-box,
+.study-card.is-poem .study-num-panel {
+  text-align: left;
+}
+
+.study-card.is-poem .study-poem-head {
+  margin-bottom: 14px;
+}
+
+.study-card.is-poem .study-poem-title {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.35;
+}
+
+.study-card.is-poem .study-poem-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 6px;
+  letter-spacing: 0.14em;
+}
+
+.study-card.is-poem .study-poem-author::before,
+.study-card.is-poem .study-poem-author::after {
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  background: var(--border);
+}
+
 .study-poem-fig {
-  margin: 12px 0 14px;
-  padding: 10px;
+  margin: 0 0 14px;
+  padding: 8px;
   border-radius: 16px;
   background: var(--surface);
   border: var(--card-border);
+  text-align: left;
 }
 
 .study-poem-img {
   display: block;
   width: 100%;
-  max-height: 280px;
-  object-fit: contain;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
   border-radius: 11px;
-  background: #FFFFFF;
+  background: #F4EFE6;
   cursor: zoom-in;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
 }
 
 .study-poem-fig-bar {
@@ -4108,13 +4166,68 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 9px;
+  margin-top: 8px;
+  padding: 0 2px;
+}
+
+.study-card.is-poem .study-body {
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(247, 242, 232, 0.9) 100%);
+  border: 1px solid rgba(180, 155, 115, 0.24);
+  border-radius: 16px;
+  padding: 22px 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+[data-theme="apple-dark"] .study-card.is-poem .study-body,
+[data-theme="cyberpunk"] .study-card.is-poem .study-body,
+[data-theme="luxury"] .study-card.is-poem .study-body {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.study-card.is-poem .study-poem {
+  padding: 2px 0;
+}
+
+.study-card.is-poem .poem-line {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: clamp(17px, 4.6vw, 20px);
+  line-height: 2.05;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.study-card.is-poem .poem-line + .poem-line {
+  margin-top: 8px;
+}
+
+.study-card.is-poem .poem-line.poem-line-split {
+  white-space: normal;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.study-card.is-poem .poem-half {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(18px, 4.8vw, 20.5px);
+  line-height: 1.95;
+  letter-spacing: 0.12em;
+}
+
+.study-card.is-poem .poem-line.poem-line-split + .poem-line.poem-line-split {
+  margin-top: 12px;
 }
 
 .study-poem-mask {
-  margin: 10px 0 4px;
-  padding: 20px 14px;
-  border-radius: 14px;
+  margin: 4px 0 4px;
+  padding: 22px 14px;
+  border-radius: 16px;
   border: 1.5px dashed rgba(59, 102, 245, 0.35);
   background: var(--primary-soft, rgba(59, 102, 245, 0.06));
   text-align: center;
@@ -4122,7 +4235,7 @@ html, body {
 }
 
 .study-poem-mask-title {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--primary);
   margin-bottom: 5px;

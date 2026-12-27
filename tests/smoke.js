@@ -548,8 +548,21 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   App.openPracticeCard('cn_4a_01');
   assert.strictEqual(title(), '拆解记忆与检测');
   assert.ok(domNodes['main-view'].innerHTML.includes('study-poem'), '古诗词详情页应使用居中逐联排版');
+  assert.ok(domNodes['main-view'].innerHTML.includes('./img/poems/cn_4a_01.webp'), '小学古诗词应加载统编教材原版配图');
+  assert.ok(domNodes['main-view'].innerHTML.includes('看图背诗'), '小学古诗词应提供看图背诗按钮');
   assert.strictEqual((domNodes['main-view'].innerHTML.match(/class="poem-line"/g) || []).length, 2, '《鹿柴》应整齐拆成 2 联独立行');
   assert.ok(!domNodes['main-view'].innerHTML.includes('记忆法拆解画面'), '实战学习页应已移除旧助记模块');
+  App.toggleStudyHidePoem();
+  assert.ok(domNodes['main-view'].innerHTML.includes('看图背诵模式'), '开启看图背诗应遮住诗句保留配图');
+  assert.ok(!domNodes['main-view'].innerHTML.includes('空山不见人'), '开启看图背诗时不应泄露诗句原文');
+  App.toggleStudyHidePoem();
+  assert.ok(domNodes['main-view'].innerHTML.includes('空山不见人'), '关闭看图背诗应恢复诗句原文');
+  const p46Poems = pData.filter(c => c.subject === '语文' && c.phase === '小学');
+  assert.strictEqual(p46Poems.length, 55, '小学古诗词应为 55 首');
+  p46Poems.forEach(c => {
+    assert.ok(c.poemImg && fs.existsSync(path.join(ROOT, c.poemImg.replace(/^\.\//, ''))), `小学古诗词缺少配图文件: ${c.id}`);
+    assert.ok(c.mnemonic && c.mnemonic.length >= 12, `小学古诗词缺少图像记忆引导: ${c.id}`);
+  });
   App.goBack();
   assert.strictEqual(title(), '语文');
   App.goBack();

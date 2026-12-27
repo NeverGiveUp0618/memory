@@ -57,6 +57,7 @@ window.MemoryApp = (function () {
     practiceShowAll: false,
     focusPickerOpen: false,
     studyShowCodes: false,
+    studyHidePoem: false,
     backupDismissed: false,
     quickPalaceModal: null,
     practiceSeg: 'auto',
@@ -2894,6 +2895,7 @@ window.MemoryApp = (function () {
       Store.setLastStudied({ track: first.track, subject: first.subject, term: first.term || '' });
     }
     ui.studyShowCodes = false;
+    ui.studyHidePoem = false;
     return {
       cards,
       idx: idx || 0,
@@ -2946,6 +2948,7 @@ window.MemoryApp = (function () {
       const due = pool.filter((c) => SRS.isDue(srsMap[c.id]));
       const batch = (due.length ? due : pool).slice(0, 50);
       ui.studyShowCodes = false;
+    ui.studyHidePoem = false;
       ui.studyView = {
         cards: batch,
         idx: 0,
@@ -2985,6 +2988,7 @@ window.MemoryApp = (function () {
       return;
     }
     ui.studyShowCodes = false;
+    ui.studyHidePoem = false;
     ui.studyView = {
       cards: wrongs,
       idx: 0,
@@ -3504,6 +3508,26 @@ window.MemoryApp = (function () {
     render();
   }
 
+  function toggleStudyHidePoem() {
+    ui.studyHidePoem = !ui.studyHidePoem;
+    render();
+  }
+
+  function openPoemZoom(src, title) {
+    const mask = document.getElementById('code-lightbox');
+    const img = document.getElementById('code-lightbox-img');
+    const keyEl = document.getElementById('code-lightbox-key');
+    const wordEl = document.getElementById('code-lightbox-word');
+    if (!mask || !img || !keyEl || !wordEl) return;
+    currentZoom = null;
+    img.src = src;
+    img.alt = title || '教材插图';
+    keyEl.textContent = '教材原图';
+    keyEl.classList.remove('red');
+    wordEl.textContent = title || '';
+    mask.classList.add('open');
+  }
+
   function openQuickPalaceMount() {
     const s = ui.studyView;
     const card = s && s.cards[s.idx];
@@ -3778,14 +3802,39 @@ window.MemoryApp = (function () {
         `
         : '';
 
+      const poemFigHtml = card.poemImg
+        ? `
+          <div class="study-poem-fig">
+            <img
+              src="${esc(card.poemImg)}"
+              alt="${esc(card.front)} 教材插图"
+              class="study-poem-img"
+              loading="lazy"
+              onclick="MemoryApp.openPoemZoom('${esc(card.poemImg)}', '${esc(card.front)}')"
+            />
+            <div class="study-poem-fig-bar">
+              <span class="muted" style="font-size:11.5px">统编教材原版配图 · 点击放大</span>
+              <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleStudyHidePoem()">${ui.studyHidePoem ? '显示诗句' : '看图背诗'}</button>
+            </div>
+          </div>
+        `
+        : '';
+
+      const studyBodyHtml =
+        card.poemImg && ui.studyHidePoem
+          ? `<div class="study-poem-mask" onclick="MemoryApp.toggleStudyHidePoem()">
+              <div class="study-poem-mask-title">看图背诵模式</div>
+              <div class="muted" style="font-size:12.5px">盯着上方教材配图，按画面顺序背出全诗；背完点这里或「显示诗句」核对</div>
+            </div>`
+          : `<div class="study-body">${formatStudyDetail(card)}</div>`;
+
       body = `
         <div class="card study-card ${poemCls}">
           ${metaLabel ? `<div class="study-meta">${esc(metaLabel)}</div>` : ''}
           ${renderStudyHeader(card)}
-          <div class="study-body">
-            ${formatStudyDetail(card)}
-          </div>
-          ${mnemonicHtml}
+          ${poemFigHtml}
+          ${studyBodyHtml}
+          ${card.poemImg && ui.studyHidePoem ? '' : mnemonicHtml}
           <div class="study-tools-bar">
             ${
               numGroups.length
@@ -3900,6 +3949,7 @@ window.MemoryApp = (function () {
   function nextStudyCard() {
     const s = ui.studyView;
     ui.studyShowCodes = false;
+    ui.studyHidePoem = false;
     if (s.idx + 1 < s.cards.length) {
       s.idx += 1;
       s.step = 'learn';
@@ -4237,6 +4287,8 @@ window.MemoryApp = (function () {
     toggleFocusSubject,
     speakEnglishWord,
     toggleStudyNumberCodes,
+    toggleStudyHidePoem,
+    openPoemZoom,
     toggleStudyBookmark,
     markStudyMastered,
     reviewSessionWrongs,

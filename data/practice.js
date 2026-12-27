@@ -144,8 +144,8 @@ window.MemoryPracticeMerge = (function () {
         }
         c.term = normalizeTerm(c);
         sanitizeCardQuiz(c);
-        // 仅接入按词义审核的新情景助记，不恢复旧词根/谐音内容。
-        if (c.subject !== '历史年代') {
+        // 仅接入按词义审核的新情景助记、历史年代编码联想与小学古诗词教材配图图像记忆法。
+        if (c.subject !== '历史年代' && !c.poemImg) {
           c.methodType = '';
           c.mnemonic = '';
           if (c.track === 'k12' && c.subject === '英语') {

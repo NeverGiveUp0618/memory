@@ -4153,12 +4153,12 @@ html, body {
 .study-poem-img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
+  max-height: 320px;
+  object-fit: contain;
   border-radius: 11px;
-  background: #F4EFE6;
+  background: #FFFFFF;
   cursor: zoom-in;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
 }
 
 .study-poem-fig-bar {

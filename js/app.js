@@ -3868,7 +3868,7 @@ window.MemoryApp = (function () {
               onclick="MemoryApp.openPoemZoom('${esc(card.poemImg)}', '${esc(card.front)}')"
             />
             <div class="study-poem-fig-bar">
-              <span class="muted" style="font-size:11.5px">高清意境配图 · 点击放大</span>
+              <span class="muted" style="font-size:11.5px">统编教材高清原图 · 点击放大</span>
               <button class="btn btn-outline btn-sm" onclick="MemoryApp.toggleStudyHidePoem()">${ui.studyHidePoem ? '显示诗句' : '看图背诗'}</button>
             </div>
           </div>

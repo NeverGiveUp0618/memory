@@ -382,6 +382,7 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
 
   loadInSandbox('data/codes.js', navBox);
   loadInSandbox('data/arena_data.js', navBox);
+  loadInSandbox('data/palace_all.js', navBox);
   loadInSandbox('data/courses_subject_method.js', navBox);
   loadInSandbox('data/courses.js', navBox);
   loadInSandbox('data/practice_cn_p46.js', navBox);
@@ -529,6 +530,20 @@ assert.ok(swText.includes('ignoreSearch: true'), 'SW 缓存回退必须 ignoreSe
   });
   App.openPalace();
   assert.strictEqual(title(), '我的记忆宫殿');
+  assert.ok(domNodes['main-view'].innerHTML.includes('隐藏序号'), '记忆宫殿默认应显示「隐藏序号」按钮');
+  assert.ok(!domNodes['main-view'].innerHTML.includes('pins-hidden'), '记忆宫殿默认应显示序号桩点');
+  App.togglePalacePins();
+  assert.ok(domNodes['main-view'].innerHTML.includes('pins-hidden'), '点击隐藏序号后应切到纯图隐藏模式');
+  assert.ok(domNodes['main-view'].innerHTML.includes('显示序号'), '隐藏序号后按钮文案应切换为「显示序号」');
+  App.selectPalaceRoom('f1_r02');
+  assert.ok(domNodes['main-view'].innerHTML.includes('pins-hidden'), '切换房间后应保持隐藏序号状态');
+  App.togglePalaceAllLabels();
+  assert.ok(!domNodes['main-view'].innerHTML.includes('pins-hidden'), '隐藏序号时点「全部名称」应自动恢复序号显示');
+  App.togglePalaceAllLabels();
+  App.togglePalacePins();
+  assert.ok(domNodes['main-view'].innerHTML.includes('pins-hidden'), '再次点击应隐藏序号');
+  App.togglePalacePins();
+  assert.ok(!domNodes['main-view'].innerHTML.includes('pins-hidden'), '再次点击应恢复显示序号');
   App.goBack();
   assert.strictEqual(title(), '竞技记忆');
 

@@ -1042,7 +1042,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: 10px;
 }
 
@@ -1052,6 +1053,7 @@ html, body {
   padding: 3px;
   border-radius: 10px;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .palace-mode-btn {
@@ -1060,9 +1062,10 @@ html, body {
   color: var(--text-sec);
   font-size: 12px;
   font-weight: 700;
-  padding: 5px 11px;
+  padding: 5px 9px;
   border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
 }
 .palace-mode-btn.active {
   background: var(--card-solid, #FFFFFF);
@@ -1072,7 +1075,9 @@ html, body {
 
 .palace-mode-actions {
   display: inline-flex;
-  gap: 6px;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
 }
 
 .palace-mini-btn {
@@ -1081,9 +1086,15 @@ html, body {
   color: var(--primary);
   font-size: 11px;
   font-weight: 700;
-  padding: 5px 9px;
+  padding: 5px 8px;
   border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
+}
+.palace-mini-btn.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: transparent;
 }
 
 .palace-stage-float-btn {
@@ -1101,6 +1112,7 @@ html, body {
   padding: 4px 10px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .palace-dock {
@@ -1424,6 +1436,11 @@ html, body {
 
 .palace-camera-layer.zoomed .palace-pin.active {
   transform: translate(-50%, -50%) scale(0.84);
+}
+
+.palace-camera-layer.pins-hidden .palace-pin,
+.palace-camera-layer.pins-hidden .palace-blueprint-svg {
+  display: none;
 }
 
 .palace-pin-bubble {

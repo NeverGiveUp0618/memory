@@ -2020,6 +2020,7 @@ window.MemoryApp = (function () {
     mode: 'learn', // 'learn' | 'quiz' | 'memo'
     activeNum: 1,
     showAllLabels: false,
+    hidePins: false,
     zoomFocus: false,
     cruising: false,
     cruiseMs: 1500,
@@ -2166,7 +2167,7 @@ window.MemoryApp = (function () {
           const isRev = revSet.has(l.num);
           const noteObj = normalizePalaceNote(notes[l.globalNum]);
           const memoText = noteObj ? [noteObj.codeLabel, noteObj.text].filter(Boolean).join(' ') : '';
-          const title = !isQuiz || isRev ? l.spot : '点圆点揭晓';
+          const title = !isQuiz || isRev ? l.spot : (palaceState.hidePins ? '点击揭晓' : '点圆点揭晓');
           return `
             <button type="button" id="palace-chip-${l.num}" class="palace-locus-chip ${isActive ? 'active' : ''}" onclick="MemoryApp.selectPalacePin(${l.num})">
               <span class="palace-locus-num">${l.num}</span>
@@ -2198,18 +2199,19 @@ window.MemoryApp = (function () {
               <button class="palace-mode-btn ${palaceState.mode === 'memo' ? 'active' : ''}" onclick="MemoryApp.setPalaceMode('memo')">挂图</button>
             </div>
             <div class="palace-mode-actions">
+              <button type="button" id="palace-pins-btn" class="palace-mini-btn ${palaceState.hidePins ? 'active' : ''}" aria-pressed="${palaceState.hidePins ? 'true' : 'false'}" onclick="MemoryApp.togglePalacePins()">${palaceState.hidePins ? '显示序号' : '隐藏序号'}</button>
               ${
                 palaceState.mode === 'learn'
-                  ? `<button class="palace-mini-btn" onclick="MemoryApp.togglePalaceAllLabels()">${palaceState.showAllLabels ? '仅显当前' : '全部名称'}</button>`
+                  ? `<button type="button" class="palace-mini-btn" onclick="MemoryApp.togglePalaceAllLabels()">${palaceState.showAllLabels ? '仅显当前' : '全部名称'}</button>`
                   : palaceState.mode === 'quiz'
-                  ? `<button class="palace-mini-btn" onclick="MemoryApp.resetPalaceQuiz()">重置</button>`
-                  : `<button class="palace-mini-btn" onclick="MemoryApp.fillRandomPalaceDemo()">随机10图</button><button class="palace-mini-btn" onclick="MemoryApp.clearRoomPalaceNotes()">清空</button>`
+                  ? `<button type="button" class="palace-mini-btn" onclick="MemoryApp.resetPalaceQuiz()">重置</button>`
+                  : `<button type="button" class="palace-mini-btn" onclick="MemoryApp.fillRandomPalaceDemo()">随机10图</button><button type="button" class="palace-mini-btn" onclick="MemoryApp.clearRoomPalaceNotes()">清空</button>`
               }
             </div>
           </div>
 
           <div class="palace-stage">
-            <div id="palace-camera-layer" class="palace-camera-layer ${isZoomed ? 'zoomed' : ''}" style="transform:${camTransform}">
+            <div id="palace-camera-layer" class="palace-camera-layer ${isZoomed ? 'zoomed' : ''} ${palaceState.hidePins ? 'pins-hidden' : ''}" style="transform:${camTransform}">
               ${stageInner}
             </div>
             <button type="button" class="palace-stage-float-btn" onclick="MemoryApp.togglePalaceZoom()">${isZoomed ? '全景' : '特写'}</button>
@@ -2219,7 +2221,7 @@ window.MemoryApp = (function () {
             <div class="palace-dock-info" onclick="MemoryApp.openPalaceAttach('${activeLocus.globalNum}', '${esc(activeLocus.spot)}')">
               <div id="palace-inspector-title" class="palace-dock-title">
                 ${activeLocus.globalNum} · ${
-                  activeVisible ? esc(activeLocus.spot) : '点圆点揭晓'
+                  activeVisible ? esc(activeLocus.spot) : (palaceState.hidePins ? '点击揭晓' : '点圆点揭晓')
                 }
               </div>
               <div id="palace-inspector-sub" class="palace-dock-sub">${
@@ -2289,6 +2291,7 @@ window.MemoryApp = (function () {
     const activeLocus = room.loci.find((l) => l.num === palaceState.activeNum) || room.loci[0];
     const isZoomed = palaceState.zoomFocus || palaceState.cruising;
     cam.classList.toggle('zoomed', isZoomed);
+    cam.classList.toggle('pins-hidden', !!palaceState.hidePins);
     cam.style.transform = calcPalaceCameraTransform(activeLocus, isZoomed);
 
     room.loci.forEach((l) => {
@@ -2311,7 +2314,7 @@ window.MemoryApp = (function () {
     const titleEl = document.getElementById('palace-inspector-title');
     const subEl = document.getElementById('palace-inspector-sub');
     if (titleEl) {
-      titleEl.textContent = `${activeLocus.globalNum} · ${activeVisible ? activeLocus.spot : '点圆点揭晓'}`;
+      titleEl.textContent = `${activeLocus.globalNum} · ${activeVisible ? activeLocus.spot : (palaceState.hidePins ? '点击揭晓' : '点圆点揭晓')}`;
     }
     if (subEl) {
       subEl.textContent = activeNoteSummary
@@ -2384,7 +2387,28 @@ window.MemoryApp = (function () {
   }
 
   function togglePalaceAllLabels() {
-    palaceState.showAllLabels = !palaceState.showAllLabels;
+    if (palaceState.hidePins) {
+      palaceState.hidePins = false;
+      palaceState.showAllLabels = true;
+    } else {
+      palaceState.showAllLabels = !palaceState.showAllLabels;
+    }
+    render();
+  }
+
+  function togglePalacePins() {
+    palaceState.hidePins = !palaceState.hidePins;
+    if (palaceState.cruising) {
+      const cam = document.getElementById('palace-camera-layer');
+      const btn = document.getElementById('palace-pins-btn');
+      if (cam && btn) {
+        cam.classList.toggle('pins-hidden', palaceState.hidePins);
+        btn.classList.toggle('active', palaceState.hidePins);
+        btn.setAttribute('aria-pressed', palaceState.hidePins ? 'true' : 'false');
+        btn.textContent = palaceState.hidePins ? '显示序号' : '隐藏序号';
+        return;
+      }
+    }
     render();
   }
 
@@ -4300,6 +4324,7 @@ window.MemoryApp = (function () {
     selectPalaceRoom,
     setPalaceMode,
     togglePalaceAllLabels,
+    togglePalacePins,
     togglePalaceZoom,
     setPalaceSpeed,
     cyclePalaceSpeed,
